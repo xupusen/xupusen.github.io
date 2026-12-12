@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>职脉 JobPulse · 招聘日历与投递看板</title>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSI+PHJlY3QgeD0iMSIgeT0iMSIgd2lkdGg9IjYyIiBoZWlnaHQ9IjYyIiByeD0iMTYiIGZpbGw9IiMwOTYxNWQiLz48cGF0aCBkPSJNMTEgMzNoMTBsNS0xMiA4IDIzIDYtMTQgNCA0aDkiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSI0Ii8+PGNpcmNsZSByPSI1IiBjeD0iNDUiIGN5PSIxOCIgZmlsbD0iIzkxZWJjNSIvPjwvc3ZnPg==">
+<style>
+:root{font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:#21242b;background:var(--bg,#f4f6f9);-webkit-font-smoothing:antialiased;--accent:#285bc9;--line:#dfe4ec;--sub:#5d6675;line-height:1.6;color-scheme:light}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,figure{margin:0}
+a,button,input,textarea,select{font:inherit;color:inherit}
+a,button{cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent}
+button{padding:0;border:none;background:transparent}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+[hidden]{display:none!important}
+svg{display:block}
+button:disabled{opacity:.42;cursor:default}
+.appbar{background:#fff;min-height:70px;padding:12px clamp(18px,4.2vw,90px);display:flex;align-items:center;gap:22px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+html{scroll-padding-top:80px}
+@media(max-height:510px){.appbar{position:relative}html{scroll-padding-top:10px}}
+.back{min-height:36px;display:flex;gap:9px;align-items:center;font-size:14px;color:#545c66}
+.back svg,.repo svg,.line-icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.6}
+.app-id{display:flex;align-items:center;gap:11px;border-left:1px solid #dadde1;padding-left:22px;font-size:17px;font-weight:640;line-height:1.25;letter-spacing:-.01em}
+.app-id svg{width:32px;height:32px}
+.repo{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:13px;color:#505864;min-height:36px}
+.repo:hover,.back:hover{color:var(--accent)}
+.repo svg{width:15px}
+.workspace{width:min(91.6%,1170px);margin:0 auto;padding:clamp(32px,5.4vh,68px) 0 55px}
+.appintro{display:flex;align-items:center;gap:16px;justify-content:space-between;margin-bottom:24px}
+h1{font-size:clamp(24px,2.25vw,33px);line-height:1.35;letter-spacing:-.01em}
+.appintro p{margin-top:9px;color:var(--sub);font-size:14px;line-height:1.8;max-width:730px;text-wrap:pretty}
+.box{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 6px 18px -12px #081f3c1a}
+.strong,.line,.soft{display:inline-flex;justify-content:center;align-items:center;gap:8px;font-size:14px;border-radius:9px;padding:8px 16px;min-height:40px;white-space:nowrap;font-weight:500;transition:filter .2s,background-color .2s}
+.strong{background:var(--accent);color:#fff}
+.strong:hover:not(:disabled){filter:brightness(.92)}
+.line{border:1px solid var(--line);background:#fff}
+.line:hover:not(:disabled){background:#f8f9fa}
+.soft{color:var(--sub);padding:7px 9px}
+.soft:hover:not(:disabled){color:var(--accent)}
+.chip{font-size:12px;font-weight:500;background:#f1f4f9;color:#5b687a;line-height:1.2;border-radius:8px;padding:5px 9px}
+.sub{font-size:13px;color:var(--sub)}
+.app-toast{position:fixed;bottom:36px;left:50%;transform:translateX(-50%);padding:10px 18px;font-size:14px;color:#fff;background:#20232c;border-radius:12px;box-shadow:0 8px 28px #0002;z-index:20;text-align:center;max-width:90%;width:max-content}
+@media(max-width:660px){
+ .appbar{min-height:59px;padding:10px 4.6%;gap:12px}.app-id{font-size:15px;padding-left:12px;gap:7px}.app-id svg{width:26px;height:26px}.repo{font-size:12px;gap:4px}.back{font-size:13px;gap:5px}.workspace{width:92%;padding:26px 0 36px}.appintro{display:block;margin-bottom:19px}.appintro p{font-size:13px;line-height:1.7}.appintro>button{margin-top:12px}
+ .line,.strong{padding:8px 13px}.box{border-radius:14px}
+}
+@media(max-width:485px){.back span{font-size:0}.back span:after{content:"返回";font-size:13px}.app-id{padding-left:10px}.repo{font-size:0;gap:0}.repo:before{content:"GitHub";font-size:12px}.repo svg{width:14px;margin-left:3px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+<style>
+:root{--bg:#f5f5f7;--accent:#066bcf;--sub:#596371;--line:#e0e4e9;color:#1d232d}
+.jp-bar,.jp-tools,.week-head,.week-nav,.day,.lane h3,.job-name,.job-bottom,.form-actions,.jp-status{display:flex;align-items:center;gap:10px}
+.jp-bar,.week-head,.lane h3,.job-name,.job-bottom,.jp-status{justify-content:space-between}
+.jp-bar{margin-bottom:17px;flex-wrap:wrap}
+.jp-tools{min-width:0;flex-wrap:wrap}
+.jp-search{position:relative;max-width:100%;display:flex;align-items:center;flex:1}
+.jp-search svg{position:absolute;left:13px;color:#596371;pointer-events:none}
+#find,.jp-bar select,.job-form :is(input,select){border:1px solid #d5dbe3;background:white;border-radius:10px;min-width:0;height:41px;padding:7px 11px;font-size:14px}
+#find{width:clamp(185px,23vw,270px);padding-left:39px}
+.jp-bar select{width:125px}
+select:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.jp-week{padding:15px 19px 18px}
+.week-head h2,.jp-status h2{font-size:17px;letter-spacing:-.015em;line-height:1.35}
+.week-head h2{display:flex;align-items:center;gap:9px}
+.week-head h2 svg{color:var(--accent);width:20px;height:20px}
+.week-nav{gap:4px}
+.week-nav button{min-width:34px;height:34px;display:grid;place-items:center;border-radius:8px;font-size:13px;font-weight:550}
+.week-nav button:hover,.week-nav button:focus-visible{background:#edf3fb;color:var(--accent)}
+#thisWeek{padding:0 11px;color:#27568a;background:#f0f5fa}
+#week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:13px}
+.day{background:#f4f6f9;padding:10px 12px;border-radius:11px;flex-wrap:wrap;gap:1px 8px;color:var(--sub);border:1px solid transparent;font-size:13px}
+.day b{font:600 22px/1.3 "Segoe UI",sans-serif;letter-spacing:-.02em;color:#1e2735;font-variant-numeric:tabular-nums}
+.day small{flex-basis:100%;font-size:12px;text-align:left;display:flex;align-items:center;gap:6px;margin-top:6px}
+.day small:before,.lane h3:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--tag,#2281e3)}
+.day.empty small:before{background:#c6ced9}
+.day[aria-current=date],.day:hover{background:#e7f1ff;color:#1a5896;border-color:#b8d7f7}
+.day[aria-pressed=true]{background:#066bcf;color:white;border-color:#066bcf}
+.day[aria-pressed=true] b{color:inherit}
+.day[aria-pressed=true] small:before{background:white}
+.jp-status{margin:20px 0 13px;flex-wrap:wrap;gap:5px 12px}
+.jp-status h2{display:flex;align-items:center;gap:11px;flex-wrap:wrap}
+.jp-status .sub{font-weight:400;font-size:13px}
+.jp-status .soft{font-size:13px;min-height:32px;color:var(--accent);padding:3px}
+#board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:start}
+.lane{border-radius:15px;background:#eaeef3;padding:11px;min-width:0}
+.lane:nth-child(1){--tag:#927020}.lane:nth-child(2){--tag:#2378d5}.lane:nth-child(3){--tag:#7c57c9}.lane:nth-child(4){--tag:#09835b}
+.lane h3{font-size:14px;padding:1px 4px 10px;gap:8px}
+.lane h3:before{width:9px;height:9px}
+.lane h3 span{font:600 12px/1.6 "Segoe UI",sans-serif;color:var(--sub);margin-left:auto;border-radius:6px;background:#fff8;min-width:23px;text-align:center}
+.job{box-shadow:0 2px 4px #16264e08;border-radius:12px;background:white;padding:14px;min-width:0;border:1px solid #dfe5ec}
+.job+.job{margin-top:10px}
+.job-name{text-align:left;align-items:start;width:100%;font-size:15px;font-weight:630;line-height:1.45;overflow-wrap:anywhere}
+.job-name svg{width:16px;height:16px;flex:none;color:var(--sub);margin-top:3px}
+.job-name:hover,.job-name:hover svg{color:var(--accent)}
+.job p{font-size:13px;color:var(--sub);margin:6px 0 15px;overflow-wrap:anywhere}
+.job-bottom{gap:5px;flex-wrap:wrap;border-top:1px solid #edf0f4;padding-top:9px}
+.job-bottom time{font-size:12px;color:#47546a;font-variant-numeric:tabular-nums}
+.job-bottom .today{color:#a04800;font-weight:600}
+.job-bottom select{max-width:100%;font-size:12px;color:#283b53;border:1px solid transparent;background:#f0f4f9;padding:4px 3px 4px 6px;border-radius:7px;cursor:pointer;min-height:32px}
+.job-bottom select:hover{border-color:#96b4df}
+.nothing,.jp-note{font-size:13px;color:var(--sub);text-align:center;padding:20px 6px}
+#noResults{padding:28px 15px;text-align:center}
+#noResults p{font-size:15px;margin-bottom:11px}
+.jp-dialog{padding:0;border:0;max-width:min(480px,94vw);width:100%;border-radius:20px;box-shadow:0 20px 80px #10244526;color:inherit}
+.jp-dialog::backdrop{background:#17243b52;backdrop-filter:blur(3px)}
+.job-form{padding:24px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.job-form h2{font-size:19px}
+.job-form label{display:grid;gap:5px;font-size:14px}
+.job-form :is(input,select){width:100%;height:43px}
+.job-form .wide{grid-column:1/-1}
+.form-actions{justify-content:flex-end;margin-top:6px}
+#removeJob{color:#ac3547;margin-right:auto}
+@media(max-width:1050px){#board{grid-template-columns:repeat(2,minmax(0,1fr))}.day{padding:9px;gap:2px 5px}}
+@media(max-width:770px){
+ .jp-tools:first-child{flex:1 1 100%}#find{width:100%}.jp-bar{gap:10px;margin-bottom:13px}.day{flex-direction:column;justify-content:center;padding:6px 0;font-size:12px}.day b{font-size:19px}.day small{margin-top:2px;flex-basis:auto;gap:3px;font-size:11px}.day small:before{display:none}
+ .jp-week{padding:12px 10px}.week-head h2{font-size:15px;gap:5px}#week{gap:4px;margin-top:9px}.jp-status{margin:15px 0 11px}.job{padding:12px}#board{gap:10px}
+}
+@media(max-width:560px){
+ #board{grid-template-columns:minmax(0,1fr)}.lane{padding:10px}.jp-bar select{width:104px}.jp-tools{gap:7px}.jp-tools:last-child{flex:1 1 100%}.jp-tools button{flex:1}
+ .job p{margin-bottom:9px}.job-form{padding:18px;gap:12px}.form-actions button{font-size:13px;padding-inline:10px}
+ .jp-status h2{font-size:16px;gap:7px}.week-nav{gap:0}.week-head h2 svg{display:none}#thisWeek{padding-inline:6px}.week-head{gap:4px}.week-nav button{min-width:30px}
+}
+</style>
+</head>
+<body>
+<header class="appbar">
+  <a class="back" href="../index.html#toolbox" aria-label="返回软件作品"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span>软件作品</span></a>
+  <div class="app-id"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><rect x="1" y="1" width="62" height="62" rx="16" fill="#09615d"/><path d="M11 33h10l5-12 8 23 6-14 4 4h9" stroke="white" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/><circle r="5" cx="45" cy="18" fill="#91ebc5"/></svg><span>职脉 JobPulse</span></div>
+  
+</header>
+<main class="workspace">
+  <div class="appintro"><div><h1>招聘日历与投递看板</h1><p>用示例职位体验跨城市筛选和进度管理。也可以添加自己的职位，导出投递清单。</p></div></div>
+  <div class="jp-bar">
+  <div class="jp-tools">
+    <label class="jp-search"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg><input type="search" id="find" placeholder="搜索职位或公司" aria-label="搜索职位或公司" maxlength="90"></label>
+    <select id="cityFilter" aria-label="筛选城市"></select>
+  </div>
+  <div class="jp-tools">
+    <button class="line" id="exportJobs"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>导出 CSV</button>
+    <button class="strong" id="addJob"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>添加职位</button>
+  </div>
+</div>
+<section class="box jp-week" aria-label="招聘日历">
+  <div class="week-head">
+    <h2><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v5m10-5v5M3 11h18"/></svg><span id="month" aria-live="polite"></span></h2>
+    <div class="week-nav">
+      <button id="prev" aria-label="前七天"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+      <button id="thisWeek">回到今天</button>
+      <button id="next" aria-label="后七天"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+    </div>
+  </div>
+  <div id="week" role="group" aria-label="按跟进日筛选，再点一次取消"></div>
+</section>
+<div class="jp-status">
+  <h2>投递看板 <span class="sub" id="jobCount" role="status"></span></h2>
+  <div class="jp-tools">
+    <button id="undoJob" class="soft" hidden>撤销移除</button>
+    <button id="unfilter" class="soft" hidden>清除筛选</button>
+  </div>
+</div>
+<div id="board"></div>
+<div id="noResults" class="box" hidden><p>当前条件下没有职位</p><button class="line" id="showAll">查看全部职位</button></div>
+<p class="jp-note">示例职位均为虚构。日期表示下次跟进日，点击职位可编辑。更改只留在本页，离开前可导出筛选结果。</p>
+<dialog id="jobDialog" class="jp-dialog" aria-labelledby="formTitle">
+  <form id="jobForm" class="job-form">
+    <h2 class="wide" id="formTitle">添加职位</h2>
+    <label class="wide">职位名称<input id="roleName" required maxlength="60" pattern=".*\S.*" autocomplete="off" autofocus placeholder="如，交互设计师"></label>
+    <label class="wide">公司名称<input id="companyName" required maxlength="60" pattern=".*\S.*" autocomplete="off"></label>
+    <label>城市<input id="jobCity" required maxlength="20" pattern=".*\S.*" list="cityList" autocomplete="off"></label>
+    <label>投递阶段<select id="jobStage"></select></label>
+    <label class="wide">下次跟进日<input id="due" type="date" min="1900-01-01" max="9999-12-31" required></label>
+    <div class="wide form-actions">
+      <button type="button" class="soft" id="removeJob" hidden>移除职位</button>
+      <button type="button" class="line" id="cancelJob">取消</button>
+      <button type="submit" class="strong">保存职位</button>
+    </div>
+  </form>
+</dialog>
+<datalist id="cityList"></datalist>
+</main>
+<div role="status" aria-live="polite" class="app-toast" hidden></div>
+<script>
+(() => {
+ const $=selector=>document.querySelector(selector), $$=selector=>Array.from(document.querySelectorAll(selector));
+ const toast=$('.app-toast');let timer;
+ function notify(msg){clearTimeout(timer);toast.textContent=msg;toast.hidden=false;timer=setTimeout(()=>toast.hidden=true,2400)}
+ const back=$('.back');
+ if(window!==window.parent)window.addEventListener('keydown',e=>{
+   if(e.key==='Escape'&&!e.isComposing){e.preventDefault();parent.postMessage({kind:'portfolio-back'},'*')}
+ });
+ back.addEventListener('click',e=>{
+   if(window!==window.parent){e.preventDefault();parent.postMessage({kind:'portfolio-back'},'*')}
+ });
+ function saveFile(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+ function exportText(value,name){saveFile(new Blob([value],{type:'text/plain;charset=utf-8'}),name)}
+ (() => {
+ 
+const stageNames=['已收藏','待投递','已投递','笔试测评','面试中','已获 Offer','已归档'];
+const groups=[['投递准备',[0,1]],['已投递',[2]],['笔试与面试',[3,4]],['录用与归档',[5,6]]];
+const search=$('#find'),city=$('#cityFilter'),dialog=$('#jobDialog'),week=$('#week');
+const pad=n=>String(n).padStart(2,'0');
+const dayKey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+function shift(d,n){const date=new Date(d);date.setDate(date.getDate()+n);return date}
+const today=new Date();today.setHours(12,0,0,0);
+let start=today, selected='', editing=null, removed=null, nextId=1;
+const jobs=[
+ ['用户研究专员','南屿样本社','上海',1,0],['视觉设计师','纸舟创意组','杭州',0,4],
+ ['数据分析师','浅湾数据社','上海',2,1],['产品运营','朝雾工坊','深圳',2,5],
+ ['前端开发工程师','纸舟创意组','杭州',4,0],['测试开发工程师','远杉原型社','成都',3,2],
+ ['交互设计师','青峦样本社','深圳',5,3],['产品助理','南屿样本社','上海',6,7],
+ ['后端开发工程师','浅湾数据社','北京',1,6],['产品设计师','朝雾工坊','深圳',2,9]
+].map(([role,company,city,stage,offset])=>({id:nextId++,role,company,city,stage,due:dayKey(shift(today,offset)),sample:true}));
+function node(tag,cls,text){
+ const el=document.createElement(tag);
+ if(cls)el.className=cls;
+ if(text!=null)el.textContent=text;
+ return el;
+}
+function fillCities(){
+ const cities=[...new Set(jobs.map(j=>j.city))].sort((a,b)=>a.localeCompare(b,'zh-CN'));
+ const previous=city.value;
+ city.replaceChildren(new Option('全部城市',''),...cities.map(c=>new Option(c,c)));
+ if(cities.includes(previous))city.value=previous;
+ $('#cityList').replaceChildren(...cities.map(c=>new Option(c,c)));
+}
+function stages(select,value){
+ select.replaceChildren(...stageNames.map((label,i)=>new Option(label,String(i))));
+ select.value=String(value);
+}
+function filtered(includeDate=true){
+ const terms=search.value.toLowerCase().trim().split(/\s+/);
+ return jobs.filter(j=>(!includeDate||!selected||j.due===selected)&&(!city.value||city.value===j.city)&&
+  terms.every(word=>(j.role+' '+j.company+' '+j.city).toLowerCase().includes(word))).sort((a,b)=>a.due.localeCompare(b.due)||a.id-b.id);
+}
+function calendar(){
+ const all=filtered(false),end=shift(start,6);
+ $('#month').textContent=start.getFullYear()+'年'+(start.getMonth()+1)+'月'+(start.getMonth()!==end.getMonth()?' – '+(end.getMonth()+1)+'月':'');
+ week.replaceChildren();
+ for(let i=0;i<7;i++){
+  const d=shift(start,i),key=dayKey(d),count=all.filter(j=>j.due===key).length,isToday=key===dayKey(today);
+  const btn=node('button',count?'day':'day empty');
+  btn.setAttribute('aria-label',key+' 跟进 '+count+' 项');
+  btn.setAttribute('aria-pressed',String(key===selected));
+  if(isToday)btn.setAttribute('aria-current','date');
+  btn.append(node('span','',isToday?'今天':'周'+'日一二三四五六'[d.getDay()]),node('b','',pad(d.getDate())),node('small','',count?count+' 项':'无'));
+  btn.onclick=()=>{selected=key===selected?'':key;render();week.children[i].focus({preventScroll:true})};
+  week.append(btn);
+ }
+}
+function card(j){
+ const box=node('article','job'), edit=node('button','job-name',j.role);
+ edit.setAttribute('aria-label','编辑 '+j.company+' '+j.role);
+ edit.insertAdjacentHTML('beforeend','<svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 15 11-11 4 4L9 19l-5 1zM14 6l4 4"/></svg>');
+ edit.onclick=()=>openJob(j);
+ const footer=node('div','job-bottom'),isToday=j.due===dayKey(today);
+ const when=node('time',isToday?'today':'',(isToday?'今天':j.due.slice(5).replace('-','/'))+' 跟进');
+ when.dateTime=j.due;when.title=j.due;
+ const select=node('select');stages(select,j.stage);
+ select.setAttribute('aria-label',j.company+' '+j.role+'的投递阶段');select.id='stage-'+j.id;
+ select.onchange=()=>{
+  j.stage=Number(select.value);render();
+  $('#stage-'+j.id).focus({preventScroll:true});notify(j.role+' · '+stageNames[j.stage]);
+ };
+ footer.append(when,select);
+ box.append(edit,node('p','',j.company+' · '+j.city),footer);
+ return box;
+}
+function render(){
+ calendar();
+ const rows=filtered(),board=$('#board');
+ $('#jobCount').textContent=(selected?selected+' · ':'')+rows.length+' 个职位';
+ $('#unfilter').hidden=!selected&&!city.value&&!search.value;
+ $('#undoJob').hidden=!removed;
+ $('#exportJobs').disabled=!rows.length;
+ $('#noResults').hidden=!!rows.length;
+ $('#showAll').hidden=!jobs.length;
+ $('#noResults p').textContent=jobs.length?'当前条件下没有职位':'还没有职位，点击上方按钮添加。';
+ board.replaceChildren();
+ if(!rows.length)return;
+ for(const [name,ids] of groups){
+  const lane=node('section','lane'),heading=node('h3','',name),list=rows.filter(j=>ids.includes(j.stage));
+  heading.append(node('span','',list.length));lane.append(heading);
+  list.forEach(j=>lane.append(card(j)));
+  if(!list.length)lane.append(node('p','nothing','暂无职位'));
+  board.append(lane);
+ }
+}
+function clearFilters(){search.value='';city.value='';selected='';render()}
+function moveWeek(d){start=d;selected='';render()}
+$('#prev').onclick=()=>moveWeek(shift(start,-7));
+$('#next').onclick=()=>moveWeek(shift(start,7));
+$('#thisWeek').onclick=()=>moveWeek(today);
+$('#unfilter').onclick=$('#showAll').onclick=clearFilters;
+search.oninput=city.onchange=render;
+function openJob(j){
+ editing=j;
+ $('#formTitle').textContent=j?'编辑职位':'添加职位';
+ $('#removeJob').hidden=!j;
+ $('#roleName').value=j?.role||'';
+ $('#companyName').value=j?.company||'';
+ $('#jobCity').value=j?.city||city.value;
+ $('#due').value=j?.due||selected||dayKey(start);
+ stages($('#jobStage'),j?.stage??1);
+ dialog.showModal();
+}
+$('#addJob').onclick=()=>openJob(null);
+$('#cancelJob').onclick=()=>dialog.close();
+dialog.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation()});
+$('#jobForm').onsubmit=e=>{
+ e.preventDefault();
+ const j=editing||{id:nextId++};
+ Object.assign(j,{role:$('#roleName').value.trim(),company:$('#companyName').value.trim(),city:$('#jobCity').value.trim(),stage:Number($('#jobStage').value),due:$('#due').value,sample:false});
+ if(!editing)jobs.push(j);
+ dialog.close();fillCities();
+ if(j.due<dayKey(start)||j.due>dayKey(shift(start,6)))start=new Date(j.due+'T12:00:00');
+ if(!filtered().includes(j))clearFilters();else render();
+ notify(editing?'已更新职位':'已添加职位');
+};
+$('#removeJob').onclick=()=>{
+ removed=editing;jobs.splice(jobs.indexOf(removed),1);dialog.close();fillCities();render();notify('职位已移除，可撤销');
+};
+$('#undoJob').onclick=()=>{jobs.push(removed);removed=null;fillCities();clearFilters();notify('已恢复职位')};
+function csvCell(value){
+ let text=String(value).replace(/[\u0000-\u001f\u007f]/g,' ');
+ if(/^[\s\u200b-\u200f\ufeff]*[=+\-@＝＋－＠]/u.test(text))text="'"+text;
+ return '"'+text.replace(/"/g,'""')+'"';
+}
+$('#exportJobs').onclick=()=>{
+ const rows=filtered();
+ const matrix=[['职位','公司','城市','投递阶段','跟进日','来源'],...rows.map(j=>[j.role,j.company,j.city,stageNames[j.stage],j.due,j.sample?'虚构示例':'本页编辑'])];
+ const text='\ufeff'+matrix.map(row=>row.map(csvCell).join(',')).join('\r\n');
+ saveFile(new Blob([text],{type:'text/csv;charset=utf-8'}),'职脉-投递清单-'+dayKey(today)+'.csv');
+ notify('已生成 '+rows.length+' 个职位的清单');
+};
+fillCities();render();
+
+ })();
+})();
+</script>
+</body>
+</html>

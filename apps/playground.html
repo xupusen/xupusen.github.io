@@ -227,8 +227,11 @@ setTimeout(function() {
 
 loop();
 </script>
-<a class="back-ui" href="../index.html#software"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>软件作品</a>
+<a class="back-ui" href="../index.html#experiments" aria-label="返回软件作品"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>软件作品</a>
     <script>document.querySelector('.back-ui').addEventListener('click',event=>{
       if(window!==window.parent){event.preventDefault();window.parent.postMessage({kind:'portfolio-back'},'*')}
+    });
+    if(window!==window.parent)window.addEventListener('keydown',e=>{
+      if(e.key==='Escape'){e.preventDefault();parent.postMessage({kind:'portfolio-back'},'*')}
     });</script></body>
 </html>

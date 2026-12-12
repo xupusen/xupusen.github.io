@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>简历编辑器 · 简历编辑与预览</title>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSI+PHJlY3QgeD0iMSIgeT0iMSIgd2lkdGg9IjYyIiBoZWlnaHQ9IjYyIiByeD0iMTYiIGZpbGw9IiM2MzU0OTQiLz48cmVjdCB4PSIxNiIgeT0iMTIiIHdpZHRoPSIzMiIgaGVpZ2h0PSI0MCIgcng9IjQiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNMjQgMzJoMTZNMjQgMzhoMTZNMjQgNDRoOSIgc3Ryb2tlPSIjNzI2M2ExIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjI3IiBjeT0iMjMiIHI9IjUiIGZpbGw9IiM3MjYzYTEiLz48L3N2Zz4=">
+<style>
+:root{font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:#21242b;background:var(--bg,#f4f6f9);-webkit-font-smoothing:antialiased;--accent:#285bc9;--line:#dfe4ec;--sub:#5d6675;line-height:1.6;color-scheme:light}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,figure{margin:0}
+a,button,input,textarea,select{font:inherit;color:inherit}
+a,button{cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent}
+button{padding:0;border:none;background:transparent}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+[hidden]{display:none!important}
+svg{display:block}
+button:disabled{opacity:.42;cursor:default}
+.appbar{background:#fff;min-height:70px;padding:12px clamp(18px,4.2vw,90px);display:flex;align-items:center;gap:22px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+html{scroll-padding-top:80px}
+@media(max-height:510px){.appbar{position:relative}html{scroll-padding-top:10px}}
+.back{min-height:36px;display:flex;gap:9px;align-items:center;font-size:14px;color:#545c66}
+.back svg,.repo svg,.line-icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.6}
+.app-id{display:flex;align-items:center;gap:11px;border-left:1px solid #dadde1;padding-left:22px;font-size:17px;font-weight:640;line-height:1.25;letter-spacing:-.01em}
+.app-id svg{width:32px;height:32px}
+.repo{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:13px;color:#505864;min-height:36px}
+.repo:hover,.back:hover{color:var(--accent)}
+.repo svg{width:15px}
+.workspace{width:min(91.6%,1170px);margin:0 auto;padding:clamp(32px,5.4vh,68px) 0 55px}
+.appintro{display:flex;align-items:center;gap:16px;justify-content:space-between;margin-bottom:24px}
+h1{font-size:clamp(24px,2.25vw,33px);line-height:1.35;letter-spacing:-.01em}
+.appintro p{margin-top:9px;color:var(--sub);font-size:14px;line-height:1.8;max-width:730px;text-wrap:pretty}
+.box{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 6px 18px -12px #081f3c1a}
+.strong,.line,.soft{display:inline-flex;justify-content:center;align-items:center;gap:8px;font-size:14px;border-radius:9px;padding:8px 16px;min-height:40px;white-space:nowrap;font-weight:500;transition:filter .2s,background-color .2s}
+.strong{background:var(--accent);color:#fff}
+.strong:hover:not(:disabled){filter:brightness(.92)}
+.line{border:1px solid var(--line);background:#fff}
+.line:hover:not(:disabled){background:#f8f9fa}
+.soft{color:var(--sub);padding:7px 9px}
+.soft:hover:not(:disabled){color:var(--accent)}
+.chip{font-size:12px;font-weight:500;background:#f1f4f9;color:#5b687a;line-height:1.2;border-radius:8px;padding:5px 9px}
+.sub{font-size:13px;color:var(--sub)}
+.app-toast{position:fixed;bottom:36px;left:50%;transform:translateX(-50%);padding:10px 18px;font-size:14px;color:#fff;background:#20232c;border-radius:12px;box-shadow:0 8px 28px #0002;z-index:20;text-align:center;max-width:90%;width:max-content}
+@media(max-width:660px){
+ .appbar{min-height:59px;padding:10px 4.6%;gap:12px}.app-id{font-size:15px;padding-left:12px;gap:7px}.app-id svg{width:26px;height:26px}.repo{font-size:12px;gap:4px}.back{font-size:13px;gap:5px}.workspace{width:92%;padding:26px 0 36px}.appintro{display:block;margin-bottom:19px}.appintro p{font-size:13px;line-height:1.7}.appintro>button{margin-top:12px}
+ .line,.strong{padding:8px 13px}.box{border-radius:14px}
+}
+@media(max-width:485px){.back span{font-size:0}.back span:after{content:"返回";font-size:13px}.app-id{padding-left:10px}.repo{font-size:0;gap:0}.repo:before{content:"GitHub";font-size:12px}.repo svg{width:14px;margin-left:3px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+<style>
+:root{--accent:#254e88;--bg:#f2f4f7;--line:#dfe4ea;--sub:#626a77;--quiet:#f6f8fb}
+.workspace{max-width:1160px;padding-top:clamp(24px,4vh,48px)}
+.cv-shell{display:grid;grid-template-columns:minmax(350px,37%) minmax(0,1fr);gap:clamp(18px,2.6vw,35px);align-items:start}
+.cv-form,.cv-preview{min-width:0}
+.cv-form{padding:21px 22px 16px;border-radius:14px;position:sticky;top:89px}
+.cv-row,.cv-tabs,.cv-actions,.cv-styles,.cv-tools,.cv-record-controls,.cv-entry-top{display:flex;align-items:center;gap:8px}
+.cv-row,.cv-actions,.cv-tools,.cv-entry-top{justify-content:space-between}
+.cv-row h2,.cv-tools h2{font-size:16px;font-weight:600}
+.cv-row .sub{font-size:12px}
+.cv-tabs{border-bottom:1px solid var(--line);margin:12px 0 18px;gap:0}
+.cv-tabs button{flex:1;font-size:14px;color:var(--sub);padding:10px 0 11px;border-bottom:2px solid transparent;white-space:nowrap}
+.cv-tabs button[aria-pressed=true]{color:var(--accent);border-color:var(--accent);font-weight:600}
+.cv-tabs button:hover,.cv-record-controls button:hover:not(:disabled){color:var(--accent)}
+.cv-fields{max-height:clamp(260px,calc(100dvh - 331px),620px);overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;margin:0 -6px;padding:2px 6px}
+.cv-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
+.cv-inputs label{font-size:13px;color:#383f4c;font-weight:500;min-width:0}
+.cv-inputs .cv-wide{grid-column:1/-1}
+.cv-inputs input,.cv-inputs textarea{display:block;border:1px solid #d6dde7;border-radius:8px;padding:9px 11px;line-height:1.6;margin-top:6px;background:white;width:100%;min-width:0;font-size:14px;color:#202533;font-weight:400}
+.cv-inputs textarea{resize:vertical;min-height:90px;line-height:1.8}
+.cv-inputs input:focus,.cv-inputs textarea:focus{border-color:#6a8bbb;outline:none;box-shadow:0 0 0 3px #eaf1fa}
+.cv-inputs ::placeholder{color:#818b99}
+.cv-record{margin:0 0 13px;background:var(--quiet);border:1px solid #e7ebf1;padding:12px;border-radius:11px}
+.cv-record>.cv-row{margin-bottom:9px}
+.cv-record h3{font-size:14px;font-weight:600}
+.cv-record-controls{gap:4px}
+.cv-record-controls button{font-size:12px;display:grid;place-items:center;color:var(--sub);border-radius:6px;min-height:30px;min-width:30px}
+.cv-record-controls svg{width:15px;height:15px}
+.cv-record-controls button:hover:not(:disabled){background:#e6edf7}
+.cv-record-controls .cv-remove{color:#9d4238;min-width:36px}
+.cv-add{width:100%;border:1px dashed #b9c9dd;border-radius:9px;color:var(--accent);min-height:42px;font-size:14px}
+.cv-add:hover{background:#f3f7fe}
+.cv-empty-help{font-size:13px;color:var(--sub);padding:12px 3px 22px}
+.cv-actions{margin-top:18px;padding-top:12px;border-top:1px solid var(--line)}
+.cv-actions .soft{font-size:13px;padding-inline:0}
+.cv-actions .line{font-size:13px;min-height:35px;padding:5px 10px}
+.cv-actions>div{display:flex;gap:12px;flex-wrap:wrap}
+.cv-mobile{display:none!important}
+.cv-tools{margin-bottom:15px;gap:14px;flex-wrap:wrap}
+.cv-styles{background:#e4e9f0;border-radius:10px;padding:4px;gap:2px}
+.cv-styles button{display:flex;align-items:center;justify-content:center;gap:5px;min-height:32px;padding:5px 12px;color:#525e6f;font-size:13px;border-radius:7px;white-space:nowrap}
+.cv-styles svg{width:15px;height:15px}
+.cv-styles button[aria-pressed=true]{background:white;color:var(--accent);box-shadow:0 1px 4px #2234511c;font-weight:600}
+.cv-styles button:hover{color:var(--accent)}
+.cv-tools .strong{padding:7px 14px;font-size:14px;min-height:39px}
+.cv-paper{--tone:#20497c;--body-ink:#414e60;--title-ink:#1a273a;--faint:#dce3ee;--secondary:#5c6d82;background:#fff;color:var(--body-ink);border:1px solid #dfe4ec;box-shadow:0 3px 5px #1c324311,0 15px 30px -22px #1c32431f;padding:clamp(27px,3.2vw,49px);border-radius:5px;font-size:14px;line-height:1.8;overflow-wrap:anywhere;min-width:0}
+.cv-paper h2,.cv-paper h3,.cv-paper h4,.cv-paper p{margin:0}
+.cv-paper p{white-space:pre-wrap}
+.cv-head{border-bottom:2px solid var(--tone);padding-bottom:19px}
+.cv-name{font-size:31px;line-height:1.4;font-weight:700;color:var(--title-ink);letter-spacing:.06em}
+.cv-role{font-size:16px;font-weight:600;color:var(--tone);margin-top:4px!important}
+.cv-contact{font-size:13px;margin-top:6px!important;color:var(--secondary)}
+.cv-intro{margin-top:14px!important}
+.cv-section{margin-top:23px}
+.cv-section-title{display:flex;gap:9px;align-items:center;font-size:16px;color:var(--tone);font-weight:650;line-height:1.6;margin-bottom:11px!important;break-after:avoid}
+.cv-section-title:before{content:"";width:4px;height:15px;display:block;background:var(--tone);border-radius:2px}
+.cv-entry+.cv-entry{margin-top:15px}
+.cv-entry-top{align-items:baseline;gap:5px 15px;flex-wrap:wrap;line-height:1.65;break-after:avoid}
+.cv-entry h4{font-size:14.5px;color:var(--title-ink);font-weight:650}
+.cv-dates{font-size:12px;color:var(--secondary);font-variant-numeric:tabular-nums}
+.cv-detail{margin-top:4px!important}
+.cv-paper[data-design=column]{--tone:#2b6655;--title-ink:#12392f;--body-ink:#374d47;--secondary:#516d63;--faint:#dbe8e2}
+.cv-paper[data-design=column] .cv-head{border-bottom:0;border-left:4px solid var(--tone);padding:0 0 0 18px}
+.cv-paper[data-design=column] .cv-section{display:grid;grid-template-columns:minmax(72px,17%) minmax(0,1fr);gap:16px;border-top:1px solid var(--faint);padding-top:17px}
+.cv-paper[data-design=column] .cv-section-title{align-self:start;font-size:15px}
+.cv-paper[data-design=column] .cv-section-title:before,.cv-paper[data-design=classic] .cv-section-title:before{display:none}
+.cv-paper[data-design=classic]{--title-ink:#2b2522;--tone:#654635;--body-ink:#423b35;--secondary:#74685f;--faint:#d6ccc4}
+.cv-paper[data-design=classic] .cv-head{text-align:center;border-bottom:none;padding-bottom:2px}
+.cv-paper[data-design=classic] .cv-intro{text-align:left}
+.cv-paper[data-design=classic] .cv-name,.cv-paper[data-design=classic] .cv-section-title{font-family:"Songti SC",SimSun,serif}
+.cv-paper[data-design=classic] .cv-section-title{border-bottom:1px solid var(--faint);padding-bottom:3px;letter-spacing:.08em}
+.cv-empty-sheet{padding:55px 0;text-align:center;color:var(--sub)}
+.cv-print-hint{display:block;margin-top:11px;color:var(--sub);font-size:12px;text-align:center}
+@media(max-width:1020px){
+ .cv-shell{grid-template-columns:minmax(320px,38%) minmax(0,1fr);gap:18px}
+ .cv-form{padding:18px 16px 14px}
+ .cv-tools{gap:8px}
+ .cv-styles button{padding:5px 9px}
+ .cv-paper{font-size:13px;padding:26px}
+ .cv-record .cv-inputs{grid-template-columns:1fr}
+}
+@media(max-width:840px){
+ .cv-shell{display:flex;flex-direction:column;gap:25px}
+ .cv-form,.cv-preview{width:100%;position:static}
+ .cv-form{padding-inline:20px}
+ .cv-fields{max-height:none;overflow:visible}
+ .cv-record .cv-inputs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .cv-mobile{display:inline-flex!important}
+ .cv-tools h2{display:none}
+ .cv-inputs input,.cv-inputs textarea{font-size:16px}
+ .cv-inputs textarea{min-height:96px}
+ .cv-paper{font-size:14px;padding:clamp(20px,5vw,38px)}
+}
+@media(max-width:550px){
+ .cv-tools{gap:10px}
+ .cv-styles{gap:0}
+ .cv-styles button{padding:5px 10px}
+ .cv-styles svg,.cv-tools .strong svg{display:none}
+ .cv-tools .strong{padding:6px 11px;font-size:13px}
+ .cv-form{padding:15px}
+ .cv-tabs button{font-size:13px}
+ .cv-inputs,.cv-record .cv-inputs{gap:12px 10px}
+ .cv-record .cv-inputs{grid-template-columns:1fr}
+ .cv-paper{font-size:13px;padding:19px;line-height:1.75}
+ .cv-name{font-size:25px}
+ .cv-section{margin-top:17px}
+ .cv-section-title{font-size:15px;margin-bottom:7px!important}
+ .cv-entry h4{font-size:14px}
+ .cv-paper[data-design=column] .cv-section{grid-template-columns:2.1em minmax(0,1fr);gap:14px}
+ .cv-paper[data-design=column] .cv-section-title{font-size:13px}
+}
+@media(max-width:405px){
+ .cv-form{padding:13px}
+ .cv-styles button{font-size:12px;padding:4px 7px}
+ .cv-tools{gap:6px}
+ .cv-tools .strong,.cv-tools .soft{padding-inline:6px;font-size:12px}
+ .cv-paper{padding:15px}
+ .cv-actions>div{gap:7px}
+ .cv-actions .line{padding:4px 6px;font-size:12px}
+ .cv-actions .soft{font-size:12px}
+}
+@page{size:A4 portrait;margin:14mm 15mm}
+@media print{
+ html,body,.workspace,.cv-shell,.cv-preview,.cv-paper{display:block!important;background:#fff!important;width:auto!important;max-width:none!important;min-height:0!important;height:auto!important;max-height:none!important;overflow:visible!important;padding:0!important;margin:0!important;border:0!important;box-shadow:none!important;border-radius:0!important;position:static!important}
+ .appbar,.appintro,.app-toast,.cv-form,.cv-tools,.cv-print-hint,.cv-empty-sheet{display:none!important}
+ .cv-paper{font-size:10.5pt;line-height:1.65;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .cv-paper .cv-name{font-size:24pt}
+ .cv-paper .cv-head{padding-bottom:12pt}
+ .cv-paper .cv-section{margin-top:14pt}
+ .cv-paper .cv-section-title{font-size:12pt;margin-bottom:6pt!important}
+ .cv-paper .cv-entry h4{font-size:11pt}
+ .cv-paper .cv-entry+.cv-entry{margin-top:10pt}
+ .cv-paper .cv-entry{break-inside:avoid}
+ .cv-paper .cv-dates,.cv-paper .cv-contact{font-size:9.5pt}
+ .cv-paper p{orphans:2;widows:2}
+ .cv-paper[data-design=column] .cv-section{grid-template-columns:25mm minmax(0,1fr);gap:4mm;padding-top:10pt}
+ .cv-paper[data-design=column] .cv-section-title{font-size:11pt}
+}
+</style>
+</head>
+<body>
+<header class="appbar">
+  <a class="back" href="../index.html#toolbox" aria-label="返回软件作品"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span>软件作品</span></a>
+  <div class="app-id"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><rect x="1" y="1" width="62" height="62" rx="16" fill="#635494"/><rect x="16" y="12" width="32" height="40" rx="4" fill="#fff"/><path d="M24 32h16M24 38h16M24 44h9" stroke="#7263a1" stroke-width="3" stroke-linecap="round"/><circle cx="27" cy="23" r="5" fill="#7263a1"/></svg><span>简历编辑器</span></div>
+  
+</header>
+<main class="workspace">
+  <div class="appintro"><div><h1>简历编辑与预览</h1><p>从一份虚构的示例简历开始，填写经历，切换版式。输入只在当前页面使用。</p></div></div>
+  <div class="cv-shell">
+ <section class="cv-form box" aria-label="简历编辑区">
+  <div class="cv-row"><h2>编辑内容</h2><span class="sub">仅在此页面使用</span></div>
+  <div class="cv-tabs" role="group" aria-label="简历栏目">
+   <button data-tab="basic" aria-pressed="true">资料</button>
+   <button data-tab="jobs" aria-pressed="false">工作</button>
+   <button data-tab="projects" aria-pressed="false">项目</button>
+   <button data-tab="education" aria-pressed="false">教育</button>
+   <button data-tab="skills" aria-pressed="false">技能</button>
+  </div>
+  <div class="cv-fields" id="cv-fields"></div>
+  <div class="cv-actions">
+   <div><button class="soft" id="cv-reset">恢复示例</button><button class="soft" id="cv-clear">清空</button><button class="soft" id="cv-undo" hidden>撤销</button></div>
+   <button class="line cv-mobile" id="cv-jump">看预览</button>
+  </div>
+ </section>
+ <section class="cv-preview" aria-label="简历预览和打印">
+  <div class="cv-tools">
+   <h2>实时预览</h2>
+   <button class="soft cv-mobile" id="cv-return">编辑</button>
+   <div class="cv-styles" role="group" aria-label="简历版式">
+    <button data-design="plain" aria-pressed="true"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 7h4m-4 5h8m-8 4h8"/></svg>简约</button>
+    <button data-design="column" aria-pressed="false"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M10 3v18m3-13h4m-4 4h4m-4 4h4"/></svg>分栏</button>
+    <button data-design="classic" aria-pressed="false"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 7h6m-8 4h10m-10 5h10"/></svg>经典</button>
+   </div>
+   <button class="strong" id="cv-print"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 12h1"/></svg>打印 / PDF</button>
+  </div>
+  <article id="cv-paper" class="cv-paper" data-design="plain" aria-label="简历正文"></article>
+  <span class="cv-print-hint">在打印窗口选择“另存为 PDF”，建议用 A4 纸并关闭页眉和页脚。</span>
+ </section>
+</div>
+</main>
+<div role="status" aria-live="polite" class="app-toast" hidden></div>
+<script>
+(() => {
+ const $=selector=>document.querySelector(selector), $$=selector=>Array.from(document.querySelectorAll(selector));
+ const toast=$('.app-toast');let timer;
+ function notify(msg){clearTimeout(timer);toast.textContent=msg;toast.hidden=false;timer=setTimeout(()=>toast.hidden=true,2400)}
+ const back=$('.back');
+ if(window!==window.parent)window.addEventListener('keydown',e=>{
+   if(e.key==='Escape'&&!e.isComposing){e.preventDefault();parent.postMessage({kind:'portfolio-back'},'*')}
+ });
+ back.addEventListener('click',e=>{
+   if(window!==window.parent){e.preventDefault();parent.postMessage({kind:'portfolio-back'},'*')}
+ });
+ function saveFile(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+ function exportText(value,name){saveFile(new Blob([value],{type:'text/plain;charset=utf-8'}),name)}
+ (() => {
+ 
+const initialCV={
+ basic:{name:'叶知夏',role:'产品设计师',city:'杭州',email:'',intro:'关注复杂工具的使用体验，擅长把调研结果转成用户可以亲手试用的原型。过去三年，主要为小型团队设计协作和内容管理工具。'},
+ jobs:[
+  {title:'产品设计师',org:'纸鲸协作工作室',period:'2023.07 — 至今',detail:'负责文档协作产品的编辑与归档体验。跟进 12 位使用者的日常工作，重新梳理搜索、筛选和版本恢复流程。\n与开发同事维护设计组件库，为键盘操作、空白状态和错误提示补齐交互说明。'},
+  {title:'交互设计实习生',org:'折页体验实验室',period:'2022.07 — 2022.12',detail:'参与城市阅读地图的移动端改版，制作可点击原型，组织两轮可用性测试，并根据读者反馈调整路线收藏入口。'}
+ ],
+ projects:[{title:'书架里的城市',org:'个人项目',period:'2024.04 — 2024.08',detail:'为独立书店设计步行导览。把营业时间、主题书单和沿途站点编排在同一张路线卡中，支持离线查看。'}],
+ education:[{title:'松岚设计学院',org:'视觉传达设计 · 本科',period:'2019.09 — 2023.06',detail:''}],
+ skills:[{title:'设计与协作',detail:'Figma、交互原型、用户访谈、可用性测试、HTML / CSS'}]
+};
+const emptyCV={basic:{name:'',role:'',city:'',email:'',intro:''},jobs:[],projects:[],education:[],skills:[]};
+const sections={jobs:'工作经历',projects:'项目经历',education:'教育背景',skills:'专业技能'};
+const period=['period','起止时间',1,60,true,'例如 2023.07 — 至今'];
+const specs={
+ basic:[['name','姓名',1,40,false,'姓名'],['city','所在城市',1,60,false,'城市'],['role','目标岗位',1,80,true,'想从事的工作'],['email','联系邮箱（可选）',1,120,true,'输入邮箱'],['intro','个人简介',4,1000,true,'介绍擅长的方向和经历']],
+ jobs:[['title','职位',1,80],['org','公司或团队',1,100],period,['detail','工作内容',4,1400,true,'每行可以写一项职责或成果']],
+ projects:[['title','项目名称',1,80],['org','角色或团队',1,100],period,['detail','项目介绍',4,1400,true]],
+ education:[['title','学校',1,100],['org','专业与学位',1,100],period,['detail','补充说明',3,1000,true]],
+ skills:[['title','技能类别',1,80,true],['detail','具体技能',3,600,true]]
+};
+const formFields=$('#cv-fields'),paper=$('#cv-paper'),undo=$('#cv-undo');
+const cloneCV=source=>JSON.parse(JSON.stringify(source));
+let draft=cloneCV(initialCV),tab='basic',previous=null;
+function node(tag,className,value){
+ const el=document.createElement(tag);
+ if(className)el.className=className;
+ if(value!==undefined)el.textContent=value;
+ return el;
+}
+function keepForUndo(){
+ previous={draft:cloneCV(draft),tab};
+ undo.hidden=false;
+}
+function renderFields(){
+ for(const button of $$('.cv-tabs button'))button.setAttribute('aria-pressed',String(button.dataset.tab===tab));
+ formFields.replaceChildren();
+ function fields(item,index){
+  const row=node('div','cv-inputs');
+  for(const [key,title,rows,max,wide,placeholder] of specs[tab]){
+   const label=node('label',wide?'cv-wide':'',title);
+   const input=node(rows>1?'textarea':'input');
+   if(rows>1)input.rows=rows;
+   if(key==='email')input.type='email';
+   input.dataset.field=key;input.dataset.index=index;
+   input.maxLength=max;input.autocomplete='off';input.value=item[key]||'';
+   input.placeholder=placeholder||'输入'+title;
+   input.oninput=()=>{
+    item[key]=input.value;
+    previous=null;undo.hidden=true;
+    renderCV();
+   };
+   label.append(input);row.append(label);
+  }
+  return row;
+ }
+ if(tab==='basic'){
+  formFields.append(fields(draft.basic,-1));
+ }else{
+  const list=draft[tab];
+  if(!list.length)formFields.append(node('p','cv-empty-help','还没有'+sections[tab]+'。空白栏目会自动隐藏。'));
+  list.forEach((item,index)=>{
+   const entry=node('section','cv-record'),top=node('div','cv-row');
+   const controls=node('div','cv-record-controls');
+   top.append(node('h3','',sections[tab]+' '+(index+1)),controls);
+   for(const [text,step] of [['↑',-1],['↓',1],['移除',0]]){
+    const button=node('button',step?'':'cv-remove',text);
+    button.setAttribute('aria-label',(step===0?'移除':step<0?'上移':'下移')+sections[tab]+' '+(index+1));
+    button.disabled=step!==0&&(index+step<0||index+step>=list.length);
+    button.onclick=()=>{
+     keepForUndo();
+     if(step===0)list.splice(index,1);
+     else [list[index],list[index+step]]=[list[index+step],list[index]];
+     renderFields();renderCV();
+     const target=$('.cv-record [data-index="'+(index+step)+'"]')||$('#cv-add');
+     target.focus({preventScroll:true});target.scrollIntoView({block:'nearest'});
+    };
+    controls.append(button);
+   }
+   entry.append(top,fields(item,index));formFields.append(entry);
+  });
+  const add=node('button','cv-add','＋ 添加'+sections[tab]);add.id='cv-add';
+  add.onclick=()=>{
+   keepForUndo();
+   list.push(Object.fromEntries(specs[tab].map(([key])=>[key,''])));
+   renderFields();renderCV();
+   const first=$('[data-index="'+(list.length-1)+'"]');
+   first.focus({preventScroll:true});first.scrollIntoView({block:'center'});
+  };
+  formFields.append(add);
+ }
+ formFields.scrollTop=0;
+}
+function renderCV(){
+ // Every user-provided field is inserted as a text node, including email.
+ const fragment=document.createDocumentFragment();
+ const basic=draft.basic;
+ const header=node('header','cv-head');
+ const contact=[basic.city,basic.email].map(v=>v.trim()).filter(Boolean).join('   ·   ');
+ for(const [tag,style,text] of [['h2','cv-name',basic.name],['p','cv-role',basic.role],['p','cv-contact',contact],['p','cv-intro',basic.intro]]){
+  if(text.trim())header.append(node(tag,style,text.trim()));
+ }
+ if(header.childElementCount)fragment.append(header);
+ for(const [key,title] of Object.entries(sections)){
+  const group=node('section','cv-section'),entries=node('div','cv-entries');
+  for(const item of draft[key]){
+   const heading=[item.title,item.org||''].map(v=>v.trim()).filter(Boolean).join(' · ');
+   const date=(item.period||'').trim(),detail=item.detail.trim();
+   if(!heading&&!date&&!detail)continue;
+   const entry=node('div','cv-entry');
+   if(heading||date){
+    const top=node('div','cv-entry-top');
+    if(heading)top.append(node('h4','',heading));
+    if(date)top.append(node('span','cv-dates',date));
+    entry.append(top);
+   }
+   if(detail)entry.append(node('p','cv-detail',detail));
+   entries.append(entry);
+  }
+  if(entries.childElementCount){
+   group.append(node('h3','cv-section-title',title),entries);fragment.append(group);
+  }
+ }
+ const empty=!fragment.childElementCount;
+ $('#cv-print').disabled=empty;
+ if(empty)fragment.append(node('p','cv-empty-sheet','填写资料后，简历会在这里实时更新。'));
+ paper.replaceChildren(fragment);
+}
+for(const button of $$('.cv-tabs button'))button.onclick=()=>{
+ if(tab!==button.dataset.tab){tab=button.dataset.tab;renderFields()}
+};
+for(const button of $$('.cv-styles button'))button.onclick=()=>{
+ paper.dataset.design=button.dataset.design;
+ for(const b of $$('.cv-styles button'))b.setAttribute('aria-pressed',String(b===button));
+};
+function replaceCV(source){
+ keepForUndo();draft=cloneCV(source);tab='basic';renderFields();renderCV();
+ notify('已更新内容，继续输入前可撤销');
+}
+$('#cv-reset').onclick=()=>replaceCV(initialCV);
+$('#cv-clear').onclick=()=>replaceCV(emptyCV);
+undo.onclick=()=>{
+ if(!previous)return;
+ ({draft,tab}=previous);previous=null;undo.hidden=true;renderFields();renderCV();
+};
+$('#cv-jump').onclick=()=>$('.cv-preview').scrollIntoView({block:'start'});
+$('#cv-return').onclick=()=>$('.cv-form').scrollIntoView({block:'start'});
+$('#cv-print').onclick=()=>window.print();
+renderFields();renderCV();
+
+ })();
+})();
+</script>
+</body>
+</html>

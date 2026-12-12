@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RecruitOps · 求职偏好与岗位匹配</title>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSI+PHJlY3QgeD0iMSIgeT0iMSIgd2lkdGg9IjYyIiBoZWlnaHQ9IjYyIiByeD0iMTYiIGZpbGw9IiMyNTY5ZGUiLz48cGF0aCBkPSJNMjUgMjJ2LTRxMC0zIDMtM2g4cTMgMCAzIDN2NCIgc3Ryb2tlPSIjY2FkZGZmIiBzdHJva2Utd2lkdGg9IjQiLz48cmVjdCB4PSIxMiIgeT0iMjEiIHdpZHRoPSI0MCIgaGVpZ2h0PSIyOCIgcng9IjYiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJtMjMgMzUgNyA2IDExLTEyIiBzdHJva2U9IiMyNTY5ZGUiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+">
+<style>
+:root{font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:#21242b;background:var(--bg,#f4f6f9);-webkit-font-smoothing:antialiased;--accent:#285bc9;--line:#dfe4ec;--sub:#5d6675;line-height:1.6;color-scheme:light}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,figure{margin:0}
+a,button,input,textarea,select{font:inherit;color:inherit}
+a,button{cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent}
+button{padding:0;border:none;background:transparent}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+[hidden]{display:none!important}
+svg{display:block}
+button:disabled{opacity:.42;cursor:default}
+.appbar{background:#fff;min-height:70px;padding:12px clamp(18px,4.2vw,90px);display:flex;align-items:center;gap:22px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+html{scroll-padding-top:80px}
+@media(max-height:510px){.appbar{position:relative}html{scroll-padding-top:10px}}
+.back{min-height:36px;display:flex;gap:9px;align-items:center;font-size:14px;color:#545c66}
+.back svg,.repo svg,.line-icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.6}
+.app-id{display:flex;align-items:center;gap:11px;border-left:1px solid #dadde1;padding-left:22px;font-size:17px;font-weight:640;line-height:1.25;letter-spacing:-.01em}
+.app-id svg{width:32px;height:32px}
+.repo{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:13px;color:#505864;min-height:36px}
+.repo:hover,.back:hover{color:var(--accent)}
+.repo svg{width:15px}
+.workspace{width:min(91.6%,1170px);margin:0 auto;padding:clamp(32px,5.4vh,68px) 0 55px}
+.appintro{display:flex;align-items:center;gap:16px;justify-content:space-between;margin-bottom:24px}
+h1{font-size:clamp(24px,2.25vw,33px);line-height:1.35;letter-spacing:-.01em}
+.appintro p{margin-top:9px;color:var(--sub);font-size:14px;line-height:1.8;max-width:730px;text-wrap:pretty}
+.box{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 6px 18px -12px #081f3c1a}
+.strong,.line,.soft{display:inline-flex;justify-content:center;align-items:center;gap:8px;font-size:14px;border-radius:9px;padding:8px 16px;min-height:40px;white-space:nowrap;font-weight:500;transition:filter .2s,background-color .2s}
+.strong{background:var(--accent);color:#fff}
+.strong:hover:not(:disabled){filter:brightness(.92)}
+.line{border:1px solid var(--line);background:#fff}
+.line:hover:not(:disabled){background:#f8f9fa}
+.soft{color:var(--sub);padding:7px 9px}
+.soft:hover:not(:disabled){color:var(--accent)}
+.chip{font-size:12px;font-weight:500;background:#f1f4f9;color:#5b687a;line-height:1.2;border-radius:8px;padding:5px 9px}
+.sub{font-size:13px;color:var(--sub)}
+.app-toast{position:fixed;bottom:36px;left:50%;transform:translateX(-50%);padding:10px 18px;font-size:14px;color:#fff;background:#20232c;border-radius:12px;box-shadow:0 8px 28px #0002;z-index:20;text-align:center;max-width:90%;width:max-content}
+@media(max-width:660px){
+ .appbar{min-height:59px;padding:10px 4.6%;gap:12px}.app-id{font-size:15px;padding-left:12px;gap:7px}.app-id svg{width:26px;height:26px}.repo{font-size:12px;gap:4px}.back{font-size:13px;gap:5px}.workspace{width:92%;padding:26px 0 36px}.appintro{display:block;margin-bottom:19px}.appintro p{font-size:13px;line-height:1.7}.appintro>button{margin-top:12px}
+ .line,.strong{padding:8px 13px}.box{border-radius:14px}
+}
+@media(max-width:485px){.back span{font-size:0}.back span:after{content:"返回";font-size:13px}.app-id{padding-left:10px}.repo{font-size:0;gap:0}.repo:before{content:"GitHub";font-size:12px}.repo svg{width:14px;margin-left:3px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+<style>
+:root{--bg:#f4f6fa;--accent:#345fe4;--line:#e1e6f0;--sub:#566379;color:#1d2537}
+.ro-grid{display:grid;grid-template-columns:minmax(330px, .79fr) minmax(0,1.35fr);gap:24px;align-items:start}
+.ro-profile{padding:20px 23px}
+.ro-heading,.ro-control,.ro-tabs,.ro-summary,.ro-headline,.ro-score-line,.ro-meta,.ro-collapse,.ro-save,.ro-stats{display:flex;align-items:center}
+.ro-heading,.ro-control,.ro-score-line,.ro-headline,.ro-collapse,.ro-stats{justify-content:space-between;gap:10px}
+.ro-heading h2{font-size:18px;font-weight:640;display:flex;align-items:center;gap:9px}
+.ro-heading h2 svg{width:21px;height:21px;color:var(--accent)}
+.ro-heading .soft{font-size:13px;padding:3px 0;min-height:33px;color:var(--accent)}
+.ro-profile fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
+.ro-profile legend,.ro-control,.ro-edu label{font-size:14px;font-weight:600;padding:0}
+.ro-profile legend small{font-size:12px;color:var(--sub);font-weight:400;margin-left:9px}
+.ro-options{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.ro-options label{cursor:pointer;position:relative}
+.ro-options input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.ro-options span{display:block;border-radius:9px;background:#f2f4f8;font-size:13px;line-height:1.3;padding:8px 14px;border:1px solid transparent;color:#4a576d;text-align:center}
+.ro-options input:checked+span{color:#264fcf;background:#ebf0ff;border-color:#c9d7fc;font-weight:550}
+.ro-options input:hover+span{border-color:#9fb7f5}
+.ro-options input:focus-visible+span,select:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#tracks label{flex:1}
+.ro-control{margin-top:19px}
+#payValue{font-weight:650;color:#3059d7;font-size:16px;font-variant-numeric:tabular-nums}
+#pay{display:block;width:100%;margin:8px 0 0;accent-color:var(--accent);cursor:pointer;min-height:26px}
+.ro-scale{display:flex;justify-content:space-between;font-size:12px;color:var(--sub)}
+.ro-edu{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0 18px}
+.ro-edu select{width:100%;border:1px solid #d9dfeb;border-radius:9px;padding:7px 9px;margin-top:7px;background:white;height:40px;font-weight:400}
+.ro-stats{background:#eff3ff;border-radius:12px;padding:14px;color:#2f488d;font-size:13px}
+.ro-stats b{font-size:17px;font-variant-numeric:tabular-nums}
+.ro-stats button{display:none}
+.ro-results{min-width:0}
+.ro-tabs{border-radius:11px;padding:4px;background:#e7ecf5;gap:3px}
+.ro-tabs button{padding:6px 13px;font-size:13px;border-radius:8px;color:#52617b;font-weight:550}
+.ro-tabs button[aria-pressed=true]{background:#fff;color:#234ebf;box-shadow:0 1px 4px #20366814}
+.ro-help{font-size:13px;color:var(--sub);margin:10px 1px 14px;line-height:1.7}
+.ro-job{border-radius:16px;padding:18px 21px 0;box-shadow:0 3px 14px #172f5a05}
+.ro-job+.ro-job{margin-top:13px}
+.ro-job:first-child{border-color:#c9d7fb}
+.ro-summary{gap:17px;align-items:center}
+.ro-gauge{width:70px;height:70px;border-radius:50%;padding:5px;flex:none;background:conic-gradient(var(--tone,#416eee) var(--score),#e9eef7 0)}
+.ro-gauge span{height:100%;background:white;border-radius:50%;display:flex;flex-direction:column;justify-content:center;align-items:center;line-height:1.15;color:#53647d;font-size:11px}
+.ro-gauge b{font-size:23px;color:var(--tone,#345ee6);font-variant-numeric:tabular-nums;letter-spacing:-.025em;margin-bottom:2px}
+.ro-info{flex:1;min-width:0}
+.ro-headline{flex-wrap:wrap;gap:2px 10px}
+.ro-headline h3{font-size:17px;font-weight:635;line-height:1.5}
+.ro-pay{font-size:15px;color:#254fbd;font-weight:620;white-space:nowrap}
+.ro-company{font-size:13px;color:var(--sub);margin:3px 0 8px}
+.ro-meta{flex-wrap:wrap;gap:6px}
+.ro-meta span{font-size:12px;background:#f2f5fa;color:#475771;padding:3px 8px;border-radius:6px}
+.ro-bottom{margin-top:15px;border-top:1px solid #e9edf4;position:relative}
+.ro-save{gap:5px;position:absolute;top:5px;right:0;padding:7px 2px 7px 9px;font-size:13px;color:#526485;min-height:37px}
+.ro-save:hover,.ro-save[aria-pressed=true]{color:var(--accent)}
+.ro-save[aria-pressed=true] svg{fill:#dce6ff}
+.ro-collapse{list-style:none;cursor:pointer;display:inline-flex;gap:6px;min-height:47px;color:#375698;font-size:13px}
+.ro-collapse::-webkit-details-marker{display:none}
+.ro-collapse:before{content:"查看评分依据"}
+details[open] .ro-collapse:before{content:"收起评分依据"}
+details[open] .ro-collapse svg{transform:rotate(180deg)}
+.ro-collapse svg{width:15px;height:15px}
+.ro-factors{padding:4px 14px 7px;margin:0 0 18px;background:#f6f8fc;border-radius:12px}
+.ro-factor{display:grid;grid-template-columns:57px minmax(60px,.53fr) 48px minmax(0,1.35fr);gap:10px;align-items:center;padding:8px 0;color:#43536f;font-size:12px;line-height:1.6}
+.ro-factor+.ro-factor{border-top:1px solid #e6ebf4}
+.ro-factor b{font-size:13px;color:#283752;font-variant-numeric:tabular-nums;font-weight:600}
+.ro-factor strong{font-size:13px;color:#2a3c57;font-weight:530}
+.ro-track{height:6px;border-radius:8px;background:#dfe6f1;overflow:hidden}
+.ro-track i{display:block;height:100%;border-radius:inherit;background:#547bf0}
+.ro-factor.partial .ro-track i{background:#d29428}
+.ro-factor.partial b{color:#94610f}
+.ro-empty{padding:35px 18px;text-align:center;font-size:15px}
+.ro-empty p{margin-bottom:15px}
+@media(max-width:1010px){
+ .ro-grid{gap:15px;grid-template-columns:320px minmax(0,1fr)}
+ .ro-profile,.ro-job{padding:16px}.ro-job{padding-bottom:0}.ro-summary{gap:12px}.ro-gauge{width:61px;height:61px;padding:4px}
+ .ro-gauge b{font-size:21px}.ro-factor{grid-template-columns:60px 1fr 46px;gap:2px 8px}.ro-factor span:last-child{grid-column:1/-1}
+ .ro-options span{padding-inline:11px}
+}
+@media(max-width:810px){
+ .ro-grid{display:block}.ro-profile{margin-bottom:20px}.ro-profile fieldset{margin-top:13px}
+ .ro-stats{padding:8px 13px}.ro-stats button{display:flex;font-size:13px;min-height:36px;color:#274ebc;align-items:center;gap:3px;font-weight:550}
+ .ro-profile .ro-control{margin-top:13px}.ro-edu{margin:13px 0}.ro-factor{grid-template-columns:57px minmax(55px,.55fr) 47px minmax(0,1fr);gap:8px}.ro-factor span:last-child{grid-column:auto}
+}
+@media(max-width:540px){
+ .ro-profile{padding:14px}.ro-heading h2{font-size:16px}.ro-options span{padding:8px 10px}
+ .ro-factor{grid-template-columns:60px 1fr 46px;gap:2px 8px}.ro-factor span:last-child{grid-column:1/-1}
+ .ro-headline h3{font-size:16px}.ro-pay{font-size:14px}.ro-tabs button{padding:6px 10px}
+ .ro-job{padding:14px 14px 0}.ro-summary{align-items:flex-start}.ro-help{font-size:12px}
+}
+@media(max-width:380px){
+ .ro-profile,.ro-job{padding-inline:12px}.ro-options{gap:6px}.ro-options span{font-size:12px;padding:8px 9px}
+ .ro-edu{gap:8px}.ro-stats{padding-inline:9px;font-size:12px}.ro-stats b{font-size:15px}.ro-summary{gap:9px}.ro-gauge{width:55px;height:55px}.ro-gauge b{font-size:18px}
+ .ro-meta{gap:4px}.ro-meta span{padding-inline:6px}.ro-factor{padding:7px 0}.ro-factors{padding-inline:11px}
+}
+</style>
+</head>
+<body>
+<header class="appbar">
+  <a class="back" href="../index.html#toolbox" aria-label="返回软件作品"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span>软件作品</span></a>
+  <div class="app-id"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><rect x="1" y="1" width="62" height="62" rx="16" fill="#2569de"/><path d="M25 22v-4q0-3 3-3h8q3 0 3 3v4" stroke="#caddff" stroke-width="4"/><rect x="12" y="21" width="40" height="28" rx="6" fill="#fff"/><path d="m23 35 7 6 11-12" stroke="#2569de" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>RecruitOps</span></div>
+  
+</header>
+<main class="workspace">
+  <div class="appintro"><div><h1>求职偏好与岗位匹配</h1><p>试用小程序的求职偏好页。示例岗位根据你选的条件在本页排序，可展开每一项分数的依据。</p></div></div>
+  <div class="ro-grid">
+  <section class="box ro-profile" aria-labelledby="prefsTitle">
+    <div class="ro-heading">
+      <h2 id="prefsTitle"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h4m4 0h8M4 12h10m4 0h2M4 18h2m4 0h10"/><circle cx="10" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg>求职偏好</h2>
+      <button class="soft" id="resetPrefs">恢复示例</button>
+    </div>
+    <fieldset><legend>目标城市<small>可多选，不选则不限</small></legend><div class="ro-options" id="cities"></div></fieldset>
+    <fieldset><legend>岗位方向<small>可多选，不选则不限</small></legend><div class="ro-options" id="roles"></div></fieldset>
+    <fieldset><legend>招聘类型</legend><div class="ro-options" id="tracks"></div></fieldset>
+    <label class="ro-control" for="pay">期望月薪下限 <output id="payValue" for="pay"></output></label>
+    <input type="range" min="0" max="35" step="1" value="15" id="pay" aria-label="期望月薪下限，单位为千元">
+    <div class="ro-scale" aria-hidden="true"><span>不限</span><span>35K</span></div>
+    <div class="ro-edu">
+      <label>我的学历<select id="degree"></select></label>
+      <label>工作年限<select id="years"></select></label>
+    </div>
+    <div class="ro-stats">
+      <span id="matchCount" role="status"></span>
+      <button id="viewResults">查看排名<svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16m-6-6 6 6 6-6"/></svg></button>
+    </div>
+  </section>
+  <section class="ro-results" aria-labelledby="resultsTitle">
+    <div class="ro-heading">
+      <h2 id="resultsTitle" tabindex="-1">匹配排名</h2>
+      <div role="group" class="ro-tabs" aria-label="岗位范围"><button aria-pressed="true" id="allJobs">全部</button><button aria-pressed="false" id="savedJobs">已收藏</button></div>
+    </div>
+    <p class="ro-help">虚构岗位按六项偏好实时计分，满分 100 分。偏好和收藏仅在本页有效。</p>
+    <div id="matches"></div>
+    <div id="emptySaved" class="box ro-empty" hidden><p>还没有收藏的岗位</p><button id="returnAll" class="line">浏览全部岗位</button></div>
+  </section>
+</div>
+</main>
+<div role="status" aria-live="polite" class="app-toast" hidden></div>
+<script>
+(() => {
+ const $=selector=>document.querySelector(selector), $$=selector=>Array.from(document.querySelectorAll(selector));
+ const toast=$('.app-toast');let timer;
+ function notify(msg){clearTimeout(timer);toast.textContent=msg;toast.hidden=false;timer=setTimeout(()=>toast.hidden=true,2400)}
+ const back=$('.back');
+ if(window!==window.parent)window.addEventListener('keydown',e=>{
+   if(e.key==='Escape'&&!e.isComposing){e.preventDefault();parent.postMessage({kind:'portfolio-back'},'*')}
+ });
+ back.addEventListener('click',e=>{
+   if(window!==window.parent){e.preventDefault();parent.postMessage({kind:'portfolio-back'},'*')}
+ });
+ function saveFile(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+ function exportText(value,name){saveFile(new Blob([value],{type:'text/plain;charset=utf-8'}),name)}
+ (() => {
+ 
+const degrees=['大专','本科','硕士','博士'];
+const roles=['产品','设计','数据','前端','运营'];
+const cities=['上海','杭州','深圳','成都','广州','北京'];
+const yearsLabel=n=>n?n+' 年':'应届生';
+const jobs=[
+ ['产品体验设计师','薄荷方格社','杭州','设计','社招',[16,22],1,2],
+ ['数据分析师','晴岚样本社','上海','数据','社招',[18,26],1,3],
+ ['用户增长产品经理','浅滩原型社','深圳','产品','社招',[14,21],1,2],
+ ['产品助理','云朵方格社','上海','产品','校招',[12,16],1,0],
+ ['内容运营专员','双月创作社','成都','运营','社招',[9,13],0,1],
+ ['前端开发工程师','初晴原型社','北京','前端','社招',[22,32],1,3],
+ ['交互设计师','薄荷方格社','广州','设计','校招',null,1,0],
+ ['用户研究产品经理','双月创作社','杭州','产品','社招',[20,30],2,4],
+ ['数据运营专员','浅滩原型社','深圳','运营','校招',[10,15],0,0],
+ ['前端开发实习生','晴岚样本社','上海','前端','校招',[6,9],1,0]
+].map(([title,company,city,role,track,pay,degree,years],id)=>({id,title,company,city,role,track,pay,degree,years}));
+const saves=new Set(),expanded=new Set([0]);
+let savedOnly=false;
+function el(tag,cls='',text){
+ const e=document.createElement(tag);
+ if(cls)e.className=cls;
+ if(text!=null)e.textContent=text;
+ return e;
+}
+function choices(group,labels,type='checkbox'){
+ labels.forEach(item=>{
+  const label=el('label'),input=el('input');
+  input.type=type;input.name=group;input.value=item;
+  label.append(input,el('span','',item));
+  $('#'+group).append(label);
+ });
+}
+choices('cities',cities);choices('roles',roles);choices('tracks',['不限','校招','社招'],'radio');
+degrees.forEach((label,i)=>$('#degree').add(new Option(label,i)));
+for(let i=0;i<=10;i++)$('#years').add(new Option(i===10?'10 年以上':yearsLabel(i),i));
+function resetPreferences(){
+ const defaults=['上海','杭州','产品','设计','社招'];
+ $$('.ro-options input').forEach(input=>input.checked=defaults.includes(input.value));
+ $('#pay').value=15;$('#degree').value=1;$('#years').value=2;
+ savedOnly=false;expanded.clear();expanded.add(0);render();
+}
+function profile(){
+ const selected=name=>$$('#'+name+' input:checked').map(c=>c.value);
+ return {cities:selected('cities'),roles:selected('roles'),track:selected('tracks')[0],
+  pay:Number($('#pay').value),degree:Number($('#degree').value),years:Number($('#years').value)};
+}
+function rate(j,p){
+ const rows=[];
+ function add(name,max,points,reason){rows.push({name,max,points,reason})}
+ function match(name,max,tags,value){
+  const hit=tags.includes(value);
+  add(name,max,!tags.length||hit?max:0,!tags.length?'未限定，按满分计':value+(hit?'符合偏好':'不在所选范围内'));
+ }
+ match('岗位方向',30,p.roles,j.role);
+ match('城市',20,p.cities,j.city);
+ if(!p.pay)add('月薪',20,20,'未设下限，按满分计');
+ else if(!j.pay)add('月薪',20,10,'薪资未公开，暂计一半');
+ else if(j.pay[0]>=p.pay)add('月薪',20,20,'起薪 '+j.pay[0]+'K，达到 '+p.pay+'K 下限');
+ else if(j.pay[1]>=p.pay)add('月薪',20,12,'部分薪资区间达到 '+p.pay+'K');
+ else add('月薪',20,0,'最高 '+j.pay[1]+'K，低于 '+p.pay+'K');
+ match('招聘类型',10,p.track==='不限'?[]:[p.track],j.track);
+ add('学历',10,p.degree>=j.degree?10:0,'要求'+degrees[j.degree]+'及以上，你是'+degrees[p.degree]);
+ add('经验',10,p.years>=j.years?10:0,j.years?'至少 '+j.years+' 年，你有 '+p.years+' 年':'无工作年限要求');
+ return {job:j,rows,total:rows.reduce((sum,r)=>sum+r.points,0)};
+}
+function factor(r){
+ const row=el('div','ro-factor'+(r.points<r.max?' partial':''));
+ const track=el('span','ro-track'),fill=el('i');
+ fill.style.width=(r.points/r.max*100)+'%';track.append(fill);track.setAttribute('aria-hidden','true');
+ row.append(el('strong','',r.name),track,el('b','',r.points+' / '+r.max),el('span','',r.reason));
+ return row;
+}
+function jobCard({job:j,rows,total}){
+ const card=el('article','box ro-job'),top=el('div','ro-summary'),gauge=el('div','ro-gauge');
+ gauge.style.setProperty('--score',total+'%');
+ gauge.style.setProperty('--tone',total>=80?'#2b5de2':total>=60?'#6855bd':'#586d88');
+ const number=el('span');number.append(el('b','',total),'匹配分');gauge.append(number);
+ const info=el('div','ro-info'),headline=el('div','ro-headline'),tags=el('div','ro-meta');
+ headline.append(el('h3','',j.title),el('span','ro-pay',j.pay?j.pay.join('–')+'K / 月':'薪资面议'));
+ [j.track,j.role,degrees[j.degree]+'及以上',j.years?j.years+' 年起':'经验不限'].forEach(t=>tags.append(el('span','',t)));
+ info.append(headline,el('p','ro-company',j.company+' · '+j.city),tags);top.append(gauge,info);
+ const bottom=el('div','ro-bottom'),details=el('details'),summary=el('summary','ro-collapse');
+ summary.setAttribute('aria-label',j.title+'的评分依据');
+ summary.innerHTML='<svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>';
+ const factors=el('div','ro-factors');
+ factors.append(...rows.map(factor));details.append(summary,factors);
+ details.open=expanded.has(j.id);
+ details.ontoggle=()=>{
+  if(!details.isConnected)return;
+  if(details.open)expanded.add(j.id);else expanded.delete(j.id);
+ };
+ const save=el('button','ro-save');
+ save.id='save-'+j.id;
+ save.setAttribute('aria-label','收藏 '+j.title);save.setAttribute('aria-pressed',String(saves.has(j.id)));
+ save.innerHTML='<svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4z"/></svg>';
+ save.append(saves.has(j.id)?'已收藏':'收藏');
+ save.onclick=()=>{
+  if(saves.has(j.id))saves.delete(j.id);else saves.add(j.id);
+  render();($('#save-'+j.id)||$('#savedJobs')).focus({preventScroll:true});
+  notify(saves.has(j.id)?'已收藏该岗位':'已取消收藏');
+ };
+ bottom.append(details,save);card.append(top,bottom);
+ return card;
+}
+function render(){
+ const p=profile(),pay=p.pay?p.pay+'K':'不限';
+ $('#payValue').textContent=pay;$('#pay').setAttribute('aria-valuetext',p.pay?p.pay+' 千元':'不限');
+ const ranking=jobs.map(j=>rate(j,p)).sort((a,b)=>b.total-a.total||a.job.id-b.job.id);
+ const visible=ranking.filter(x=>!savedOnly||saves.has(x.job.id));
+ const strong=ranking.filter(x=>x.total>=80).length;
+ $('#matchCount').replaceChildren('示例中 ',el('b','',strong),' 个达到 80 分');
+ $('#allJobs').textContent='全部 '+jobs.length;
+ $('#savedJobs').textContent='收藏 '+saves.size;
+ $('#allJobs').setAttribute('aria-pressed',String(!savedOnly));
+ $('#savedJobs').setAttribute('aria-pressed',String(savedOnly));
+ $('#emptySaved').hidden=!!visible.length;
+ $('#matches').replaceChildren(...visible.map(jobCard));
+}
+$('#resetPrefs').onclick=()=>{resetPreferences();notify('偏好已恢复，保留本页收藏')};
+$('#viewResults').onclick=()=>{$('#resultsTitle').focus({preventScroll:true});$('.ro-results').scrollIntoView({block:'start'})};
+$('#savedJobs').onclick=()=>{savedOnly=true;render()};
+$('#allJobs').onclick=$('#returnAll').onclick=()=>{savedOnly=false;render()};
+$('.ro-profile').addEventListener('input',render);
+resetPreferences();
+
+ })();
+})();
+</script>
+</body>
+</html>

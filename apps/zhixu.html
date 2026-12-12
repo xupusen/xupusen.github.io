@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>知序 · 数学研究工作台</title>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3QgeD0iMSIgeT0iMSIgd2lkdGg9IjYyIiBoZWlnaHQ9IjYyIiByeD0iMTYiIGZpbGw9IiMyMzUzOTEiLz48cGF0aCBmaWxsPSJ3aGl0ZSIgZD0iTTE2IDEzaDMzbC44IDExaC0yLjlsLTMuNi02LjNIMjUuNGwxMi4yIDEzLjEtMTMuMiAxNGgxOS44bDMuOS03LjVoM0w0OS44IDUxSDE1di0zLjRsMTUuMy0xNi4xTDE2IDE2Ljh6Ii8+PC9zdmc+">
+<style>
+:root{font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:#21242b;background:var(--bg,#f4f6f9);-webkit-font-smoothing:antialiased;--accent:#285bc9;--line:#dfe4ec;--sub:#5d6675;line-height:1.6;color-scheme:light}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,figure{margin:0}
+a,button,input,textarea,select{font:inherit;color:inherit}
+a,button{cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent}
+button{padding:0;border:none;background:transparent}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+[hidden]{display:none!important}
+svg{display:block}
+button:disabled{opacity:.42;cursor:default}
+.appbar{background:#fff;min-height:70px;padding:12px clamp(18px,4.2vw,90px);display:flex;align-items:center;gap:22px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+html{scroll-padding-top:80px}
+@media(max-height:510px){.appbar{position:relative}html{scroll-padding-top:10px}}
+.back{min-height:36px;display:flex;gap:9px;align-items:center;font-size:14px;color:#545c66}
+.back svg,.repo svg,.line-icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.6}
+.app-id{display:flex;align-items:center;gap:11px;border-left:1px solid #dadde1;padding-left:22px;font-size:17px;font-weight:640;line-height:1.25;letter-spacing:-.01em}
+.app-id svg{width:32px;height:32px}
+.repo{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:13px;color:#505864;min-height:36px}
+.repo:hover,.back:hover{color:var(--accent)}
+.repo svg{width:15px}
+.workspace{width:min(91.6%,1170px);margin:0 auto;padding:clamp(32px,5.4vh,68px) 0 55px}
+.appintro{display:flex;align-items:center;gap:16px;justify-content:space-between;margin-bottom:24px}
+h1{font-size:clamp(24px,2.25vw,33px);line-height:1.35;letter-spacing:-.01em}
+.appintro p{margin-top:9px;color:var(--sub);font-size:14px;line-height:1.8;max-width:730px;text-wrap:pretty}
+.box{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 6px 18px -12px #081f3c1a}
+.strong,.line,.soft{display:inline-flex;justify-content:center;align-items:center;gap:8px;font-size:14px;border-radius:9px;padding:8px 16px;min-height:40px;white-space:nowrap;font-weight:500;transition:filter .2s,background-color .2s}
+.strong{background:var(--accent);color:#fff}
+.strong:hover:not(:disabled){filter:brightness(.92)}
+.line{border:1px solid var(--line);background:#fff}
+.line:hover:not(:disabled){background:#f8f9fa}
+.soft{color:var(--sub);padding:7px 9px}
+.soft:hover:not(:disabled){color:var(--accent)}
+.chip{font-size:12px;font-weight:500;background:#f1f4f9;color:#5b687a;line-height:1.2;border-radius:8px;padding:5px 9px}
+.sub{font-size:13px;color:var(--sub)}
+.app-toast{position:fixed;bottom:36px;left:50%;transform:translateX(-50%);padding:10px 18px;font-size:14px;color:#fff;background:#20232c;border-radius:12px;box-shadow:0 8px 28px #0002;z-index:20;text-align:center;max-width:90%;width:max-content}
+@media(max-width:660px){
+ .appbar{min-height:59px;padding:10px 4.6%;gap:12px}.app-id{font-size:15px;padding-left:12px;gap:7px}.app-id svg{width:26px;height:26px}.repo{font-size:12px;gap:4px}.back{font-size:13px;gap:5px}.workspace{width:92%;padding:26px 0 36px}.appintro{display:block;margin-bottom:19px}.appintro p{font-size:13px;line-height:1.7}.appintro>button{margin-top:12px}
+ .line,.strong{padding:8px 13px}.box{border-radius:14px}
+}
+@media(max-width:485px){.back span{font-size:0}.back span:after{content:"返回";font-size:13px}.app-id{padding-left:10px}.repo{font-size:0;gap:0}.repo:before{content:"GitHub";font-size:12px}.repo svg{width:14px;margin-left:3px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+<style>
+:root{--accent:#23548e;--bg:#f3f5f8;--line:#dce3ec;--sub:#586b80;--ink:#162d4a}
+.workspace{max-width:1216px}
+.labnote{color:var(--ink)}
+.lhead,.foot-row,.graph-head,.chart-read,.notetop,.saved-card header,.step-actions{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.lhead{padding:0 24px;border-bottom:1px solid var(--line);gap:0 18px}
+.lhead strong{font-size:15px;font-weight:650}
+.lhead strong:before{content:"";display:inline-block;vertical-align:2px;margin-right:9px;width:8px;height:8px;border-radius:100%;background:#397eb3}
+.lhead nav{display:flex;gap:22px}
+.lhead nav button{position:relative;padding:17px 0;color:var(--sub);font-size:14px}
+.lhead nav button[aria-pressed=true]{color:var(--accent);font-weight:650}
+.lhead nav button[aria-pressed=true]:after{content:"";position:absolute;inset:auto 0 -1px;height:3px;background:var(--accent)}
+.labgrid{display:grid;grid-template-columns:minmax(247px,27%) minmax(0,1fr)}
+.settings{background:#f9fbfd;border-right:1px solid var(--line);padding:24px}
+.labnote h2{font-size:18px;letter-spacing:.02em;margin:0}
+.formula{font:italic clamp(21px,2vw,27px)/1.55 Georgia,serif;letter-spacing:-.025em;margin:12px 0 20px}
+.formula sub{font-size:.56em}
+.preset-select,.settings input,.labnote textarea{width:100%;accent-color:var(--accent);display:block}
+.preset-select,.labnote textarea{background:white;border:1px solid #ccd8e5;font:inherit;font-size:14px;border-radius:8px;padding:9px 11px;color:var(--ink)}
+.settings label{display:flex;justify-content:space-between;gap:10px;margin-top:23px;font-size:14px}
+.settings input{margin:11px 0 0;cursor:pointer}
+.settings output,.val,.chart-read{font:500 14px/1.6 Consolas,monospace;font-variant-numeric:tabular-nums}
+.settings output{font-size:15px;color:var(--accent)}
+.step-actions{gap:6px;margin:27px 0 15px}
+.step-actions>*{flex:1;padding:8px 10px}
+.board{padding:22px 26px;min-width:0}
+.graph-head{gap:9px;margin-bottom:11px}
+.modes{display:flex;border-radius:9px;padding:3px;background:#eef3f8;gap:2px}
+.modes button{font-size:13px;min-height:33px;padding:4px 13px;border-radius:7px;color:#536781}
+.modes button[aria-pressed=true]{background:white;box-shadow:0 1px 4px #1c3c6025;color:var(--accent);font-weight:600}
+.chartbox{position:relative}
+.chartbox svg{width:100%;height:clamp(240px,28vw,342px);touch-action:pan-y;cursor:crosshair;overflow:visible;font:12px Consolas,monospace}
+.chart-read{gap:6px;margin:10px 0 12px;color:#21496c;font-size:13px}
+.chart-read span{display:flex;gap:6px;align-items:center}
+.chart-read span:before{content:"";display:inline-block;width:9px;height:9px;background:#2664bc;border-radius:50%}
+.chart-read span+span:before{background:#bd6b35}
+.foot-row{border-top:1px solid var(--line);padding:16px 24px;font-size:14px}
+.foot-row>button{margin-left:auto}
+.long{max-width:835px;margin:0 auto;padding:clamp(20px,4.7vw,53px)}
+.long h2{font-size:clamp(20px,2.2vw,27px)}
+.long p{font-size:15px;line-height:1.95;margin:12px 0 24px;color:#425776}
+.long h3{font-size:16px;margin:24px 0 8px}
+.long .formula{font-size:28px;background:#f4f8fc;border-left:3px solid var(--accent);padding:14px 18px}
+.worksheet{display:grid;gap:12px;max-width:860px;margin:auto;padding:clamp(20px,3.4vw,38px)}
+.worksheet textarea{min-height:100px;resize:vertical}
+.worksheet h2{font-weight:600}
+.lineitem{background:#f3f7fb;padding:14px;border-radius:9px;overflow-wrap:anywhere;display:flex;flex-direction:column;gap:6px}
+.lineitem small{color:var(--sub)}
+.saved-card{padding:20px 0;border-top:1px solid var(--line)}
+.saved-card header{font-size:14px;margin-bottom:10px}
+.saved-card p{white-space:pre-wrap;word-break:break-word;font-size:15px;margin:12px 0}
+.saved-card div{font:13px/1.65 Consolas,monospace;overflow-wrap:anywhere;color:#3b5d82}
+.saved-card button{font-size:13px;min-height:33px}
+@media(max-width:790px){
+.labgrid{display:flex;flex-direction:column}
+.settings{order:2;border:0;border-top:1px solid var(--line);padding:16px 19px}
+.settings h2,.settings .formula{display:none}.settings label{margin-top:16px}.settings input{margin-top:6px}
+.board{padding:16px 19px}.foot-row{padding:16px 19px;gap:10px}
+.lhead{padding:0 19px}.lhead strong{font-size:14px}
+.graph-head h2{font-size:16px}.chart-read{flex-direction:column;align-items:start;font-size:12px}
+.step-actions{margin:20px 0 12px}.board .sub{font-size:12px}
+}
+@media(max-width:535px){.lhead{padding-top:14px}.lhead nav{width:100%;justify-content:space-between;gap:5px}.lhead nav button{font-size:13px;padding:13px 0}.graph-head h2{font-size:15px}.modes button{padding:4px 9px;font-size:12px}.chartbox svg{height:211px}.foot-row{align-items:flex-start}.saved-card header{gap:4px}}
+</style>
+</head>
+<body>
+<header class="appbar">
+  <a class="back" href="../index.html?app=zhixu#software" aria-label="返回软件作品"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span>软件作品</span></a>
+  <div class="app-id"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="1" y="1" width="62" height="62" rx="16" fill="#235391"/><path fill="white" d="M16 13h33l.8 11h-2.9l-3.6-6.3H25.4l12.2 13.1-13.2 14h19.8l3.9-7.5h3L49.8 51H15v-3.4l15.3-16.1L16 16.8z"/></svg><span>知序</span></div>
+  
+</header>
+<main class="workspace">
+  <div class="appintro"><div><h1>数学研究工作台</h1><p>修改参数，观察不动点迭代。可以把本次计算加入研究记录，连同你的想法一起导出。</p></div></div>
+  <section class="labnote box">
+ <header class="lhead"><strong>离散动力系统　/　Logistic 映射</strong><nav aria-label="研究工作区"><button data-view="question" aria-pressed="false">问题与路线</button><button data-view="experiment" aria-pressed="true">数值实验</button><button data-view="records" aria-pressed="false">研究记录 <span id="recordCount"></span></button></nav></header>
+ <section id="question" class="long" hidden>
+  <h2>一个数反复代入同一个式子，会走向哪里？</h2>
+  <p>从 0 和 1 之间选一个数作为初值 x₀。把这次算出的结果当成下一次的输入，我们就得到一条轨迹。</p>
+  <div class="formula">x<sub>n+1</sub> = r x<sub>n</sub> (1 − x<sub>n</sub>)</div>
+  <h3>先找不动点</h3><p>让输入和输出相同，解方程 x = r x (1 − x)。当 r 大于 1，除了零以外，还有一个不动点 x* = 1 − 1/r。图上的虚线标出了它的位置。</p>
+  <h3>再做一组对照</h3><p>把初值固定在 0.20，先看 r = 2.60 的轨迹，再改成 3.20。最后几个点还会靠在一起吗？切到蛛网图，沿折线观察一次次代入的过程。</p>
+  <button class="strong" id="begin">从第一组开始</button>
+ </section>
+ <section id="experiment">
+  <div class="labgrid">
+   <aside class="settings">
+    <h2>迭代参数</h2>
+    <div class="formula">x<sub>n+1</sub> = r x<sub>n</sub> (1 − x<sub>n</sub>)</div>
+    <select aria-label="实验预设" class="preset-select" id="preset">
+     <option value="2.6">01　靠近不动点</option><option value="3.2">02　两点交替</option><option selected value="3.86">03　复杂轨迹</option><option value="custom" disabled>自定义参数</option>
+    </select>
+    <label for="rate">参数 r <output id="rval">3.86</output></label><input id="rate" type="range" min="1" max="4" value="3.86" step="0.01">
+    <label for="seed">初值 x₀ <output id="xval">0.20</output></label><input id="seed" type="range" min=".01" max=".99" value=".20" step=".01">
+    <label for="steps">迭代次数 <output id="nval">24</output></label><input id="steps" type="range" min="1" max="80" value="24" step="1">
+    <div class="step-actions"><button class="strong" id="play">播放轨迹</button><button class="line" id="next">单步计算</button></div>
+    <button class="soft" id="default">重置参数</button>
+   </aside>
+   <div class="board">
+    <div class="graph-head"><h2 id="plot-title">迭代轨迹</h2><div class="modes"><button id="series" aria-pressed="true">轨迹图</button><button id="cob" aria-pressed="false">蛛网图</button></div></div>
+    <div class="chartbox"><svg id="plot" role="img" aria-labelledby="plot-title"></svg></div>
+    <div class="chart-read"><span id="last"></span><span id="fixed"></span></div>
+    <p class="sub" id="caption">横轴是迭代次数，纵轴是每一步的结果。点选轨迹查看单步数值。</p>
+   </div>
+  </div>
+  <footer class="foot-row"><span id="tail" class="sub"></span><button class="strong" id="take">记录这次实验</button></footer>
+ </section>
+ <section id="records" class="worksheet" hidden>
+  <div class="notetop"><h2>研究记录</h2><button id="export" class="line">导出 Markdown</button></div>
+  <div class="lineitem"><small>当前实验</small><strong id="rec-label"></strong><span class="val" id="rec-tail"></span></div>
+  <label for="notes">观察与待验证的问题</label>
+  <textarea id="notes" maxlength="1800" placeholder="例如，增大 r 后，后两步的数值会更接近吗？"></textarea>
+  <div class="notetop"><small class="sub">记录只保留在本页，离开前可导出。</small><button class="strong" id="save">保存记录</button></div>
+  <div id="history"></div>
+ </section>
+</section>
+</main>
+<div role="status" aria-live="polite" class="app-toast" hidden></div>
+<script>
+(() => {
+ const $=selector=>document.querySelector(selector), $$=selector=>Array.from(document.querySelectorAll(selector));
+ const toast=$('.app-toast');let timer;
+ function notify(msg){clearTimeout(timer);toast.textContent=msg;toast.hidden=false;timer=setTimeout(()=>toast.hidden=true,2400)}
+ const back=$('.back');
+ if(window!==window.parent)window.addEventListener('keydown',e=>{
+   if(e.key==='Escape'&&!e.isComposing){e.preventDefault();parent.postMessage({kind:'portfolio-back'},'*')}
+ });
+ back.addEventListener('click',e=>{
+   if(window!==window.parent){e.preventDefault();parent.postMessage({kind:'portfolio-back'},'*')}
+ });
+ function saveFile(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+ function exportText(value,name){saveFile(new Blob([value],{type:'text/plain;charset=utf-8'}),name)}
+ (() => {
+ 
+const r=$('#rate'),seed=$('#seed'),steps=$('#steps'),preset=$('#preset'),plot=$('#plot');
+let spider=false,timer=0,playUntil=0,selected=-1,view='experiment',sequence=[],area,records=[];
+const fixed=n=>n.toFixed(5);
+const label=p=>'r = '+p.r.toFixed(2)+'　x₀ = '+p.x.toFixed(2)+'　n = '+p.n;
+const point=()=>({r:+r.value,x:+seed.value,n:+steps.value});
+const values=p=>{
+ const xs=[p.x];for(let i=0;i<p.n;i++)xs.push(p.r*xs[i]*(1-xs[i]));
+ return xs
+};
+const seriesLabel=xs=>xs.slice(-4).map(fixed).join(' → ');
+const reset=(rate=3.86,x=.2,n=24)=>{
+ stop();r.value=rate;seed.value=x;steps.value=n;
+ preset.value=x===.2&&[2.6,3.2,3.86].includes(rate)?String(rate):'custom';selected=-1;draw()
+};
+function draw(){
+ const p=point(),n=p.n,k=1-1/p.r;
+ sequence=values(p);
+ $('#rval').textContent=p.r.toFixed(2);$('#xval').textContent=p.x.toFixed(2);$('#nval').textContent=n;
+ $('#next').disabled=n>=80;
+ $('#rec-label').textContent=label(p);$('#rec-tail').textContent=seriesLabel(sequence);
+ $('#tail').textContent='最后 '+Math.min(4,n+1)+' 项　'+seriesLabel(sequence);
+ if(view!=='experiment')return;
+ const w=Math.max(205,plot.clientWidth),h=Math.max(198,plot.clientHeight);
+ const left=39,right=w-16,top=13,bottom=h-26;
+ area={left,right};
+ const X=x=>+(left+x*(right-left)).toFixed(2), Y=y=>+(bottom-y*(bottom-top)).toFixed(2);
+ const A='#285ea6',B='#c17136';
+ let svg='';
+ const path=(d,col,sw=1.4,extra='')=>svg+='<path d="'+d+'" stroke="'+col+'" stroke-width="'+sw+'" fill="none" stroke-linejoin="round" '+extra+'/>';
+ const text=(x,y,v,anchor='middle')=>{svg+='<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" fill="#576c86">'+v+'</text>'};
+ const dot=(x,y,r0,color)=>svg+='<circle cx="'+x+'" cy="'+y+'" r="'+r0+'" fill="'+color+'" stroke="white" stroke-width="1.3"/>';
+ plot.setAttribute('viewBox','0 0 '+w+' '+h);
+ const ticks=w<410?4:6;
+ for(let j=0;j<5;j++){const y=Y(j/4);path('M'+left+' '+y+'H'+right,'#e4eaf2',1);text(left-8,y+4,(j/4).toFixed(2),'end')}
+ const den=spider?ticks:Math.min(ticks,n);
+ for(let j=0;j<=den;j++){
+  const value=spider?j/den:Math.round(j*n/den),x=X(spider?value:value/n);
+  path('M'+x+' '+top+'V'+bottom,'#e4eaf2',1);
+  text(x,h-5,spider?Number(value.toFixed(2)):value)
+ }
+ const selectedN=selected<0?n:Math.min(n,selected);
+ const current=sequence[selectedN];
+ if(!spider){
+   path('M'+left+' '+Y(k)+'H'+right,B,1.6,'stroke-dasharray="5 5"');
+   path(sequence.map((v,i)=>(i?'L':'M')+X(i/n)+' '+Y(v)).join(' '),A,1.95);
+   if(n<46)sequence.forEach((v,i)=>dot(X(i/n),Y(v),3.25,A));
+   path('M'+X(selectedN/n)+' '+top+'V'+bottom,'#7599bf',1,'stroke-dasharray="2 4"');
+   dot(X(selectedN/n),Y(current),5.4,A)
+ }else{
+   path('M'+left+' '+bottom+'L'+right+' '+top,'#abbccc',1.5,'stroke-dasharray="4 4"');
+   const curve=Array.from({length:151},(_,i)=>{const x=i/150;return (i?'L':'M')+X(x)+' '+Y(p.r*x*(1-x))}).join(' ');
+   path(curve,B,2.1);
+   let route='M'+X(p.x)+' '+bottom;
+   for(let i=1;i<=n;i++)route+='V'+Y(sequence[i])+'H'+X(sequence[i]);
+   path(route,A,1.4);dot(X(k),Y(k),4.5,B);dot(X(current),Y(current),5,A)
+ }
+ plot.innerHTML=svg;
+ $('#last').textContent='n = '+selectedN+'　x = '+fixed(current);
+ $('#fixed').textContent='不动点 x* = '+fixed(k);
+ $('#caption').textContent=spider?'橙色曲线是 f(x)，虚线是 y = x。蓝色折线先竖直代入，再水平回到对角线上。':'横轴是迭代次数，纵轴是每一步的结果。点选轨迹查看单步数值。';
+ $('#plot-title').textContent=spider?'蛛网图':'迭代轨迹';
+ plot.style.cursor=spider?'default':'crosshair';
+}
+function stop(pause=false){
+ clearInterval(timer);timer=0;
+ if(!pause||+steps.value>=playUntil)playUntil=0;
+ $('#play').textContent=playUntil?'继续播放':'播放轨迹'
+}
+function switchView(next){
+ stop();view=next;
+ $$('[data-view]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.view===next));$('#'+b.dataset.view).hidden=b.dataset.view!==next});
+ draw();if(next==='records')renderLog();
+ if($('.lhead').getBoundingClientRect().top<60)$('.lhead').scrollIntoView({block:'start'})
+}
+function renderLog(){
+ const history=$('#history');history.replaceChildren();
+ $('#recordCount').textContent=records.length?'('+records.length+')':'';
+ $('#export').disabled=!records.length;
+ if(!records.length){history.textContent='还没有保存的实验。';return}
+ records.forEach((rec,i)=>{
+  const item=document.createElement('article');item.className='saved-card';
+  item.innerHTML='<header><strong></strong><button class="line">复现实验</button></header><div></div><p></p>';
+  item.querySelector('strong').textContent=label(rec);
+  item.querySelector('div').textContent=seriesLabel(values(rec));
+  item.querySelector('p').textContent=rec.note;
+  item.querySelector('button').onclick=()=>{reset(rec.r,rec.x,rec.n);switchView('experiment')};history.appendChild(item);
+ })
+}
+$$('[data-view]').forEach(b=>b.onclick=()=>switchView(b.dataset.view));
+$('#begin').onclick=()=>{reset(2.6);switchView('experiment')};
+$('#default').onclick=()=>reset();preset.onchange=()=>reset(+preset.value);
+[r,seed,steps].forEach(el=>el.oninput=()=>{stop();selected=-1;if(el!==steps)preset.value='custom';draw()});
+$('#next').onclick=()=>{steps.stepUp();stop(true);selected=-1;draw()};
+$('#play').onclick=()=>{
+ if(timer){stop(true);return}
+ if(!playUntil){playUntil=+steps.value===1?24:+steps.value;steps.value=1}
+ selected=-1;draw();$('#play').textContent='暂停';
+ timer=setInterval(()=>{steps.stepUp();draw();if(+steps.value>=playUntil)stop()},300)
+};
+$('#series').onclick=$('#cob').onclick=e=>{
+ spider=e.currentTarget.id==='cob';selected=-1;$('#series').setAttribute('aria-pressed',String(!spider));$('#cob').setAttribute('aria-pressed',String(spider));draw()
+};
+plot.onclick=e=>{if(spider||!area)return;stop();const x=e.clientX-plot.getBoundingClientRect().left;selected=Math.max(0,Math.min(+steps.value,Math.round((x-area.left)/(area.right-area.left)*+steps.value)));draw()};
+$('#take').onclick=()=>switchView('records');
+$('#save').onclick=()=>{
+ const current=point();current.note=$('#notes').value.trim();
+ if(JSON.stringify(records[0])===JSON.stringify(current)){notify('这次实验已经记录');return}
+ records.unshift(current);$('#notes').value='';renderLog();notify('已加入研究记录')
+};
+$('#export').onclick=()=>exportText('# 知序 · Logistic 映射\n\n'+records.map(rec=>'## '+label(rec)+'\n\n'+(rec.note?rec.note+'\n\n':'')+values(rec).map((x,i)=>i+'　'+x.toFixed(9)).join('\n')).join('\n\n'),'知序-研究记录.md');
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop(true)});
+new ResizeObserver(()=>{if(view==='experiment')draw()}).observe(plot);
+draw();
+
+ })();
+})();
+</script>
+</body>
+</html>

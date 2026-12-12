@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>金枢 · 黄金价格标尺</title>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSI+PHJlY3QgeD0iMSIgeT0iMSIgd2lkdGg9IjYyIiBoZWlnaHQ9IjYyIiByeD0iMTYiIGZpbGw9IiMyODI5MjciLz48cGF0aCBkPSJNMTQgNDJoMzdNMTcgMzJ2MTBtMTAtMTh2MThtMTAtMTJ2MTJtMTAtMjJ2MjIiIHN0cm9rZT0iI2ViYzU3YSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2Utd2lkdGg9IjQiLz48Y2lyY2xlIGN4PSIxNyIgY3k9IjE5IiByPSI0IiBmaWxsPSIjZmZmIi8+PC9zdmc+">
+<style>
+:root{font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:#21242b;background:var(--bg,#f4f6f9);-webkit-font-smoothing:antialiased;--accent:#285bc9;--line:#dfe4ec;--sub:#5d6675;line-height:1.6;color-scheme:light}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,figure{margin:0}
+a,button,input,textarea,select{font:inherit;color:inherit}
+a,button{cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent}
+button{padding:0;border:none;background:transparent}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+[hidden]{display:none!important}
+svg{display:block}
+button:disabled{opacity:.42;cursor:default}
+.appbar{background:#fff;min-height:70px;padding:12px clamp(18px,4.2vw,90px);display:flex;align-items:center;gap:22px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+html{scroll-padding-top:80px}
+@media(max-height:510px){.appbar{position:relative}html{scroll-padding-top:10px}}
+.back{min-height:36px;display:flex;gap:9px;align-items:center;font-size:14px;color:#545c66}
+.back svg,.repo svg,.line-icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.6}
+.app-id{display:flex;align-items:center;gap:11px;border-left:1px solid #dadde1;padding-left:22px;font-size:17px;font-weight:640;line-height:1.25;letter-spacing:-.01em}
+.app-id svg{width:32px;height:32px}
+.repo{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:13px;color:#505864;min-height:36px}
+.repo:hover,.back:hover{color:var(--accent)}
+.repo svg{width:15px}
+.workspace{width:min(91.6%,1170px);margin:0 auto;padding:clamp(32px,5.4vh,68px) 0 55px}
+.appintro{display:flex;align-items:center;gap:16px;justify-content:space-between;margin-bottom:24px}
+h1{font-size:clamp(24px,2.25vw,33px);line-height:1.35;letter-spacing:-.01em}
+.appintro p{margin-top:9px;color:var(--sub);font-size:14px;line-height:1.8;max-width:730px;text-wrap:pretty}
+.box{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 6px 18px -12px #081f3c1a}
+.strong,.line,.soft{display:inline-flex;justify-content:center;align-items:center;gap:8px;font-size:14px;border-radius:9px;padding:8px 16px;min-height:40px;white-space:nowrap;font-weight:500;transition:filter .2s,background-color .2s}
+.strong{background:var(--accent);color:#fff}
+.strong:hover:not(:disabled){filter:brightness(.92)}
+.line{border:1px solid var(--line);background:#fff}
+.line:hover:not(:disabled){background:#f8f9fa}
+.soft{color:var(--sub);padding:7px 9px}
+.soft:hover:not(:disabled){color:var(--accent)}
+.chip{font-size:12px;font-weight:500;background:#f1f4f9;color:#5b687a;line-height:1.2;border-radius:8px;padding:5px 9px}
+.sub{font-size:13px;color:var(--sub)}
+.app-toast{position:fixed;bottom:36px;left:50%;transform:translateX(-50%);padding:10px 18px;font-size:14px;color:#fff;background:#20232c;border-radius:12px;box-shadow:0 8px 28px #0002;z-index:20;text-align:center;max-width:90%;width:max-content}
+@media(max-width:660px){
+ .appbar{min-height:59px;padding:10px 4.6%;gap:12px}.app-id{font-size:15px;padding-left:12px;gap:7px}.app-id svg{width:26px;height:26px}.repo{font-size:12px;gap:4px}.back{font-size:13px;gap:5px}.workspace{width:92%;padding:26px 0 36px}.appintro{display:block;margin-bottom:19px}.appintro p{font-size:13px;line-height:1.7}.appintro>button{margin-top:12px}
+ .line,.strong{padding:8px 13px}.box{border-radius:14px}
+}
+@media(max-width:485px){.back span{font-size:0}.back span:after{content:"返回";font-size:13px}.app-id{padding-left:10px}.repo{font-size:0;gap:0}.repo:before{content:"GitHub";font-size:12px}.repo svg{width:14px;margin-left:3px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+<style>
+:root{--bg:#f5f5f3;--line:#e5e5e1;--sub:#656560;--accent:#8a601d;--coal:#21211f;--amber:#ad741b;--pine:#2c7659;--red:#b24635;color:#1d1d1f}
+.workspace{max-width:1120px;padding-top:clamp(24px,4vh,52px)}
+.gold-board{padding:clamp(20px,2.8vw,36px);font-variant-numeric:tabular-nums;box-shadow:0 2px 3px #19191405,0 12px 25px -16px #19191416}
+.gold-top,.gold-quote,.gold-caption,.gold-windows,.gold-tools,.gold-legend,.gold-legend button,.gold-replay,.gold-ruler-head,.gold-ticks{display:flex;align-items:center}
+.gold-top,.gold-tools,.gold-ruler-head,.gold-ticks{justify-content:space-between;gap:12px}
+.gold-caption{font-size:13px;color:var(--sub);gap:10px}
+.gold-badge{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:12px;color:#865410;background:#faf2e2;padding:3px 9px;border-radius:6px}
+.gold-badge:before{content:"";width:6px;height:6px;background:#ae7618;border-radius:50%}
+.gold-quote{margin-top:7px;gap:9px;align-items:baseline;flex-wrap:wrap}
+.gold-quote strong{font-size:clamp(36px,4.3vw,53px);line-height:1.18;letter-spacing:-.045em;font-weight:640}
+.gold-quote .gold-unit{font-size:13px;color:var(--sub)}
+#day-change{font-size:14px;font-weight:600}
+.gold-up{color:var(--red)}.gold-down{color:var(--pine)}
+.gold-windows{padding:4px;background:#f1f1ee;border-radius:10px;gap:2px;flex-shrink:0}
+.gold-windows button{font-size:13px;padding:7px 15px;border-radius:7px;color:var(--sub);min-height:34px;white-space:nowrap}
+.gold-windows button[aria-pressed=true]{background:#fff;box-shadow:0 1px 4px #1e1b1320;font-weight:600;color:var(--coal)}
+.gold-windows button:hover{color:var(--coal)}
+.gold-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(196px,22%);gap:clamp(24px,3.4vw,48px);margin-top:26px}
+.gold-tools,.gold-legend{gap:14px;flex-wrap:wrap}
+.gold-tools{font-size:13px}
+.gold-legend{column-gap:17px;row-gap:7px}
+.gold-legend button,.gold-legend>span{display:inline-flex;gap:6px;align-items:center;min-height:31px;color:#454540;font-size:13px}
+.gold-legend i{width:19px;height:3px;border-radius:3px;background:var(--curve)}
+.gold-legend button[aria-pressed=false]{color:#74746f;text-decoration:line-through}
+.gold-legend button[aria-pressed=false] i{background:#d5d5cf}
+.gold-legend button:hover{color:var(--accent)}
+.gold-legend b{font-size:12px;font-weight:500}
+.gold-help{font-size:12px;color:var(--sub)}
+.gold-plot{width:100%;height:clamp(220px,30vh,314px);position:relative;margin:6px 0 4px}
+#gold-chart{width:100%;height:100%;overflow:visible;cursor:crosshair;outline-offset:2px;touch-action:pan-y;user-select:none;border-radius:5px}
+#gold-chart text{font-family:inherit;font-size:11.5px;fill:#686861}
+#gold-tip{border-radius:7px;background:var(--coal);color:white;position:absolute;pointer-events:none;line-height:1.6;padding:5px 10px;white-space:nowrap;font-size:12px;box-shadow:0 3px 8px #18181418}
+.gold-measures{border-left:1px solid var(--line);padding-left:clamp(21px,3vw,41px);display:flex;justify-content:space-between;gap:16px;flex-direction:column}
+.gold-measures h2,.gold-ruler-head h2{font-size:14px;font-weight:600}
+.gold-stat{display:flex;flex-direction:column;gap:2px}
+.gold-stat span,.gold-ruler-head span,.gold-ticks{font-size:12px;color:var(--sub)}
+.gold-stat b{font-size:clamp(20px,2.1vw,25px);font-weight:600;line-height:1.35;letter-spacing:-.02em}
+.gold-stat small{color:var(--sub);font-size:12px}
+.gold-ruler{margin-top:18px}
+.gold-scale{margin:39px 0 0;height:22px;position:relative;border-top:1px solid #53534f;background:repeating-linear-gradient(90deg,#777770 0 1px,transparent 1px 10%) 0 0/100% 13px no-repeat,repeating-linear-gradient(90deg,#b9b9b3 0 1px,transparent 1px 2%) 0 0/100% 7px no-repeat}
+.gold-scale:before{content:"";position:absolute;right:0;top:0;width:1px;height:13px;background:#777770}
+.gold-scale:after{content:"";position:absolute;top:-10px;left:0;right:0;height:9px;background:linear-gradient(90deg,#eeeae2,#f8e6c3 50%,#ecd19e);border-radius:4px 4px 0 0}
+#gold-needle{position:absolute;top:-21px;height:25px;width:2px;background:var(--coal);z-index:1;transform:translateX(-1px)}
+#gold-needle:after{content:"";display:block;position:absolute;bottom:0;width:8px;height:8px;left:-3px;background:var(--coal);border-radius:50%}
+#gold-spot{position:absolute;top:-40px;background:var(--coal);font-size:12px;line-height:23px;color:white;border-radius:6px;text-align:center;width:80px;transform:translateX(-50%);z-index:2}
+.gold-ticks{margin-top:-2px;gap:5px}
+.gold-replay{gap:16px;margin-top:26px;padding-top:19px;border-top:1px solid var(--line)}
+.gold-replay .strong{background:var(--coal);border-radius:9px;padding:7px 15px;min-width:92px}
+.gold-replay .strong svg{width:15px;height:15px;fill:currentColor}
+.gold-replay .line{min-height:36px;padding:6px 11px;font-size:13px;border-radius:8px}
+.gold-replay .soft{padding-inline:4px;font-size:13px}
+.gold-replay input{flex:1;min-width:0;margin:0;accent-color:#9a6b1a;height:29px;cursor:pointer}
+.gold-replay .sub{white-space:nowrap;font-size:12px;min-width:62px;text-align:right}
+.gold-replay select{border:1px solid var(--line);border-radius:8px;background:white;padding:5px 6px;cursor:pointer;font-size:13px;min-height:35px}
+@media(max-width:880px){
+ .gold-main{grid-template-columns:1fr;gap:21px}
+ .gold-measures{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-left:none;border-top:1px solid var(--line);padding:17px 0 0}
+ .gold-measures h2{display:none}
+ .gold-replay{margin-top:19px}
+ .gold-windows button{padding-inline:11px}
+}
+@media(max-width:690px){
+ .gold-board{padding:18px}
+ .gold-top{align-items:stretch;flex-direction:column;gap:16px}
+ .gold-windows button{flex:1;padding:5px}
+ .gold-main{margin-top:12px;grid-template-columns:minmax(0,1fr)}
+ .gold-plot{height:222px}
+ .gold-replay{gap:9px;display:grid;grid-template-columns:auto auto 1fr auto}
+ .gold-replay input{grid-row:2;grid-column:1/-1;width:100%}
+ .gold-replay .sub{grid-column:3;grid-row:1;text-align:center}
+ .gold-replay .strong{padding:6px 12px;min-width:0}
+ .gold-help{display:none}
+ .gold-legend{gap:13px}
+ .gold-measures{gap:8px}
+ .gold-stat b{font-size:19px}
+ .gold-stat small{display:none}
+ .gold-ruler{margin-top:14px}
+}
+@media(max-width:440px){
+ .gold-board{padding:15px 13px}
+ .gold-quote{gap:6px}.gold-quote strong{font-size:32px}
+ #day-change{font-size:12px}
+ .gold-legend{gap:12px}.gold-legend button,.gold-legend>span{font-size:12px;gap:4px}
+ .gold-legend i{width:13px}
+ .gold-legend b{display:none}
+ .gold-replay .strong{font-size:13px;gap:4px;min-height:35px;padding:5px 9px}
+ .gold-replay select{padding-inline:4px}
+ .gold-replay .soft{font-size:12px;padding-inline:0}
+ .gold-replay{gap:6px}
+ .gold-stat b{font-size:17px}
+ .gold-ticks,.gold-ticks span{font-size:11px}
+}
+</style>
+</head>
+<body>
+<header class="appbar">
+  <a class="back" href="../index.html#toolbox" aria-label="返回软件作品"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span>软件作品</span></a>
+  <div class="app-id"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><rect x="1" y="1" width="62" height="62" rx="16" fill="#282927"/><path d="M14 42h37M17 32v10m10-18v18m10-12v12m10-22v22" stroke="#ebc57a" stroke-linecap="round" stroke-width="4"/><circle cx="17" cy="19" r="4" fill="#fff"/></svg><span>金枢</span></div>
+  
+</header>
+<main class="workspace">
+  <div class="appintro"><div><h1>黄金价格标尺</h1><p>用模拟序列回放价格走势，切换时间窗口、查看均线和区间回撤。数据不代表实际行情。</p></div></div>
+  <section class="gold-board box" aria-label="黄金价格模拟回放">
+ <div class="gold-top">
+  <div>
+   <div class="gold-caption"><span class="gold-badge">模拟数据</span><span id="gold-day"></span></div>
+   <div class="gold-quote"><strong id="gold-price"></strong><span class="gold-unit">元 / 克</span><span id="day-change"></span></div>
+  </div>
+  <div class="gold-windows" role="group" aria-label="走势时间窗口">
+   <button data-days="7" aria-pressed="false">7 日</button>
+   <button data-days="30" aria-pressed="false">30 日</button>
+   <button data-days="60" aria-pressed="true">60 日</button>
+   <button data-days="90" aria-pressed="false">90 日</button>
+  </div>
+ </div>
+ <div class="gold-main">
+  <div>
+   <div class="gold-tools">
+    <div class="gold-legend" role="group" aria-label="曲线和均线开关">
+     <span><i style="--curve:#b37b22"></i>模拟金价</span>
+     <button id="ma5" aria-pressed="true" style="--curve:#32795f"><i></i>5 日均线 <b></b></button>
+     <button id="ma20" aria-pressed="true" style="--curve:#747ca5"><i></i>20 日均线 <b></b></button>
+    </div>
+    <span class="gold-help">在图上移动查看单日价格</span>
+   </div>
+   <div class="gold-plot">
+    <svg id="gold-chart" tabindex="0" role="slider" aria-label="查看模拟金价，可用左右键逐日移动"></svg>
+    <div id="gold-tip" hidden></div>
+   </div>
+   <section class="gold-ruler" aria-label="所选区间价格标尺">
+    <div class="gold-ruler-head"><h2>区间价格标尺</h2><span id="gold-position"></span></div>
+    <div class="gold-scale"><i id="gold-needle"></i><span id="gold-spot"></span></div>
+    <div class="gold-ticks"><span id="gold-low"></span><span id="gold-high"></span></div>
+   </section>
+  </div>
+  <section class="gold-measures" aria-label="区间统计">
+   <h2 id="stats-heading">区间统计</h2>
+   <div class="gold-stat"><span>区间涨跌</span><b id="gold-return"></b><small id="gold-start"></small></div>
+   <div class="gold-stat"><span>最大回撤</span><b id="gold-fall"></b><small id="gold-peak"></small></div>
+   <div class="gold-stat"><span>区间均价</span><b id="gold-mean"></b><small>单位为元 / 克</small></div>
+  </section>
+ </div>
+ <div class="gold-replay">
+  <button id="gold-play" class="strong"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2v16l13-8Z"/></svg><span>回放</span></button>
+  <select id="gold-speed" aria-label="回放速度"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select>
+  <input id="gold-time" type="range" min="90" max="180" value="180" step="1" aria-label="回放至第 90 至 180 日">
+  <span class="sub" id="gold-progress"></span>
+  <button class="soft" id="gold-latest">回到最后</button>
+ </div>
+</section>
+</main>
+<div role="status" aria-live="polite" class="app-toast" hidden></div>
+<script>
+(() => {
+ const $=selector=>document.querySelector(selector), $$=selector=>Array.from(document.querySelectorAll(selector));
+ const toast=$('.app-toast');let timer;
+ function notify(msg){clearTimeout(timer);toast.textContent=msg;toast.hidden=false;timer=setTimeout(()=>toast.hidden=true,2400)}
+ const back=$('.back');
+ if(window!==window.parent)window.addEventListener('keydown',e=>{
+   if(e.key==='Escape'&&!e.isComposing){e.preventDefault();parent.postMessage({kind:'portfolio-back'},'*')}
+ });
+ back.addEventListener('click',e=>{
+   if(window!==window.parent){e.preventDefault();parent.postMessage({kind:'portfolio-back'},'*')}
+ });
+ function saveFile(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+ function exportText(value,name){saveFile(new Blob([value],{type:'text/plain;charset=utf-8'}),name)}
+ (() => {
+ 
+// Deterministic synthetic prices. A point is a simulated day, not a market date.
+function syntheticPrices(){
+ let seed=4117,noise=0;
+ return Array.from({length:180},(_,i)=>{
+  seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+  noise=noise*.65+(seed/4294967296-.5)*8;
+  const value=729+i*.31+14*Math.sin(i/12)+6*Math.cos(i/4.3)+3.5*Math.sin(i/2.25)+noise;
+  return Math.round(value*100)/100;
+ });
+}
+const prices=syntheticPrices();
+const average=a=>a.reduce((total,x)=>total+x,0)/a.length;
+const rolling=n=>prices.map((_,i)=>i<n-1?null:average(prices.slice(i-n+1,i+1)));
+const moving=[{button:$('#ma5'),values:rolling(5),color:'#32795f'},{button:$('#ma20'),values:rolling(20),color:'#747ca5'}];
+const chart=$('#gold-chart'),tip=$('#gold-tip'),timeline=$('#gold-time'),play=$('#gold-play');
+let days=60,end=180,interval=null,point=null,view;
+function statistics(data){
+ let peak=0,fall=0,from=0,to=0;
+ for(let i=1;i<data.length;i++){
+  if(data[i]>data[peak])peak=i;
+  const change=data[i]/data[peak]-1;
+  if(change<fall){fall=change;from=peak;to=i}
+ }
+ return {low:Math.min(...data),high:Math.max(...data),mean:average(data),fall,from,to};
+}
+function pct(n){return (n>0?'+':'')+(n*100).toFixed(2)+'%'}
+function changeText(el,n,extra=''){
+ el.textContent=extra+pct(n);
+ el.className=n>0?'gold-up':n<0?'gold-down':'';
+}
+function showStats(){
+ const first=end-days,latest=prices[end-1],data=prices.slice(first,end);
+ const {low,high,mean,fall,from,to}=statistics(data);
+ const ratio=high===low?.5:(latest-low)/(high-low);
+ $('#gold-day').textContent='第 '+end+' 日 · 收盘价';
+ $('#gold-price').textContent=latest.toFixed(2);
+ changeText($('#day-change'),latest/prices[end-2]-1,'较前日 ');
+ $('#stats-heading').textContent='近 '+days+' 日统计';
+ changeText($('#gold-return'),latest/data[0]-1);
+ $('#gold-start').textContent='第 '+(first+1)+' 日至第 '+end+' 日';
+ $('#gold-fall').textContent=pct(fall);
+ $('#gold-peak').textContent=fall?'第 '+(first+from+1)+' 日至第 '+(first+to+1)+' 日':'区间内未出现回撤';
+ $('#gold-mean').textContent=mean.toFixed(2);
+ $('#gold-position').textContent='距最高价 '+(high-latest).toFixed(2)+' 元';
+ $('#gold-low').textContent='最低 '+low.toFixed(2);
+ $('#gold-high').textContent='最高 '+high.toFixed(2);
+ $('#gold-needle').style.left=ratio*100+'%';
+ $('#gold-spot').style.left='clamp(40px, '+ratio*100+'%, 100% - 40px)';
+ $('#gold-spot').textContent='¥ '+latest.toFixed(2);
+ timeline.value=end;timeline.setAttribute('aria-valuetext','第 '+end+' 日');
+ $('#gold-progress').textContent=end+' / 180 日';
+ $('#gold-latest').disabled=end===180;
+}
+function svgNode(name,attrs={},parent=chart){
+ const node=document.createElementNS('http://www.w3.org/2000/svg',name);
+ for(const [key,value] of Object.entries(attrs))node.setAttribute(key,value);
+ parent.append(node);return node;
+}
+function showPoint(i){
+ if(!view)return;
+ point=i;
+ const j=i===null?end-1:i;
+ const {x,y,w,marker,dot}=view;
+ const ax=x(j),ay=y(prices[j]);
+ marker.setAttribute('x1',ax);marker.setAttribute('x2',ax);
+ marker.setAttribute('opacity',i===null?0:1);
+ dot.setAttribute('cx',ax);dot.setAttribute('cy',ay);
+ for(const m of moving){
+  const v=m.values[j];
+  m.button.querySelector('b').textContent=m.button.getAttribute('aria-pressed')==='true'?(v===null?'—':v.toFixed(2)):'';
+ }
+ chart.setAttribute('aria-valuenow',j+1);
+ chart.setAttribute('aria-valuetext','第 '+(j+1)+' 日，'+prices[j].toFixed(2)+' 元每克');
+ tip.hidden=i===null;
+ if(i===null)return;
+ tip.textContent='第 '+(j+1)+' 日 · ¥ '+prices[j].toFixed(2);
+ tip.style.left=Math.max(0,Math.min(w-tip.offsetWidth,ax-tip.offsetWidth/2))+'px';
+ tip.style.top=(ay<48?ay+14:ay-42)+'px';
+}
+function drawChart(){
+ const w=chart.clientWidth,h=chart.clientHeight;
+ if(w<100||h<100)return;
+ chart.setAttribute('viewBox','0 0 '+w+' '+h);chart.replaceChildren();
+ const first=end-days,last=end-1,top=14,bottom=h-29,left=41,right=w-6;
+ const visible=moving.filter(m=>m.button.getAttribute('aria-pressed')==='true');
+ const all=[prices,...visible.map(m=>m.values)].flatMap(series=>series.slice(first,end).filter(v=>v!==null));
+ const lo=Math.floor(Math.min(...all)-1),hi=Math.ceil(Math.max(...all)+1);
+ const step=Math.max(1,Math.ceil((hi-lo)/4)),base=lo+step*4;
+ const x=i=>left+(i-first)*(right-left)/(days-1),y=v=>top+(base-v)/(base-lo)*(bottom-top);
+ const defs=svgNode('defs'),gradient=svgNode('linearGradient',{id:'price-fill',x1:0,y1:0,x2:0,y2:1},defs);
+ svgNode('stop',{offset:'0%','stop-color':'#dcac55','stop-opacity':.24},gradient);
+ svgNode('stop',{offset:'100%','stop-color':'#dcac55','stop-opacity':.015},gradient);
+ for(let j=0;j<=4;j++){
+  const row=lo+j*step;
+  svgNode('line',{x1:left-2,x2:right,y1:y(row),y2:y(row),stroke:'#e8e8e3','stroke-dasharray':j?'4 4':'none'});
+  svgNode('text',{x:left-11,y:y(row)+4,'text-anchor':'end'}).textContent=row;
+ }
+ const count=w<360?3:w<530?4:6;
+ for(let j=0;j<count;j++){
+  const index=first+Math.round((days-1)*j/(count-1));
+  svgNode('text',{x:x(index),y:h-6,'text-anchor':j===0?'start':j===count-1?'end':'middle'}).textContent='第 '+(index+1)+' 日';
+ }
+ function pathFor(series){
+  let path='';
+  for(let i=first;i<=last;i++){
+   if(series[i]!==null)path+=(path?' L':'M')+x(i).toFixed(2)+' '+y(series[i]).toFixed(2);
+  }
+  return path;
+ }
+ const line=pathFor(prices);
+ svgNode('path',{d:line+' L'+right+' '+bottom+' H'+left+' Z',fill:'url(#price-fill)'});
+ for(const m of visible)svgNode('path',{d:pathFor(m.values),stroke:m.color,fill:'none','stroke-width':1.65,'stroke-linejoin':'round'});
+ svgNode('path',{d:line,stroke:'#b37b22',fill:'none','stroke-width':2.45,'stroke-linejoin':'round','stroke-linecap':'round'});
+ const marker=svgNode('line',{y1:top,y2:bottom,stroke:'#716759','stroke-dasharray':'4 3'});
+ const dot=svgNode('circle',{r:4.8,fill:'#a76510',stroke:'#fff','stroke-width':2});
+ view={x,y,w,left,right,marker,dot};
+ chart.setAttribute('aria-valuemin',first+1);chart.setAttribute('aria-valuemax',end);
+ showPoint(null);
+}
+function seek(day){
+ end=Math.max(90,Math.min(180,day));showStats();drawChart();
+}
+function playback(running){
+ clearInterval(interval);interval=null;
+ play.querySelector('span').textContent=running?'暂停':end===180?'回放':'播放';
+ play.querySelector('path').setAttribute('d',running?'M4 3h4v14H4zM12 3h4v14h-4z':'M4 2v16l13-8Z');
+ if(running)interval=setInterval(()=>{
+  seek(end+1);if(end===180)playback(false);
+ },360/Number($('#gold-speed').value));
+}
+function inspectPoint(e){
+ if(!view)return;
+ const value=(e.clientX-chart.getBoundingClientRect().left-view.left)/(view.right-view.left);
+ showPoint(end-days+Math.round(Math.max(0,Math.min(1,value))*(days-1)));
+}
+chart.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons)inspectPoint(e)});
+chart.addEventListener('pointerdown',e=>{if(interval)playback(false);inspectPoint(e)});
+chart.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')showPoint(null)});
+chart.addEventListener('blur',()=>showPoint(null));
+chart.addEventListener('keydown',e=>{
+ if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+ e.preventDefault();if(interval)playback(false);
+ const index=(point??end-1)+(e.key==='ArrowLeft'?-1:1);
+ showPoint(e.key==='Home'?end-days:e.key==='End'?end-1:Math.max(end-days,Math.min(end-1,index)));
+});
+for(const button of $$('.gold-windows button'))button.onclick=()=>{
+ days=Number(button.dataset.days);
+ for(const b of $$('.gold-windows button'))b.setAttribute('aria-pressed',String(b===button));
+ seek(end);
+};
+for(const {button} of moving)button.onclick=()=>{
+ button.setAttribute('aria-pressed',String(button.getAttribute('aria-pressed')!=='true'));drawChart();
+};
+play.onclick=()=>{if(interval){playback(false);return}if(end===180)seek(90);playback(true)};
+$('#gold-speed').onchange=()=>{if(interval)playback(true)};
+timeline.oninput=()=>{seek(Number(timeline.value));playback(false)};
+$('#gold-latest').onclick=()=>{seek(180);playback(false)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)playback(false)});
+new ResizeObserver(drawChart).observe(chart);
+seek(180);
+
+ })();
+})();
+</script>
+</body>
+</html>

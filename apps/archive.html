@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>原话库 · 检索与溯源</title>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3QgeD0iMSIgeT0iMSIgd2lkdGg9IjYyIiBoZWlnaHQ9IjYyIiByeD0iMTYiIGZpbGw9IiM5OTQ4MzciLz48cGF0aCBkPSJNMTMgMzRjMC05IDQtMTUgMTMtMThsMS4yIDRxLTguMiA1LTguMiAxMGg5djE1SDEzem0yMiAwYzAtOSA0LTE1IDEzLTE4bDEuMiA0cS04LjIgNS04LjIgMTBoOXYxNUgzNXoiIGZpbGw9IiNmZmY2ZTciLz48L3N2Zz4=">
+<style>
+:root{font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:#21242b;background:var(--bg,#f4f6f9);-webkit-font-smoothing:antialiased;--accent:#285bc9;--line:#dfe4ec;--sub:#5d6675;line-height:1.6;color-scheme:light}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,figure{margin:0}
+a,button,input,textarea,select{font:inherit;color:inherit}
+a,button{cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent}
+button{padding:0;border:none;background:transparent}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+[hidden]{display:none!important}
+svg{display:block}
+button:disabled{opacity:.42;cursor:default}
+.appbar{background:#fff;min-height:70px;padding:12px clamp(18px,4.2vw,90px);display:flex;align-items:center;gap:22px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+html{scroll-padding-top:80px}
+@media(max-height:510px){.appbar{position:relative}html{scroll-padding-top:10px}}
+.back{min-height:36px;display:flex;gap:9px;align-items:center;font-size:14px;color:#545c66}
+.back svg,.repo svg,.line-icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.6}
+.app-id{display:flex;align-items:center;gap:11px;border-left:1px solid #dadde1;padding-left:22px;font-size:17px;font-weight:640;line-height:1.25;letter-spacing:-.01em}
+.app-id svg{width:32px;height:32px}
+.repo{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:13px;color:#505864;min-height:36px}
+.repo:hover,.back:hover{color:var(--accent)}
+.repo svg{width:15px}
+.workspace{width:min(91.6%,1170px);margin:0 auto;padding:clamp(32px,5.4vh,68px) 0 55px}
+.appintro{display:flex;align-items:center;gap:16px;justify-content:space-between;margin-bottom:24px}
+h1{font-size:clamp(24px,2.25vw,33px);line-height:1.35;letter-spacing:-.01em}
+.appintro p{margin-top:9px;color:var(--sub);font-size:14px;line-height:1.8;max-width:730px;text-wrap:pretty}
+.box{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 6px 18px -12px #081f3c1a}
+.strong,.line,.soft{display:inline-flex;justify-content:center;align-items:center;gap:8px;font-size:14px;border-radius:9px;padding:8px 16px;min-height:40px;white-space:nowrap;font-weight:500;transition:filter .2s,background-color .2s}
+.strong{background:var(--accent);color:#fff}
+.strong:hover:not(:disabled){filter:brightness(.92)}
+.line{border:1px solid var(--line);background:#fff}
+.line:hover:not(:disabled){background:#f8f9fa}
+.soft{color:var(--sub);padding:7px 9px}
+.soft:hover:not(:disabled){color:var(--accent)}
+.chip{font-size:12px;font-weight:500;background:#f1f4f9;color:#5b687a;line-height:1.2;border-radius:8px;padding:5px 9px}
+.sub{font-size:13px;color:var(--sub)}
+.app-toast{position:fixed;bottom:36px;left:50%;transform:translateX(-50%);padding:10px 18px;font-size:14px;color:#fff;background:#20232c;border-radius:12px;box-shadow:0 8px 28px #0002;z-index:20;text-align:center;max-width:90%;width:max-content}
+@media(max-width:660px){
+ .appbar{min-height:59px;padding:10px 4.6%;gap:12px}.app-id{font-size:15px;padding-left:12px;gap:7px}.app-id svg{width:26px;height:26px}.repo{font-size:12px;gap:4px}.back{font-size:13px;gap:5px}.workspace{width:92%;padding:26px 0 36px}.appintro{display:block;margin-bottom:19px}.appintro p{font-size:13px;line-height:1.7}.appintro>button{margin-top:12px}
+ .line,.strong{padding:8px 13px}.box{border-radius:14px}
+}
+@media(max-width:485px){.back span{font-size:0}.back span:after{content:"返回";font-size:13px}.app-id{padding-left:10px}.repo{font-size:0;gap:0}.repo:before{content:"GitHub";font-size:12px}.repo svg{width:14px;margin-left:3px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+<style>
+:root{--bg:#f4f5f8;--line:#dfe1e9;--accent:#5143a1;--sub:#64687c;--wash:#f2f0fc}
+.workspace{width:min(93%,1230px);padding-top:clamp(24px,4.4vh,52px)}
+.query-tools,.query-box,.quick,.results-head,.transcript-head,.position,.quote-actions,.dialog-row,.import-actions,.context-top,.source-label,.summary,.open-import{display:flex;align-items:center}
+.query-tools,.results-head,.transcript-head,.position,.quote-actions,.dialog-row,.import-actions,.context-top,.summary{justify-content:space-between;gap:12px}
+.query-tools{align-items:stretch}
+.query-box{flex:1;min-width:0;gap:10px;padding:6px 7px 6px 17px;background:white;border:1px solid #cfd3de;border-radius:13px;box-shadow:0 3px 6px #25385d04}
+.query-box:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px #5143a112}
+.query-box svg{width:21px;height:21px;color:#747991;flex:none}
+#search{font-size:16px;background:transparent;padding:0;height:39px;border:0;flex:1;min-width:0}
+#search:focus{outline:none}
+.query-box .strong{padding-inline:22px}
+.open-import{gap:8px;background:#fff;border:1px solid var(--line);border-radius:12px;font-size:14px;padding:0 20px;justify-content:center;min-height:42px}
+.open-import:hover{background:#fafaff;border-color:#c8c5df}
+.open-import .line-icon{color:var(--accent)}
+.quick{flex-wrap:wrap;gap:6px;margin:11px 0 20px;color:var(--sub);font-size:13px}
+.quick button{padding:5px 10px;font-size:13px;min-height:32px;border-radius:7px;color:#494d68;background:#e9ebf2}
+.quick button:hover,.quick button[aria-pressed=true]{color:#473892;background:#e5e0fa}
+#clear{background:transparent;text-decoration:underline;text-underline-offset:3px}
+.quick small{margin-left:auto;font-size:12px}
+.quick kbd{font:500 11px/1.2 system-ui,sans-serif;background:#fff;padding:3px 6px;border-radius:4px;border:1px solid var(--line)}
+.archive{display:grid;grid-template-columns:minmax(335px,.95fr) minmax(0,1.2fr);border-radius:14px}
+.results,.transcript{min-width:0}.archive.single{grid-template-columns:1fr}.single .results{border-right:0}
+.results{border-right:1px solid var(--line);background:#fafbfc}
+.results-head{padding:17px 20px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap;gap:8px}
+.results-head h2{font-size:16px;font-weight:620;display:flex;align-items:baseline;gap:9px}
+#count{color:var(--sub);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+#source-select{font-size:13px;min-height:34px;max-width:100%;padding:4px 8px;color:#383c57;border:1px solid var(--line);border-radius:7px;background:#fff;cursor:pointer}
+#source-select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#hits{max-height:clamp(460px,62vh,740px);overflow:auto;scrollbar-width:thin;scrollbar-color:#c1c6d6 transparent}
+.hit{display:block;width:100%;padding:17px 20px 18px 17px;border-bottom:1px solid #e5e7ef;border-left:3px solid transparent;text-align:left}
+.hit:hover{background:#f4f5fa}
+.hit[aria-pressed=true]{background:#eeecfa;border-left-color:var(--accent)}
+.hit:focus-visible{outline-offset:-3px}
+.summary{margin-bottom:8px;gap:8px}
+.source-label{font-size:12px;font-weight:550;color:#575d72;min-width:0;gap:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.source-label:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--dot,#6961a9);flex:none}
+.stamp{color:#525b76;background:#ebedf4;border-radius:4px;padding:3px 7px;font:500 12px/1.3 "Consolas","SFMono-Regular",monospace;white-space:nowrap}
+.hit[aria-pressed=true] .stamp{color:#453698;background:#e1dcf8}
+.excerpt{font-size:14px;line-height:1.75;color:#303449;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere;white-space:pre-wrap}
+.archive mark{background:#fbe398;color:#332a1a;border-radius:2px}
+#no-hits{padding:52px 20px;text-align:center;color:var(--sub);font-size:14px}
+#no-hits p{margin-bottom:15px}
+.transcript{padding:clamp(20px,2.2vw,32px);background:white;overflow-wrap:anywhere}
+.transcript-head{font-size:13px;color:var(--sub);gap:7px;flex-wrap:wrap}
+.transcript-head .source-label{font-size:13px}
+#context-title{font-size:clamp(19px,1.65vw,23px);line-height:1.5;color:#252944;font-weight:620;letter-spacing:-.01em;margin:10px 0 6px}
+#context-description{font-size:13px;color:var(--sub);line-height:1.75}
+.context-top{margin-top:22px;border-top:1px solid var(--line);padding-top:16px;gap:6px}
+.context-top h3{font-size:15px;font-weight:600}
+.position{gap:6px}
+.position button{width:32px;height:32px;border-radius:7px;display:grid;place-items:center;border:1px solid var(--line)}
+.position button:hover:enabled{background:var(--wash)}
+#expand{width:auto;padding-inline:9px;font-size:13px;color:var(--accent)}
+#timeline{display:grid;margin:13px 0 19px;gap:6px;max-height:420px;overflow:auto;scrollbar-width:thin;scrollbar-color:#c1c6d6 transparent}
+.cue{font-size:14px;color:#565b73;line-height:1.85;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:14px;text-align:left;border-radius:8px;padding:12px;overflow-wrap:anywhere}
+.cue:hover{background:#f8f8fb}
+.cue[aria-current=true]{background:var(--wash);color:#282844}
+.cue[aria-current=true] .cue-text{font-weight:550}
+.cue:focus-visible{outline-offset:-3px}
+.cue-text{white-space:pre-wrap}
+.cue-time{white-space:nowrap;color:#686d87;font:500 12px/1.65 "Consolas","SFMono-Regular",monospace}
+.cue[aria-current=true] .cue-time{color:var(--accent);font-weight:bold}
+.quote-actions{justify-content:flex-start;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:18px;gap:9px}
+.quote-actions .line,.quote-actions .strong{font-size:13px;min-height:38px;padding:7px 13px}
+#back-results{display:none}
+#delete-source{margin-left:auto;font-size:13px}
+#delete-source:hover{color:#a14339}
+#manual-copy{margin-top:13px}
+#paste-dialog{color:#282c40;background:white;width:min(565px,94vw);max-height:88vh;max-height:88dvh;border:1px solid var(--line);border-radius:15px;padding:clamp(17px,3vw,29px);overflow:auto;box-shadow:0 18px 70px #17193e33}
+#paste-dialog::backdrop{background:#171e376b}
+body:has(#paste-dialog[open]){overflow:hidden}
+.dialog-row h2{font-size:20px}
+#dismiss{display:grid;place-items:center;width:34px;height:34px}
+#paste-dialog .sub{margin:11px 0 18px}
+#paste-dialog label{display:block;font-size:14px;font-weight:550;margin:15px 0 6px}
+.entry{display:block;border-radius:8px;border:1px solid #cfd3de;padding:10px 12px;width:100%;font-size:15px;line-height:1.65;background:#fbfcfe;resize:vertical}
+.import-actions{justify-content:flex-end;margin-top:16px}
+#error{color:#a14339;margin-top:12px;font-size:13px}
+@media(max-width:950px){
+ .archive{grid-template-columns:minmax(290px,.92fr) minmax(0,1.08fr)}
+ .transcript,.results-head{padding:16px}.hit{padding:14px}
+ .cue{gap:10px;padding:10px}.position{gap:4px}
+}
+@media(max-width:800px){
+ .workspace{width:94%;padding-top:22px}.archive{display:block}.results{border:0}.transcript{border-top:1px solid var(--line);padding:20px}
+ #hits{max-height:345px}.quick small{display:none}
+ .results-head{padding-block:12px}.quick{margin-bottom:15px}
+ #back-results{display:inline-flex;font-size:13px;min-height:34px}
+ .entry,#source-select{font-size:16px}.open-import{padding-inline:12px}
+}
+@media(max-width:520px){
+ .query-tools{flex-wrap:wrap;gap:9px}.query-box{flex:1 1 100%;padding:5px 6px 5px 11px;gap:7px}
+ .query-box svg{width:17px}.query-box .strong{padding:7px 13px;min-height:37px}
+ .open-import{width:100%;min-height:38px;font-size:13px;border-radius:9px}
+ .quick{gap:4px;font-size:12px}.quick button{padding-inline:7px;font-size:12px}
+ .results-head,.transcript{padding:14px}.results-head h2{font-size:15px;gap:6px}#source-select{font-size:14px;padding-inline:5px}
+ #hits{max-height:310px}.hit{padding:13px 12px}.summary{margin-bottom:6px}.excerpt{font-size:14px}
+ .cue{display:block;padding:9px 11px}.cue-time{display:block;margin-bottom:3px}
+ .quote-actions{gap:7px}.quote-actions .line,.quote-actions .strong{padding-inline:10px}.context-top{margin-top:15px}
+ #timeline{margin-block:10px 15px}.position button{width:31px;height:33px}
+}
+</style>
+</head>
+<body>
+<header class="appbar">
+  <a class="back" href="../index.html#toolbox" aria-label="返回软件作品"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span>软件作品</span></a>
+  <div class="app-id"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="1" y="1" width="62" height="62" rx="16" fill="#994837"/><path d="M13 34c0-9 4-15 13-18l1.2 4q-8.2 5-8.2 10h9v15H13zm22 0c0-9 4-15 13-18l1.2 4q-8.2 5-8.2 10h9v15H35z" fill="#fff6e7"/></svg><span>原话库</span></div>
+  
+</header>
+<main class="workspace">
+  <div class="appintro"><div><h1>检索与溯源</h1><p>这里演示张雪峰原话库的检索界面。材料是为体验页编写的工具使用教程，不含真人引语或私人录音。</p></div></div>
+  <div class="query-tools">
+ <form id="search-form" class="query-box" role="search">
+  <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+  <input id="search" type="search" maxlength="100" placeholder="搜关键词、原句或时间戳" aria-label="检索全部片段" autocomplete="off">
+  <button class="strong" type="submit">检索</button>
+ </form>
+ <button class="open-import" id="open-import" aria-haspopup="dialog"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="3" width="6" height="4" rx="1" fill="#fff"/><path d="M9 12h6m-6 4h4"/></svg>粘贴自己的文本</button>
+</div>
+<div class="quick">
+ <span>试试</span>
+ <button>批注</button><button>口头语</button><button>模板</button><button>00:24</button>
+ <button id="clear" hidden>重置筛选</button>
+ <small><kbd>Ctrl K</kbd> 聚焦搜索</small>
+</div>
+<div class="box archive">
+ <section class="results" aria-labelledby="results-title">
+  <div class="results-head">
+   <h2 id="results-title">检索结果 <span id="count" role="status"></span></h2>
+   <select id="source-select" aria-label="筛选来源"><option value="all">全部来源</option></select>
+  </div>
+  <div id="hits"></div>
+  <div id="no-hits" hidden><p>没有找到匹配片段，试试更短的关键词。</p><button id="reset" class="line">查看全部片段</button></div>
+ </section>
+ <aside class="transcript" aria-labelledby="context-title">
+  <div class="transcript-head">
+   <span id="context-origin" class="source-label"></span><span id="position-label"></span>
+   <button class="soft" id="back-results">返回结果</button>
+  </div>
+  <h2 id="context-title" tabindex="-1"></h2>
+  <p id="context-description"></p>
+  <div class="context-top">
+   <h3>原文上下文</h3>
+   <div class="position">
+    <button id="prev" aria-label="上一段"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+    <button id="next" aria-label="下一段"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+    <button id="expand" aria-controls="timeline" aria-expanded="false">展开全文</button>
+   </div>
+  </div>
+  <div id="timeline"></div>
+  <div class="quote-actions">
+   <button class="strong" id="copy"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></svg>复制引用</button>
+   <button class="line" id="export">导出引用</button>
+   <button class="soft" id="delete-source" hidden>移除文本</button>
+  </div>
+  <textarea aria-label="可手动复制的引用文本" readonly class="entry" rows="4" id="manual-copy" hidden></textarea>
+ </aside>
+</div>
+<dialog id="paste-dialog" aria-labelledby="paste-title">
+ <form id="paste-form">
+  <div class="dialog-row"><h2 id="paste-title">检索自己的文本</h2><button type="button" id="dismiss" aria-label="关闭"><svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <p class="sub">每行一个片段，支持行首时间戳。没有时间戳时按段落编号。内容只在当前页保留，再次导入会替换上一次的文本。</p>
+  <label for="custom-title">来源标题</label>
+  <input class="entry" id="custom-title" placeholder="我的文本" maxlength="90" autocomplete="off">
+  <label for="custom-content">原文</label>
+  <textarea class="entry" id="custom-content" rows="7" maxlength="30000" required placeholder="[00:00] 先看第一步。&#10;[00:24] 这里是下一段内容。&#10;&#10;最多 3 万字、250 段" spellcheck="false"></textarea>
+  <p id="error" role="alert" hidden></p>
+  <div class="import-actions"><button class="soft" id="cancel" type="button">取消</button><button class="strong" id="load" type="submit">导入检索</button></div>
+ </form>
+</dialog>
+</main>
+<div role="status" aria-live="polite" class="app-toast" hidden></div>
+<script>
+(() => {
+ const $=selector=>document.querySelector(selector), $$=selector=>Array.from(document.querySelectorAll(selector));
+ const toast=$('.app-toast');let timer;
+ function notify(msg){clearTimeout(timer);toast.textContent=msg;toast.hidden=false;timer=setTimeout(()=>toast.hidden=true,2400)}
+ const back=$('.back');
+ if(window!==window.parent)window.addEventListener('keydown',e=>{
+   if(e.key==='Escape'&&!e.isComposing){e.preventDefault();parent.postMessage({kind:'portfolio-back'},'*')}
+ });
+ back.addEventListener('click',e=>{
+   if(window!==window.parent){e.preventDefault();parent.postMessage({kind:'portfolio-back'},'*')}
+ });
+ function saveFile(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+ function exportText(value,name){saveFile(new Blob([value],{type:'text/plain;charset=utf-8'}),name)}
+ (() => {
+ 
+// Original tutorial text. Times identify positions in these examples only.
+const guides=[
+ {name:'FreePaper',title:'从一段摘要到一条精读笔记',color:'#496cb8',lines:[
+  ['00:00','先看论文标题，再读摘要第一段。碰到拿不准的术语，点选这一段，旁边就能看到它对应的中文译文。'],
+  ['00:12','在“查找原文”里输入 height。这个词在多段出现，可以用上下箭头逐段比较它所在的句子。'],
+  ['00:24','写批注时，可以先提出一个具体问题。比如，作者在这里为什么要把单调函数和非单调函数分开讨论？'],
+  ['00:38','保存批注后，切到下一段继续读。想回到刚才的问题，就从批注索引里点那条笔记。'],
+  ['00:50','换成自己的文稿时，可以同时粘贴译文。先检查好两边的段落数，再开始对照阅读。'],
+  ['01:05','读完先保存最后一条批注，再导出笔记。打开导出的文件，检查摘录、译文和自己的问题是否对得上。']
+ ]},
+ {name:'Voice Flow',title:'把一段口述整理成会议待办',color:'#187967',lines:[
+  ['00:00','先把一小段会议记录放进口述原稿。保留说话时的停顿和重复，便于比较整理前后的变化。'],
+  ['00:12','例如，原稿里有一句“嗯，我们周五前核对一下图表”。打开去口头语，看看句首的停顿是否已经去掉。'],
+  ['00:24','如果一段里挤着好几件事，勾选按句分行。逐行检查谁来跟进、要做什么、什么时候交付。'],
+  ['00:39','把模板切换到会议待办，再看看排版结果。对照口述原稿，尤其要核实人名、数字和日期。'],
+  ['00:54','有些词听上去像口头语，在原句里却很重要。可以关掉去口头语，再读一遍原稿确认。'],
+  ['01:08','确认内容无误后，复制整理结果，或者导出 TXT 留存。录音和整理后的文字可以分开保存。']
+ ]},
+ {name:'自有发布台',title:'把一篇草稿排成一组图文',color:'#b56e37',lines:[
+  ['00:00','新建一篇作品，把读者最关心的事情写进标题。正文先不用排版，按意思分段就好。'],
+  ['00:12','段落之间留一行空白。先把正文粘贴进去，再看预览里哪些句子适合放在同一张图上。'],
+  ['00:24','试着切换图文手记、窗口卡片和杂志大字三种模板。用同一段文字对比，最容易看清字号和留白的变化。'],
+  ['00:41','选择配色时，重点看小字号正文能否读清。可以在暖橙和靛蓝之间切换，再回到第一张图比较。'],
+  ['00:55','把特别长的一段拆开，检查最后一张图有没有孤零零的一行字。然后保存草稿。'],
+  ['01:09','如果还要晚些时候复查，可以设置本地排期。这里记录的是计划时间，实际发布仍需要另行操作。']
+ ]}
+];
+const search=$('#search'),sources=$('#source-select'),dialog=$('#paste-dialog');
+const compact=window.matchMedia('(max-width:800px)');
+let personal=null,results=[],selected=null,expanded=false,terms=[],all=[];
+function make(tag,text,cls){
+ const node=document.createElement(tag);
+ if(text!==undefined)node.textContent=text;
+ if(cls)node.className=cls;
+ return node;
+}
+function initialize(){
+ const docs=personal?[...guides,personal]:guides;
+ all=[];
+ sources.replaceChildren();
+ const first=make('option','全部来源');first.value='all';sources.appendChild(first);
+ docs.forEach((doc,d)=>{
+  const choice=make('option',doc.name);choice.value=String(d);sources.appendChild(choice);
+  doc.cues=doc.lines.map(([stamp,text],i)=>({doc,d,i,text,stamp:stamp||'第 '+(i+1)+' 段',id:d+'-'+i}));
+  all.push(...doc.cues);
+ });
+ all.sort((a,b)=>a.i-b.i||a.d-b.d);
+}
+function highlight(host,value){
+ if(!terms.length){host.textContent=value;return}
+ const escaped=terms.map(s=>s.replace(/[.*+?^$(){}|[\]\\]/g,'\\$&'));
+ const pattern=new RegExp(escaped.join('|'),'giu');
+ let m,cursor=0,n=0;
+ while(n<70&&(m=pattern.exec(value))){
+  host.append(value.slice(cursor,m.index),make('mark',m[0]));
+  cursor=pattern.lastIndex;
+  n++;
+ }
+ host.append(value.slice(cursor));
+}
+function label(node,doc){
+ node.style.setProperty('--dot',doc.color);
+ node.textContent=doc.name;
+}
+function hitButton(cue){
+ const b=make('button',undefined,'hit'),meta=make('span',undefined,'summary'),name=make('span',undefined,'source-label'),time=make('span',undefined,'stamp');
+ b.dataset.id=cue.id;
+ b.setAttribute('aria-pressed',String(selected===cue));
+ label(name,cue.doc);
+ highlight(time,cue.stamp);
+ meta.append(name,time);
+ const excerpt=make('span',undefined,'excerpt');
+ let text=cue.text;
+ const start=terms.map(s=>text.toLowerCase().indexOf(s.toLowerCase())).filter(i=>i>=0).sort((a,b)=>a-b)[0];
+ if(start>32)text='…'+text.slice(start-24);
+ highlight(excerpt,text);
+ b.append(meta,excerpt);
+ b.onclick=()=>{
+  if(selected?.doc!==cue.doc)expanded=false;
+  show(cue);
+  if(compact.matches){
+   $('.transcript').scrollIntoView({block:'start'});
+   $('#context-title').focus({preventScroll:true});
+  }
+ };
+ return b;
+}
+function reveal(panel,element){
+ if(!element)return;
+ const area=panel.getBoundingClientRect(),rect=element.getBoundingClientRect();
+ if(rect.top<area.top||rect.bottom>area.bottom)panel.scrollTop+=rect.top-area.top-8;
+}
+function show(cue,focusCue=false){
+ selected=cue;
+ const {doc,i}=cue;
+ $$('.hit').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===cue.id)));
+ reveal($('#hits'),$('.hit[aria-pressed=true]'));
+ $('#manual-copy').hidden=true;
+ $('#manual-copy').value='';
+ label($('#context-origin'),doc);
+ $('#position-label').textContent=cue.stamp+' · '+(i+1)+' / '+doc.cues.length;
+ $('#context-title').textContent=doc.title;
+ $('#context-description').textContent=doc===personal?'来自你粘贴的文本，仅在当前页面保留。':'自编教程，时间戳仅作定位示例，未关联录音。';
+ $('#prev').disabled=i===0;$('#next').disabled=i===doc.cues.length-1;
+ $('#expand').hidden=doc.cues.length<=3;
+ $('#expand').textContent=expanded?'收起全文':'展开全文';
+ $('#expand').setAttribute('aria-expanded',String(expanded));
+ $('#delete-source').hidden=doc!==personal;
+ const panel=$('#timeline');
+ panel.replaceChildren();
+ const start=expanded?0:Math.min(Math.max(0,i-1),Math.max(0,doc.cues.length-3));
+ const nearby=expanded?doc.cues:doc.cues.slice(start,start+3);
+ let current;
+ nearby.forEach(item=>{
+  const b=make('button',undefined,'cue'),time=make('span',undefined,'cue-time'),text=make('span',undefined,'cue-text');
+  b.setAttribute('aria-current',String(item===cue));
+  highlight(time,item.stamp);
+  highlight(text,item.text);
+  b.append(time,text);
+  b.onclick=()=>show(item,true);
+  panel.appendChild(b);
+  if(item===cue)current=b;
+ });
+ reveal(panel,current);
+ if(focusCue)current.focus({preventScroll:true});
+}
+function runSearch(){
+ terms=[...new Set(search.value.trim().replace(/：/g,':').split(/\s+/).filter(Boolean))].sort((a,b)=>b.length-a.length);
+ const lower=terms.map(s=>s.toLowerCase());
+ results=all.filter(cue=>{
+  if(sources.value!=='all'&&String(cue.d)!==sources.value)return false;
+  const text=[cue.doc.name,cue.doc.title,cue.stamp,cue.text].join(' ').replace(/：/g,':').toLowerCase();
+  return lower.every(t=>text.includes(t));
+ });
+ $('#count').textContent=results.length+' 条';
+ $('#clear').hidden=!terms.length&&sources.value==='all';
+ $$('.quick button:not(#clear)').forEach(b=>b.setAttribute('aria-pressed',String(search.value.trim()===b.textContent)));
+ $('#no-hits').hidden=Boolean(results.length);
+ $('.transcript').hidden=!results.length;
+ $('.archive').classList.toggle('single',!results.length);
+ const panel=$('#hits');
+ panel.hidden=!results.length;
+ selected=results[0]||null;
+ expanded=false;
+ panel.replaceChildren(...results.map(hitButton));
+ panel.scrollTop=0;
+ if(selected)show(selected);
+}
+function reset(){
+ search.value='';sources.value='all';
+ runSearch();
+}
+$('#clear').onclick=$('#reset').onclick=()=>{reset();search.focus()};
+$$('.quick button:not(#clear)').forEach(b=>b.onclick=()=>{sources.value='all';search.value=b.textContent;runSearch()});
+search.addEventListener('input',runSearch);
+search.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&search.value&&!e.isComposing){e.preventDefault();e.stopPropagation();search.value='';runSearch()}
+});
+sources.addEventListener('change',runSearch);
+$('#search-form').addEventListener('submit',e=>{
+ e.preventDefault();runSearch();
+ if(results.length)$('#hits .hit').click();
+ else search.focus();
+});
+document.addEventListener('keydown',e=>{
+ if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==='k'&&!dialog.open&&!e.isComposing){
+  e.preventDefault();search.focus();search.select();
+ }
+});
+$('#prev').onclick=()=>{if(selected?.i>0)show(selected.doc.cues[selected.i-1])};
+$('#next').onclick=()=>{if(selected&&selected.i+1<selected.doc.cues.length)show(selected.doc.cues[selected.i+1])};
+$('#expand').onclick=()=>{expanded=!expanded;show(selected)};
+$('#back-results').onclick=()=>{
+ $('.results').scrollIntoView({block:'start'});
+ const button=$('.hit[aria-pressed=true]')||$('.hit');if(button)button.focus({preventScroll:true});
+};
+function citation(){
+ const {doc,stamp,text}=selected;
+ return text+'\n\n'+doc.name+'《'+doc.title+'》 · '+stamp+'\n'+(doc===personal?'来源为本页粘贴的文本。':'自编工具教程。时间戳为演示位置，不对应真实录音或人物发言。');
+}
+$('#copy').onclick=async()=>{
+ const value=citation(),cue=selected;
+ try{
+  await navigator.clipboard.writeText(value);
+  notify('已复制原文和出处');
+ }catch{
+  if(cue!==selected)return;
+  const field=$('#manual-copy');
+  field.value=value;field.hidden=false;field.focus();field.select();
+  notify('浏览器未开放剪贴板，已选中引用文本，可手动复制');
+ }
+};
+$('#export').onclick=()=>exportText(citation()+'\n','原话库-引用.txt');
+$('#open-import').onclick=()=>{$('#error').hidden=true;dialog.showModal()};
+dialog.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation()});
+$('#cancel').onclick=$('#dismiss').onclick=()=>dialog.close();
+function parseLine(line){
+ const found=line.match(/^(?:\[|【)?((?:\d{1,3}:)?\d{1,3}:[0-5]\d)(?:\]|】|\s)\s*(.+)$/);
+ if(!found)return ['',line];
+ return [found[1],found[2]];
+}
+$('#paste-form').addEventListener('submit',e=>{
+ e.preventDefault();
+ const lines=$('#custom-content').value.split(/\r\n?|\n/).map(s=>s.trim()).filter(Boolean);
+ if(!lines.length||lines.length>250){
+  $('#error').hidden=false;
+  $('#error').textContent=lines.length?'最多导入 250 段，请分批粘贴。':'请先粘贴需要检索的文本。';
+  return;
+ }
+ personal={name:'我的文本',title:$('#custom-title').value.trim()||'粘贴的原文',color:'#875482',lines:lines.map(parseLine)};
+ dialog.close();$('#paste-form').reset();
+ initialize();sources.value=String(guides.length);search.value='';runSearch();
+ search.focus();notify('已导入 '+lines.length+' 段文本');
+});
+$('#delete-source').onclick=()=>{
+ personal=null;initialize();reset();notify('已从本页移除导入文本');
+};
+initialize();reset();
+
+ })();
+})();
+</script>
+</body>
+</html>
