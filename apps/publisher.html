@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>自有发布台 · 图文排版体验</title>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSI+PHJlY3QgeD0iMSIgeT0iMSIgd2lkdGg9IjYyIiBoZWlnaHQ9IjYyIiByeD0iMTYiIGZpbGw9IiNjZTUyMzYiLz48cmVjdCB3aWR0aD0iMjUiIGhlaWdodD0iMzQiIHg9IjEzIiB5PSIxOSIgcng9IjQiIGZpbGw9IiNmNmJiOWYiIHRyYW5zZm9ybT0icm90YXRlKC0xMSAyNSAzNykiLz48cmVjdCB3aWR0aD0iMjYiIGhlaWdodD0iMzUiIHg9IjI1IiB5PSIxMiIgcng9IjQiIGZpbGw9IiNmZmY4ZWUiIHRyYW5zZm9ybT0icm90YXRlKDYgMzggMzApIi8+PHBhdGggZD0ibTMyIDIyIDEyIDFtLTEzIDUgMTIgMW0tMTMgNSA3IC42IiBzdHJva2U9IiNjYTUxMzkiIHN0cm9rZS13aWR0aD0iMi4zIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48L3N2Zz4=">
+<style>
+:root{font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:#21242b;background:var(--bg,#f4f6f9);-webkit-font-smoothing:antialiased;--accent:#285bc9;--line:#dfe4ec;--sub:#5d6675;line-height:1.6;color-scheme:light}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,figure{margin:0}
+a,button,input,textarea,select{font:inherit;color:inherit}
+a,button{cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent}
+button{padding:0;border:none;background:transparent}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+[hidden]{display:none!important}
+svg{display:block}
+button:disabled{opacity:.42;cursor:default}
+.appbar{background:#fff;min-height:70px;padding:12px clamp(18px,4.2vw,90px);display:flex;align-items:center;gap:22px;border-bottom:1px solid var(--line)}
+.back{min-height:36px;display:flex;gap:9px;align-items:center;font-size:14px;color:#545c66}
+.back svg,.repo svg,.line-icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.6}
+.app-id{display:flex;align-items:center;gap:11px;border-left:1px solid #dadde1;padding-left:22px;font-size:17px;font-weight:640;line-height:1.25;letter-spacing:-.01em}
+.app-id svg{width:32px;height:32px}
+.repo{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:13px;color:#505864;min-height:36px}
+.repo:hover,.back:hover{color:var(--accent)}
+.repo svg{width:15px}
+.workspace{width:min(91.6%,1170px);margin:0 auto;padding:clamp(32px,5.4vh,68px) 0 55px}
+.appintro{display:flex;align-items:center;gap:16px;justify-content:space-between;margin-bottom:24px}
+h1{font-size:clamp(24px,2.25vw,33px);letter-spacing:.005em;line-height:1.35;letter-spacing:-.01em}
+.appintro p{margin-top:9px;color:var(--sub);font-size:14px;line-height:1.8;max-width:730px;text-wrap:pretty}
+.box{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 6px 18px -12px #081f3c1a}
+.strong,.line,.soft{display:inline-flex;justify-content:center;align-items:center;gap:8px;font-size:14px;border-radius:9px;padding:8px 16px;min-height:40px;white-space:nowrap;font-weight:500;transition:filter .2s,background-color .2s}
+.strong{background:var(--accent);color:#fff}
+.strong:hover:not(:disabled){filter:brightness(.92)}
+.line{border:1px solid var(--line);background:#fff}
+.line:hover:not(:disabled){background:#f8f9fa}
+.soft{color:var(--sub);padding:7px 9px}
+.soft:hover:not(:disabled){color:var(--accent)}
+.chip{font-size:12px;font-weight:500;background:#f1f4f9;color:#5b687a;line-height:1.2;border-radius:8px;padding:5px 9px}
+.sub{font-size:13px;color:var(--sub)}
+.app-toast{position:fixed;bottom:36px;left:50%;transform:translateX(-50%);padding:10px 18px;font-size:14px;color:#fff;background:#20232c;border-radius:12px;box-shadow:0 8px 28px #0002;z-index:20;text-align:center;max-width:90%;width:max-content}
+@media(max-width:660px){
+ .appbar{min-height:59px;padding:10px 4.6%;gap:12px}.app-id{font-size:15px;padding-left:12px;gap:7px}.app-id svg{width:26px;height:26px}.repo{font-size:12px;gap:4px}.back{font-size:13px;gap:5px}.workspace{width:92%;padding:26px 0 36px}.appintro{display:block;margin-bottom:19px}.appintro p{font-size:13px;line-height:1.7}.appintro>button{margin-top:12px}
+ .line,.strong{padding:8px 13px}.box{border-radius:14px}
+}
+@media(max-width:485px){.back span{font-size:0}.back span:after{content:"返回";font-size:13px}.app-id{padding-left:10px}.repo{font-size:0;gap:0}.repo:before{content:"GitHub";font-size:12px}.repo svg{width:14px;margin-left:3px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+<style>
+:root{--accent:#c14630;--bg:#f5f4f2;--line:#e6e3e0;--sub:#736b67}
+.workspace{max-width:1050px}
+.publisher{display:grid;grid-template-columns:1fr 47%}
+.draft{display:flex;flex-direction:column;padding:clamp(22px,2.5vw,32px);gap:17px}
+.draft label,.draft legend{font-size:14px;font-weight:600}
+.field-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.draft input,.draft textarea{font-size:15px;line-height:1.7;padding:11px 13px;width:100%;border:1px solid #dcdbd8;border-radius:9px;display:block;margin-top:8px;background:#fff}
+.draft textarea{resize:vertical;min-height:162px;flex:1}
+.draft-text{flex:1;display:flex;flex-direction:column}
+.styles{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.styles button{border:1px solid var(--line);display:inline-flex;align-items:center;gap:8px;padding:8px 13px;font-size:14px;border-radius:8px}
+.styles button[aria-pressed=true]{border-color:#312a26;box-shadow:inset 0 0 0 .4px currentColor}
+.styles i{display:block;border-radius:5px;background:var(--c);width:17px;height:18px}
+.buttons{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-top:2px}
+.preview{padding:25px;background:#eeedea;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px}
+.preview canvas{box-shadow:0 10px 22px -4px #41342e21;width:min(100%,clamp(260px,39vh,365px));aspect-ratio:3/4;display:block;border-radius:5px}
+.pagebar{display:flex;align-items:center;gap:18px;font-size:14px;font-variant-numeric:tabular-nums}
+.pagebar button{width:34px;height:34px;border-radius:50%;background:white;color:#332b26;display:grid;place-items:center}
+.report{min-height:19px}
+@media(max-width:750px){.publisher{display:flex;flex-direction:column}.draft{padding:19px;gap:14px}.styles button{padding:7px 9px;gap:5px;font-size:13px}.draft textarea{min-height:139px}.preview{padding:22px 20px}.preview canvas{width:min(90%,335px)}.draft input,.draft textarea{font-size:14px}.buttons .soft{padding-left:0}.pagebar{gap:22px}}
+</style>
+</head>
+<body>
+<header class="appbar">
+  <a class="back" href="../index.html?app=publisher#software" aria-label="返回软件作品"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span>软件作品</span></a>
+  <div class="app-id"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><rect x="1" y="1" width="62" height="62" rx="16" fill="#ce5236"/><rect width="25" height="34" x="13" y="19" rx="4" fill="#f6bb9f" transform="rotate(-11 25 37)"/><rect width="26" height="35" x="25" y="12" rx="4" fill="#fff8ee" transform="rotate(6 38 30)"/><path d="m32 22 12 1m-13 5 12 1m-13 5 7 .6" stroke="#ca5139" stroke-width="2.3" stroke-linecap="round"/></svg><span>自有发布台</span></div>
+  
+</header>
+<main class="workspace">
+  <div class="appintro"><div><h1>图文排版体验</h1><p>编辑文稿、生成 3∶4 组图并逐页导出。此体验页不连接社交账号，也不会发布内容。</p></div></div>
+  <section class="publisher box">
+ <div class="draft">
+  <div><div class="field-row"><label for="heading">文章标题</label><span id="head-count" class="sub"></span></div><input id="heading" maxlength="36" placeholder="输入文章标题"></div>
+  <div class="draft-text"><div class="field-row"><label for="content">正文</label><span class="sub" id="count"></span></div><textarea id="content" maxlength="4500" placeholder="粘贴想排成组图的文字…"></textarea></div>
+  <div>
+    <label id="style-label">版式配色</label>
+    <div class="styles" role="group" aria-labelledby="style-label"><button aria-pressed="true"><i style="--c:#ce5335"></i>暖橙</button><button aria-pressed="false"><i style="--c:#2d4590"></i>靛蓝</button><button aria-pressed="false"><i style="--c:#396452"></i>松绿</button></div>
+  </div>
+  <div class="buttons"><button id="reset" class="soft">恢复示例</button><button class="strong" id="download">导出当前页 PNG</button></div>
+ </div>
+ <div class="preview">
+  <canvas id="slide" width="1080" height="1440" aria-label="图文预览，宽高比三比四"></canvas>
+  <div class="pagebar"><button id="prev" aria-label="上一页"><svg class="line-icon" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><span id="counter" role="status"></span><button id="next" aria-label="下一页"><svg class="line-icon" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div>
+  <p class="report sub">1080 × 1440 px · 实时分页</p>
+ </div>
+</section>
+</main>
+<div role="status" aria-live="polite" class="app-toast" hidden></div>
+<script>
+(() => {
+ const $=selector=>document.querySelector(selector), $$=selector=>Array.from(document.querySelectorAll(selector));
+ const toast=$('.app-toast');let timer;
+ function notify(msg){clearTimeout(timer);toast.textContent=msg;toast.hidden=false;timer=setTimeout(()=>toast.hidden=true,2400)}
+ const back=$('.back');
+ back.addEventListener('click',e=>{
+   if(window!==window.parent){e.preventDefault();parent.postMessage({kind:'portfolio-back'},'*')}
+ });
+ function saveFile(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+ function exportText(value,name){saveFile(new Blob([value],{type:'text/plain;charset=utf-8'}),name)}
+ 
+const canvas=$('#slide'), ctx=canvas.getContext('2d');
+const head=$('#heading'), content=$('#content');
+const sampleTitle='我怎样把口述变成一篇文章';
+const sampleText='先说出来，再慢慢改。\n\n以前，我常常卡在第一句。光标在空白页上闪着，打出半行又删掉。后来我换了个办法，先讲给自己听。\n\n先把最想讲的那一段说完。遇到人名、数字和术语也不停下来，等到第二遍再核对。\n\n把口述稿和整理后的文字并排放着，很多地方一眼就能看出来。有时读起来最顺的那句，恰好改掉了原来的意思。\n\n最后一次检查，我会把文章切成适合手机阅读的几页。把重要的句子留在视线里，也给下一段话留一点空白。';
+const themes=[['#f7efe4','#34281e','#c14b30','#f4d3bc'],['#203776','#f6f6fa','#bed2ff','#2c468b'],['#e9f0e9','#1c392e','#396b55','#d3e6d7']];
+let page=0,theme=0,pages=[],titleLines=[],start=0;
+const type=(size,weight=400)=>{ctx.font=weight+' '+size+'px "Microsoft YaHei","PingFang SC",sans-serif'};
+function wrap(value,width){
+ const rows=[];let row='';
+ for(const c of Array.from(value)){
+  if(c==='\n'){rows.push(row);row='';continue}
+  if(row && ctx.measureText(row+c).width>width && !/[。），？！、：】；」”]/.test(c)){
+   rows.push(row);row=c;
+  }else row+=c;
+ }
+ if(row)rows.push(row);return rows
+}
+function paginate(){
+ $('#head-count').textContent=head.value.length+' / 36';$('#count').textContent=content.value.length+' / 4500';
+ type(72,700);titleLines=wrap(head.value.trim()||'未命名文章',877);
+ start=224+titleLines.length*96+80;
+ type(43);const paragraphs=wrap(content.value.trim(),856);
+ pages=[[]];let y=start;
+ for(const s of paragraphs){
+   const gap=s?75:32;
+   if(y+gap>1318){if(!s)continue;pages.push([]);y=start}
+   if(!s && !pages.at(-1).length)continue;
+   pages.at(-1).push({s,y});y+=gap;
+ }
+ page=Math.min(page,pages.length-1);
+ $('#download').disabled=!content.value.trim()&&!head.value.trim();draw();
+}
+function draw(){
+ const [paper,ink,accent,pale]=themes[theme];ctx.textBaseline='top';ctx.textAlign='left';ctx.fillStyle=paper;ctx.fillRect(0,0,1080,1440);
+ ctx.fillStyle=pale;ctx.beginPath();ctx.arc(1030,56,238,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle=accent;ctx.fillRect(89,98,66,10);type(28,600);ctx.fillText('图 文 手 记',184,86);
+ type(29,600);ctx.fillText('VOL.  '+String(page+1).padStart(2,'0'),853,88);
+ ctx.fillStyle=ink;type(72,700);titleLines.forEach((s,i)=>ctx.fillText(s,85,202+i*96,906));
+ ctx.fillStyle=accent;ctx.fillRect(90,start-61,895,3);
+ ctx.fillStyle=ink;type(43);for(const {s,y} of pages[page])ctx.fillText(s,90,y,898);
+ ctx.fillStyle=accent;ctx.fillRect(90,1327,895,2);type(28,500);ctx.fillText('自有发布台',90,1352);
+ ctx.textAlign='right';ctx.fillText((page+1)+'   /   '+pages.length,985,1352);
+ $('#prev').disabled=!page;$('#next').disabled=page===pages.length-1;
+ $('#counter').textContent=(page+1)+' / '+pages.length;
+ canvas.setAttribute('aria-label','第 '+(page+1)+' 页，'+titleLines.join('')+'。'+pages[page].map(r=>r.s).join(''));
+}
+function choose(t){theme=t;$$('.styles button').forEach((el,i)=>el.setAttribute('aria-pressed',String(i===t)));draw()}
+function reset(){head.value=sampleTitle;content.value=sampleText;page=0;paginate();choose(0)}
+$$('.styles button').forEach((el,i)=>el.onclick=()=>choose(i));
+$('#prev').onclick=()=>{page=Math.max(0,page-1);draw()};
+$('#next').onclick=()=>{page=Math.min(pages.length-1,page+1);draw()};
+let frame;head.oninput=content.oninput=()=>{page=0;cancelAnimationFrame(frame);frame=requestAnimationFrame(paginate)};
+$('#reset').onclick=reset;
+$('#download').onclick=()=>{const name='图文手记-'+String(page+1).padStart(2,'0')+'.png';canvas.toBlob(blob=>blob?saveFile(blob,name):notify('导出失败，请再试一次'),'image/png')};
+reset();
+
+})();
+</script>
+</body>
+</html>

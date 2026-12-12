@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Voice Flow CN · 口述稿排版体验</title>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSI+PHJlY3QgeD0iMSIgeT0iMSIgd2lkdGg9IjYyIiBoZWlnaHQ9IjYyIiByeD0iMTYiIGZpbGw9IiMyODVmZTAiLz48ZyBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjQuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48cGF0aCBkPSJNMTMgMjl2N203LTE0djIxbTgtMjl2MzZtOC0yOHYyMW04LTI1djI4bTctMTh2OCIvPjwvZz48L3N2Zz4=">
+<style>
+:root{font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:#21242b;background:var(--bg,#f4f6f9);-webkit-font-smoothing:antialiased;--accent:#285bc9;--line:#dfe4ec;--sub:#5d6675;line-height:1.6;color-scheme:light}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,figure{margin:0}
+a,button,input,textarea,select{font:inherit;color:inherit}
+a,button{cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent}
+button{padding:0;border:none;background:transparent}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+[hidden]{display:none!important}
+svg{display:block}
+button:disabled{opacity:.42;cursor:default}
+.appbar{background:#fff;min-height:70px;padding:12px clamp(18px,4.2vw,90px);display:flex;align-items:center;gap:22px;border-bottom:1px solid var(--line)}
+.back{min-height:36px;display:flex;gap:9px;align-items:center;font-size:14px;color:#545c66}
+.back svg,.repo svg,.line-icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.6}
+.app-id{display:flex;align-items:center;gap:11px;border-left:1px solid #dadde1;padding-left:22px;font-size:17px;font-weight:640;line-height:1.25;letter-spacing:-.01em}
+.app-id svg{width:32px;height:32px}
+.repo{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:13px;color:#505864;min-height:36px}
+.repo:hover,.back:hover{color:var(--accent)}
+.repo svg{width:15px}
+.workspace{width:min(91.6%,1170px);margin:0 auto;padding:clamp(32px,5.4vh,68px) 0 55px}
+.appintro{display:flex;align-items:center;gap:16px;justify-content:space-between;margin-bottom:24px}
+h1{font-size:clamp(24px,2.25vw,33px);letter-spacing:.005em;line-height:1.35;letter-spacing:-.01em}
+.appintro p{margin-top:9px;color:var(--sub);font-size:14px;line-height:1.8;max-width:730px;text-wrap:pretty}
+.box{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 6px 18px -12px #081f3c1a}
+.strong,.line,.soft{display:inline-flex;justify-content:center;align-items:center;gap:8px;font-size:14px;border-radius:9px;padding:8px 16px;min-height:40px;white-space:nowrap;font-weight:500;transition:filter .2s,background-color .2s}
+.strong{background:var(--accent);color:#fff}
+.strong:hover:not(:disabled){filter:brightness(.92)}
+.line{border:1px solid var(--line);background:#fff}
+.line:hover:not(:disabled){background:#f8f9fa}
+.soft{color:var(--sub);padding:7px 9px}
+.soft:hover:not(:disabled){color:var(--accent)}
+.chip{font-size:12px;font-weight:500;background:#f1f4f9;color:#5b687a;line-height:1.2;border-radius:8px;padding:5px 9px}
+.sub{font-size:13px;color:var(--sub)}
+.app-toast{position:fixed;bottom:36px;left:50%;transform:translateX(-50%);padding:10px 18px;font-size:14px;color:#fff;background:#20232c;border-radius:12px;box-shadow:0 8px 28px #0002;z-index:20;text-align:center;max-width:90%;width:max-content}
+@media(max-width:660px){
+ .appbar{min-height:59px;padding:10px 4.6%;gap:12px}.app-id{font-size:15px;padding-left:12px;gap:7px}.app-id svg{width:26px;height:26px}.repo{font-size:12px;gap:4px}.back{font-size:13px;gap:5px}.workspace{width:92%;padding:26px 0 36px}.appintro{display:block;margin-bottom:19px}.appintro p{font-size:13px;line-height:1.7}.appintro>button{margin-top:12px}
+ .line,.strong{padding:8px 13px}.box{border-radius:14px}
+}
+@media(max-width:485px){.back span{font-size:0}.back span:after{content:"返回";font-size:13px}.app-id{padding-left:10px}.repo{font-size:0;gap:0}.repo:before{content:"GitHub";font-size:12px}.repo svg{width:14px;margin-left:3px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+<style>
+:root{--bg:#f3f6fa;--accent:#235de0}
+.voice-strip{display:flex;align-items:center;gap:18px;padding:18px 24px;background:linear-gradient(110deg,#1c51bf,#316fe9 67%,#5184ed);color:#fff;border-radius:17px;overflow:hidden}
+.bars{display:flex;align-items:center;gap:clamp(2px,.33vw,5px);height:75px;flex:1;overflow:hidden}
+.bars i{width:4px;flex:1;border-radius:10px;background:#f7fbff;opacity:.76;min-height:4px;transition:height .32s}
+.voice-strip>div:first-child{font-size:16px;font-weight:550;flex:none}
+.voice-strip small{display:block;font-size:12px;opacity:.85;font-weight:400;margin-top:2px}
+.modebar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:24px 0 15px;flex-wrap:wrap}
+.samples,.settings{display:flex;gap:7px;align-items:center}
+.samples{background:#e6ebf1;border-radius:11px;padding:4px}
+.samples button{padding:7px 15px;border-radius:8px;color:#536178;font-weight:500;font-size:14px}
+.samples button[aria-pressed=true]{background:white;color:#14326b;box-shadow:0 1px 5px #09275017}
+.settings{font-size:14px;color:#42536f;gap:20px}
+.settings label{display:flex;align-items:center;gap:5px;cursor:pointer}
+.settings input{width:16px;height:16px;accent-color:var(--accent)}
+.editors{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.editor{padding:21px 24px}
+.editor-head,.editor-foot{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.editor-head h2{display:flex;gap:10px;align-items:center;font-size:17px;font-weight:620}
+.editor-head h2:before{content:"";display:block;width:8px;height:8px;background:#a2afc3;border-radius:50%}
+.edited .editor-head h2:before{background:#2b69e9}
+.editor textarea{resize:vertical;display:block;width:100%;height:clamp(152px,26vh,285px);padding:5px 0;border:0;border-radius:4px;line-height:2;font-size:16px;background:#fff;color:#354052;margin:18px 0;letter-spacing:.015em}
+.editor textarea:focus-visible{outline-width:2px;outline-offset:6px}
+.editor-foot{border-top:1px solid var(--line);padding-top:15px;min-height:56px}
+.editor-foot>span{margin-right:auto}
+.edited .editor-foot{justify-content:end}
+.editor-foot button{font-size:14px}
+.edited{border-color:#ccdaf9}
+@media(max-width:770px){.editors{grid-template-columns:1fr;gap:14px}.editor{padding:17px 18px}.editor textarea{height:125px;margin:13px 0;font-size:15px;line-height:1.8}.samples{gap:2px}.samples button{padding:7px 11px;font-size:13px}.modebar{margin:16px 0;gap:13px}.bars{height:52px}.voice-strip{padding:14px 18px}.settings{font-size:13px}.editor-foot{padding-top:10px;min-height:46px}.editor-foot>span{font-size:12px}.editor-foot .soft{padding-inline:2px}.editor-foot .strong{padding-inline:11px}}
+</style>
+</head>
+<body>
+<header class="appbar">
+  <a class="back" href="../index.html?app=voice-flow-cn#software" aria-label="返回软件作品"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span>软件作品</span></a>
+  <div class="app-id"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><rect x="1" y="1" width="62" height="62" rx="16" fill="#285fe0"/><g stroke="white" stroke-width="4.6" stroke-linecap="round"><path d="M13 29v7m7-14v21m8-29v36m8-28v21m8-25v28m7-18v8"/></g></svg><span>Voice Flow CN</span></div>
+  <a class="repo" aria-label="GitHub 原项目" target="_blank" rel="noopener noreferrer" href="https://github.com/xuy031045-maker/voice-flow-cn">GitHub 原项目<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+</header>
+<main class="workspace">
+  <div class="appintro"><div><h1>口述稿排版体验</h1><p>使用示例转写或自行输入文字，在浏览器里整理口头语和标点。完整版还支持本地与云端语音识别。</p></div></div>
+  <section class="voice-strip" aria-label="试用口述样例">
+  <div>口述试验台<small>本地文字处理</small></div>
+  <div class="bars" aria-hidden="true"></div>
+</section>
+<div class="modebar">
+  <div class="samples" role="group" aria-label="切换示例">
+    <button aria-pressed="true">随手记</button><button aria-pressed="false">产品需求</button><button aria-pressed="false">会议待办</button>
+  </div>
+  <div class="settings"><label><input type="checkbox" id="clean" checked>去口头语</label><label><input type="checkbox" id="lines" checked>按句分行</label></div>
+</div>
+<div class="editors">
+  <section class="box editor">
+    <div class="editor-head"><h2><label for="raw">口述原稿</label></h2><span class="sub" id="rawCount"></span></div>
+    <textarea id="raw" maxlength="6000" spellcheck="false" placeholder="粘贴或输入想整理的文字…"></textarea>
+    <div class="editor-foot"><span class="sub">修改后自动整理</span><button class="soft" id="clear">清空</button><button class="line" id="reset">重置示例</button></div>
+  </section>
+  <section class="box editor edited">
+    <div class="editor-head"><h2><label for="finalText">排版结果</label></h2><span class="sub" id="finalCount"></span></div>
+    <textarea id="finalText" spellcheck="false" readonly placeholder="整理后的文字会显示在这里"></textarea>
+    <div class="editor-foot"><span class="sub" id="stat" aria-live="polite"></span><button class="soft" id="txt">导出 TXT</button><button class="strong" id="copy">复制结果</button></div>
+  </section>
+</div>
+</main>
+<div role="status" aria-live="polite" class="app-toast" hidden></div>
+<script>
+(() => {
+ const $=selector=>document.querySelector(selector), $$=selector=>Array.from(document.querySelectorAll(selector));
+ const toast=$('.app-toast');let timer;
+ function notify(msg){clearTimeout(timer);toast.textContent=msg;toast.hidden=false;timer=setTimeout(()=>toast.hidden=true,2400)}
+ const back=$('.back');
+ back.addEventListener('click',e=>{
+   if(window!==window.parent){e.preventDefault();parent.postMessage({kind:'portfolio-back'},'*')}
+ });
+ function saveFile(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+ function exportText(value,name){saveFile(new Blob([value],{type:'text/plain;charset=utf-8'}),name)}
+ 
+const examples=[
+ '嗯，最近我在试着用语音写文章。呃，先一口气把想法说出来，然后再慢慢修改。这样，写第一稿就轻松多了。',
+ '嗯，请把简历页的下载按钮放在右上角。就是说，手机上也要能直接看。呃，切换语言以后，下载的版本也要跟着变。',
+ '那个，今天有三件事。第一，整理访谈记录。嗯，第二，核对产品原型。第三，把修改清单发给设计同学。'
+];
+let current=0;
+const raw=$('#raw'), result=$('#finalText');
+const bars=$('.bars');
+for(let i=0;i<96;i++)bars.appendChild(document.createElement('i'));
+function render(){
+ let t=raw.value.trim(),hits=0;
+ if($('#clean').checked){
+  t=t.replace(/(^|[，,、。！？!?\n；;])\s*(?:(?:嗯+|呃+|额+|那个嘛?|怎么说呢|就是说|这个嘛)\s*[,，、。… ]+\s*)+/gu,(_,keep)=>{hits++;return keep});
+  t=t.replace(/(我|你|他|她|我们|这个|然后)(?:[，,、\s]*\1){1,}/g,(_,word)=>{hits++;return word});
+ }
+ t=t.replace(/[ \t]+/g,' ').replace(/[ \t]*([，。、！？：；])[ \t]*/g,'$1').replace(/([\u3400-\u9fff]) *([,!?:;]) */g,(_,c,p)=>c+({'!':'！','?':'？',',':'，',':':'：',';':'；'})[p]).replace(/([。！？，、])\1+/g,'$1').trim();
+ if(t && /[\u3400-\u9fff]$/.test(t))t+='。';
+ if($('#lines').checked)t=t.replace(/([！？。；][」”]?)(?=[^\n\r])/g,'$1\n');
+ result.value=t;
+ const len=x=>Array.from(x.replace(/\s/g,'')).length;
+ $('#rawCount').textContent=len(raw.value)+' 字';
+ $('#finalCount').textContent=len(t)+' 字';
+ $('#stat').textContent=hits?'清理 '+hits+' 处':'本地整理';
+ $('#copy').disabled=$('#txt').disabled=!t;
+ [...bars.children].forEach((b,i)=>{const k=raw.value.charCodeAt(i%raw.value.length)||0;b.style.height=(k?Math.round(12+74*Math.abs(Math.sin((i+7)*.21)*Math.cos((k+i)*.36))) : 5)+'%';});
+}
+function choose(i){current=i;raw.value=examples[i];$$('.samples button').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));render()}
+$$('.samples button').forEach((b,i)=>b.addEventListener('click',()=>choose(i)));
+$('#reset').onclick=()=>{$('#clean').checked=$('#lines').checked=true;choose(current)};
+$('#clear').onclick=()=>{raw.value='';render();raw.focus()};
+raw.oninput=render;
+$('#clean').onchange=$('#lines').onchange=render;
+$('#txt').onclick=()=>exportText(result.value,'Voice-Flow-整理稿.txt');
+$('#copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText(result.value);notify('已复制整理稿')}
+ catch{result.select();let ok=false;try{ok=document.execCommand('copy')}catch{}notify(ok?'已复制整理稿':'已选中整理稿，请复制所选文字')}
+};
+choose(0);
+
+})();
+</script>
+</body>
+</html>
