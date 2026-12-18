@@ -1,0 +1,1262 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Voice Flow CN · 声学试说台与设计复盘 · 许璞森</title>
+  <meta name="description" content="Windows 中文语音输入与 AI 排版工作台：珠光浅灰桌面声学试说台、本地离线 sherpa-onnx 与云端双切、毫秒级阶段耗时拆解与原稿逐句对照。" />
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+  <link rel="stylesheet" href="../css/fonts.css" />
+  <link rel="stylesheet" href="../css/case-detail.css" />
+  <link rel="stylesheet" href="../css/showcase.css" />
+  <style>
+    /* Voice Flow CN Studio · 珠光浅灰建筑感声学工作台（贴近桌面原版令牌） */
+    .vf-studio {
+      --vf-rail-bg: #f5f6f8;
+      --vf-rail-border: #e8ebf0;
+      --vf-canvas-bg: #ffffff;
+      --vf-subtle: #f7f8fa;
+      --vf-card-border: #eaedf2;
+      --vf-input-border: #dce1e8;
+      --vf-ink: #14171f;
+      --vf-ink-sec: #525b6c;
+      --vf-muted: #768094;
+      --vf-cobalt: #2f5bff;
+      --vf-cobalt-soft: #f2f5ff;
+      --vf-cobalt-border: #d4dffe;
+      --vf-emerald: #0d9488;
+      --vf-emerald-soft: #f0fdfa;
+      --vf-emerald-border: #99f6e4;
+      --vf-emerald-text: #0f766e;
+      --vf-amber: #d97706;
+      --vf-amber-soft: #fffbeb;
+      --vf-amber-border: #fde68a;
+      --vf-amber-text: #b45309;
+      --vf-vad: #64748b;
+
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr);
+      background: var(--vf-canvas-bg);
+      color: var(--vf-ink);
+      min-height: 600px;
+    }
+
+    /* 左侧珠光浅灰引擎栏 */
+    .vf-rail {
+      background: var(--vf-rail-bg);
+      border-right: 1px solid var(--vf-rail-border);
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .vf-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 2px 4px 12px;
+      border-bottom: 1px solid var(--vf-rail-border);
+    }
+
+    .vf-brand__mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--vf-ink);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+
+    .vf-brand__mark svg {
+      width: 20px;
+      height: 20px;
+      display: block;
+    }
+
+    .vf-brand__text strong {
+      display: block;
+      font-size: 0.92rem;
+      line-height: 1.25;
+      color: var(--vf-ink);
+      font-weight: 700;
+    }
+
+    .vf-brand__text small {
+      display: block;
+      font: 600 0.66rem/1.3 var(--sc-mono);
+      letter-spacing: 0.08em;
+      color: var(--vf-muted);
+    }
+
+    .vf-rail-group {
+      display: grid;
+      gap: 7px;
+    }
+
+    .vf-rail-label {
+      margin: 0;
+      padding: 0 4px;
+      font: 700 0.72rem/1.3 var(--sc-sans);
+      letter-spacing: 0.06em;
+      color: var(--vf-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .vf-opt-list {
+      display: grid;
+      gap: 5px;
+    }
+
+    .vf-opt-btn {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--vf-ink-sec);
+      border-radius: 9px;
+      padding: 8px 10px;
+      cursor: pointer;
+      display: grid;
+      gap: 2px;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .vf-opt-btn:hover {
+      background: #eceff4;
+      color: var(--vf-ink);
+    }
+
+    .vf-opt-btn:focus-visible {
+      outline: 2px solid var(--vf-cobalt);
+      outline-offset: 1px;
+    }
+
+    .vf-opt-btn[aria-pressed="true"] {
+      background: #ffffff;
+      color: var(--vf-ink);
+      border-color: #dce1e8;
+      box-shadow: 0 2px 6px rgba(20, 23, 31, 0.05);
+    }
+
+    .vf-opt-btn__title {
+      font: 600 0.82rem/1.35 var(--sc-sans);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .vf-opt-btn__sub {
+      font-size: 0.72rem;
+      line-height: 1.4;
+      color: var(--vf-muted);
+    }
+
+    .vf-opt-btn[aria-pressed="true"] .vf-opt-btn__title::after {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--vf-emerald);
+      flex: none;
+    }
+
+    .vf-opt-btn--cobalt[aria-pressed="true"] .vf-opt-btn__title::after {
+      background: var(--vf-cobalt);
+    }
+
+    .vf-opt-btn--ink[aria-pressed="true"] .vf-opt-btn__title::after {
+      background: var(--vf-ink);
+    }
+
+    .vf-fallback-toggle {
+      margin-top: 2px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px dashed var(--vf-input-border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.74rem;
+      color: var(--vf-ink-sec);
+      cursor: pointer;
+    }
+
+    .vf-fallback-toggle[hidden] {
+      display: none;
+    }
+
+    .vf-fallback-toggle input {
+      margin: 0;
+      accent-color: var(--vf-amber);
+      width: 15px;
+      height: 15px;
+      flex: none;
+    }
+
+    .vf-rail-foot {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--vf-rail-border);
+      display: grid;
+      gap: 8px;
+      font-size: 0.74rem;
+      color: var(--vf-muted);
+    }
+
+    .vf-kbd-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      line-height: 1.5;
+    }
+
+    .vf-kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: #ffffff;
+      border: 1px solid var(--vf-input-border);
+      border-bottom-width: 2px;
+      font: 700 0.7rem/1.3 var(--sc-mono);
+      color: var(--vf-ink);
+    }
+
+    /* 右侧纯白声学试说台 */
+    .vf-canvas {
+      padding: clamp(14px, 2.2vw, 22px);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+      background: var(--vf-canvas-bg);
+    }
+
+    .vf-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .vf-head__left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .vf-head__title {
+      margin: 0;
+      font: 700 1.06rem/1.3 var(--sc-sans);
+      color: var(--vf-ink);
+    }
+
+    .vf-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font: 600 0.72rem/1.3 var(--sc-sans);
+      border: 1px solid var(--vf-card-border);
+      background: var(--vf-subtle);
+      color: var(--vf-ink-sec);
+    }
+
+    .vf-pill--emerald {
+      background: var(--vf-emerald-soft);
+      border-color: var(--vf-emerald-border);
+      color: var(--vf-emerald-text);
+    }
+
+    .vf-pill--cobalt {
+      background: var(--vf-cobalt-soft);
+      border-color: var(--vf-cobalt-border);
+      color: var(--vf-cobalt);
+    }
+
+    .vf-pill--amber {
+      background: var(--vf-amber-soft);
+      border-color: var(--vf-amber-border);
+      color: var(--vf-amber-text);
+    }
+
+    .vf-pill--mono {
+      font-family: var(--sc-mono);
+    }
+
+    .vf-head__actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .vf-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 13px;
+      min-height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--vf-input-border);
+      background: #ffffff;
+      color: var(--vf-ink);
+      font: 600 0.82rem/1.2 var(--sc-sans);
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+
+    .vf-btn:hover {
+      background: var(--vf-subtle);
+      border-color: #b8c0cc;
+    }
+
+    .vf-btn:focus-visible {
+      outline: 2px solid var(--vf-cobalt);
+      outline-offset: 2px;
+    }
+
+    .vf-btn--emerald {
+      background: var(--vf-emerald);
+      border-color: var(--vf-emerald);
+      color: #ffffff;
+    }
+
+    .vf-btn--emerald:hover {
+      background: #0f766e;
+      border-color: #0f766e;
+    }
+
+    .vf-btn--ink {
+      background: var(--vf-ink);
+      border-color: var(--vf-ink);
+      color: #ffffff;
+    }
+
+    .vf-btn--ink:hover {
+      background: #262b38;
+      border-color: #262b38;
+    }
+
+    .vf-btn--stop {
+      background: #dc2626;
+      border-color: #f87171;
+      color: #ffffff;
+      box-shadow: 0 0 0 2px rgba(248, 113, 113, 0.28);
+    }
+
+    .vf-btn--stop:hover {
+      background: #b91c1c;
+      border-color: #fca5a5;
+    }
+
+    .vf-bypass-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 9px 12px;
+      border-radius: 9px;
+      background: var(--vf-amber-soft);
+      border: 1px solid var(--vf-amber-border);
+      color: var(--vf-amber-text);
+      font-size: 0.78rem;
+      line-height: 1.5;
+    }
+
+    .vf-bypass-banner[hidden] {
+      display: none !important;
+    }
+
+    .vf-btn--soft {
+      background: var(--vf-cobalt-soft);
+      border-color: var(--vf-cobalt-border);
+      color: var(--vf-cobalt);
+    }
+
+    .vf-btn--soft:hover {
+      background: #e5ecff;
+      border-color: #b6c8fe;
+    }
+
+    .vf-btn--sm {
+      min-height: 30px;
+      padding: 4px 10px;
+      font-size: 0.76rem;
+    }
+
+    /* 32 柱声学控制台 */
+    .vf-console {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--vf-subtle);
+      border: 1px solid var(--vf-rail-border);
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .vf-console[data-recording="true"] {
+      background: var(--vf-ink);
+      border-color: #262b38;
+      color: #f8fafc;
+    }
+
+    .vf-meter {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 3px;
+      height: 42px;
+      padding: 0 4px;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .vf-bar {
+      flex: 1 1 0;
+      max-width: 5px;
+      min-width: 2px;
+      height: var(--bar-h, 14px);
+      border-radius: 999px;
+      background: #cbd5e1;
+      transition: height 0.08s linear, background 0.18s ease;
+    }
+
+    .vf-console[data-recording="true"] .vf-bar {
+      background: linear-gradient(180deg, #10b981 0%, #3b82f6 100%);
+    }
+
+    .vf-console__status {
+      text-align: right;
+      min-width: 118px;
+      display: grid;
+      gap: 2px;
+    }
+
+    .vf-console__state {
+      font: 700 0.76rem/1.3 var(--sc-mono);
+      color: var(--vf-ink-sec);
+    }
+
+    .vf-console[data-recording="true"] .vf-console__state {
+      color: #5eead4;
+    }
+
+    .vf-console__sub {
+      font-size: 0.71rem;
+      color: var(--vf-muted);
+    }
+
+    .vf-console[data-recording="true"] .vf-console__sub {
+      color: #94a3b8;
+    }
+
+    .vf-sample-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+      color: var(--vf-ink-sec);
+    }
+
+    /* 口述原文 vs 排版结果并排两栏 */
+    .vf-compare {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .vf-pane {
+      border-radius: 11px;
+      padding: 13px 14px;
+      display: grid;
+      gap: 10px;
+      align-content: start;
+      min-width: 0;
+    }
+
+    .vf-pane--raw {
+      background: var(--vf-subtle);
+      border: 1px solid var(--vf-card-border);
+    }
+
+    .vf-pane--polished {
+      background: #ffffff;
+      border: 1.5px solid var(--vf-cobalt-border);
+      border-left: 4px solid var(--vf-cobalt);
+    }
+
+    .vf-pane__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .vf-pane__title {
+      margin: 0;
+      font: 700 0.84rem/1.3 var(--sc-sans);
+      color: var(--vf-ink-sec);
+    }
+
+    .vf-pane--polished .vf-pane__title {
+      color: var(--vf-cobalt);
+    }
+
+    .vf-pane__hint {
+      font-size: 0.72rem;
+      color: var(--vf-muted);
+    }
+
+    .vf-sent-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .vf-raw-sent {
+      margin: 0;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px solid var(--vf-card-border);
+      font-size: 0.86rem;
+      line-height: 1.65;
+      color: var(--vf-ink-sec);
+      overflow-wrap: anywhere;
+    }
+
+    .vf-del {
+      background: #fee2e2;
+      color: #991b1b;
+      text-decoration: line-through;
+      padding: 1px 4px;
+      border-radius: 4px;
+      font-size: 0.82rem;
+    }
+
+    .vf-rep {
+      background: #fef3c7;
+      color: #92400e;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border-bottom: 1.5px dashed #d97706;
+    }
+
+    .vf-pol-sent {
+      width: 100%;
+      text-align: left;
+      appearance: none;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--vf-card-border);
+      background: #fafcff;
+      cursor: pointer;
+      display: grid;
+      gap: 4px;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .vf-pol-sent:hover {
+      border-color: var(--vf-cobalt);
+      background: var(--vf-cobalt-soft);
+    }
+
+    .vf-pol-sent:focus-visible {
+      outline: 2px solid var(--vf-cobalt);
+      outline-offset: 1px;
+    }
+
+    .vf-pol-sent[data-choice="raw"] {
+      background: #fffbeb;
+      border-color: var(--vf-amber-border);
+    }
+
+    .vf-pol-sent__top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.71rem;
+      color: var(--vf-muted);
+    }
+
+    .vf-pol-sent__tag {
+      font: 700 0.69rem/1.2 var(--sc-sans);
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--vf-cobalt-soft);
+      color: var(--vf-cobalt);
+    }
+
+    .vf-pol-sent[data-choice="raw"] .vf-pol-sent__tag {
+      background: var(--vf-amber-soft);
+      color: var(--vf-amber-text);
+    }
+
+    .vf-pol-sent__body {
+      font-size: 0.88rem;
+      line-height: 1.62;
+      color: var(--vf-ink);
+      overflow-wrap: anywhere;
+    }
+
+    .vf-term-hit {
+      background: var(--vf-emerald-soft);
+      color: var(--vf-emerald-text);
+      border: 1px solid var(--vf-emerald-border);
+      padding: 0 5px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .vf-add-mark {
+      background: var(--vf-cobalt-soft);
+      color: var(--vf-cobalt);
+      padding: 0 4px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    /* + 纠错入库 & 演示热词条 */
+    .vf-lexicon {
+      border-radius: 10px;
+      border: 1px solid var(--vf-card-border);
+      background: var(--vf-subtle);
+      padding: 11px 13px;
+      display: grid;
+      gap: 9px;
+    }
+
+    .vf-lexicon__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .vf-lexicon__title {
+      font: 700 0.8rem/1.3 var(--sc-sans);
+      color: var(--vf-ink);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .vf-lexicon__chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .vf-hw-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid var(--vf-input-border);
+      font-size: 0.74rem;
+      color: var(--vf-ink);
+    }
+
+    .vf-hw-chip code {
+      font-family: var(--sc-mono);
+      font-size: 0.72rem;
+      color: var(--vf-emerald-text);
+      font-weight: 700;
+    }
+
+    .vf-hw-chip__del {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--vf-muted);
+      cursor: pointer;
+      padding: 0 2px;
+      font: 700 0.8rem/1 var(--sc-sans);
+    }
+
+    .vf-hw-chip__del:hover {
+      color: #be123c;
+    }
+
+    .vf-hw-form {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .vf-input {
+      height: 32px;
+      min-width: 0;
+      flex: 1 1 115px;
+      padding: 0 9px;
+      border-radius: 7px;
+      border: 1px solid var(--vf-input-border);
+      background: #ffffff;
+      color: var(--vf-ink);
+      font: 0.8rem/1.3 var(--sc-sans);
+    }
+
+    .vf-input:focus {
+      outline: 2px solid var(--vf-cobalt-border);
+      border-color: var(--vf-cobalt);
+    }
+
+    /* 毫秒级阶段耗时拆解条 */
+    .vf-latency {
+      border-radius: 10px;
+      border: 1px solid var(--vf-card-border);
+      background: #ffffff;
+      padding: 12px 14px;
+      display: grid;
+      gap: 9px;
+    }
+
+    .vf-latency__head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .vf-latency__summary {
+      font: 700 0.82rem/1.4 var(--sc-mono);
+      color: var(--vf-ink);
+    }
+
+    .vf-latency__note {
+      font-size: 0.74rem;
+      color: var(--vf-muted);
+    }
+
+    .vf-bar-track {
+      height: 10px;
+      width: 100%;
+      border-radius: 999px;
+      background: #eef1f6;
+      overflow: hidden;
+      display: flex;
+      gap: 2px;
+    }
+
+    .vf-seg {
+      height: 100%;
+      transition: width 0.28s ease;
+    }
+
+    .vf-seg--vad { background: var(--vf-vad); }
+    .vf-seg--asr { background: var(--vf-emerald); }
+    .vf-seg--asr.vf-seg--asr-fallback { background: var(--vf-amber); }
+    .vf-seg--llm { background: var(--vf-cobalt); }
+
+    .vf-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      font-size: 0.76rem;
+      color: var(--vf-ink-sec);
+    }
+
+    .vf-legend__item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .vf-legend__dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      flex: none;
+    }
+
+    /* 底部直达原应用与 GitHub */
+    .vf-canvas-foot {
+      margin-top: 2px;
+      padding-top: 12px;
+      border-top: 1px solid var(--vf-card-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .vf-canvas-foot__meta {
+      font-size: 0.76rem;
+      color: var(--vf-muted);
+    }
+
+    .vf-toast {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--vf-emerald-text);
+      background: var(--vf-emerald-soft);
+      border: 1px solid var(--vf-emerald-border);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .vf-review-wrap {
+      padding: 8px 0 0;
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 880px) {
+      .vf-studio {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .vf-rail {
+        border-right: 0;
+        border-bottom: 1px solid var(--vf-rail-border);
+        padding: 10px 12px;
+        gap: 8px;
+      }
+      .vf-brand,
+      .vf-rail-foot,
+      .vf-opt-btn__sub {
+        display: none;
+      }
+      .vf-rail-group {
+        gap: 5px;
+      }
+      .vf-opt-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .vf-opt-btn {
+        width: auto;
+        flex: 0 1 auto;
+        padding: 6px 10px;
+        min-height: 34px;
+        border-radius: 999px;
+        border-color: var(--vf-input-border);
+        background: #ffffff;
+      }
+      .vf-opt-btn__title {
+        font-size: 0.76rem;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .vf-compare {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .vf-console {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+      }
+      .vf-console__status {
+        text-align: left;
+        min-width: 0;
+      }
+      .vf-canvas-foot .vf-btn {
+        width: 100%;
+      }
+      .vf-hw-form .vf-input,
+      .vf-hw-form .vf-btn {
+        flex: 1 1 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .vf-bar,
+      .vf-seg,
+      .vf-opt-btn,
+      .vf-pol-sent {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="sc-body">
+  <header class="sc-topbar">
+    <div class="sc-topbar__inner">
+      <a class="sc-back" href="../index.html#projects/voice-flow-cn">← 返回核心项目</a>
+      <div class="sc-mode-switch" role="group" aria-label="切换视图">
+        <button type="button" class="sc-mode-btn" data-sc-mode="app" aria-pressed="true">声学试说台</button>
+        <button type="button" class="sc-mode-btn" data-sc-mode="review" aria-pressed="false">设计与复盘</button>
+      </div>
+      <div class="sc-live-slot" data-live-slot="voice-flow-cn">
+        <span class="sc-badge">简历展示版 · 开源桌面仿真</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="sc-wrap">
+    <header class="sc-intro">
+      <div>
+        <p class="sc-kicker">CORE PROJECT 05 · Windows 桌面声学工程与人机协同写作</p>
+        <h1 class="sc-title">Voice Flow CN</h1>
+        <p class="sc-sub">专为 Windows 中文口述写作与“给 AI 提需求”打造的开源桌面声学工作台：本地离线与云端识别自动回退，口述原文与排版结果并排透明对照，毫秒级阶段耗时一目了然。</p>
+      </div>
+    </header>
+
+    <!-- 视图一：贴近桌面声学试说台风格的简历展示版（默认激活） -->
+    <section class="sc-panel" data-sc-panel="app" aria-label="声学试说台交互仿真">
+      <div class="sc-window">
+        <div class="sc-window__chrome">
+          <div class="sc-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+          <span class="sc-window__title">Voice Flow CN Studio · 珠光浅灰声学工作台（前端仿真）</span>
+          <span>PySide6 · sherpa-onnx · Silero VAD</span>
+        </div>
+
+        <div class="vf-studio" id="vfStudioRoot">
+          <!-- 左侧珠光浅灰精简引擎栏 -->
+          <aside class="vf-rail" aria-label="语音引擎与样例控制栏">
+            <div class="vf-brand">
+              <span class="vf-brand__mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+                  <path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4" />
+                </svg>
+              </span>
+              <div class="vf-brand__text">
+                <strong>Voice Flow CN</strong>
+                <small>ACOUSTIC STUDIO</small>
+              </div>
+            </div>
+
+            <div class="vf-rail-group">
+              <p class="vf-rail-label">
+                <span>识别引擎（ASR）</span>
+              </p>
+              <div class="vf-opt-list" id="vfAsrGroup" role="group" aria-label="切换语音识别引擎">
+                <button type="button" class="vf-opt-btn" data-vf-asr="local" aria-pressed="true">
+                  <span class="vf-opt-btn__title">本地离线 sherpa-onnx (INT8)</span>
+                  <span class="vf-opt-btn__sub">SenseVoiceSmall + Silero VAD · 零网络依赖</span>
+                </button>
+                <button type="button" class="vf-opt-btn" data-vf-asr="cloud" aria-pressed="false">
+                  <span class="vf-opt-btn__title">云端高精度 ASR</span>
+                  <span class="vf-opt-btn__sub">硅基流动 / Groq · 断网自动回退本地</span>
+                </button>
+              </div>
+              <label class="vf-fallback-toggle" id="vfFallbackWrap" hidden>
+                <input type="checkbox" id="vfFallbackCheck" />
+                <span>模拟网络超时（演示自动回退本地）</span>
+              </label>
+            </div>
+
+            <div class="vf-rail-group">
+              <p class="vf-rail-label">
+                <span>排版模式</span>
+              </p>
+              <div class="vf-opt-list" id="vfModeGroup" role="group" aria-label="切换 AI 排版模式">
+                <button type="button" class="vf-opt-btn vf-opt-btn--cobalt" data-vf-mode="light" aria-pressed="true">
+                  <span class="vf-opt-btn__title">保留原意轻整理</span>
+                  <span class="vf-opt-btn__sub">删口头语 + 保留语气与技术限定词</span>
+                </button>
+                <button type="button" class="vf-opt-btn vf-opt-btn--cobalt" data-vf-mode="todo" aria-pressed="false">
+                  <span class="vf-opt-btn__title">会议待办结构化</span>
+                  <span class="vf-opt-btn__sub">提炼分点动作项，适合群聊与任务卡</span>
+                </button>
+                <button type="button" class="vf-opt-btn vf-opt-btn--cobalt" data-vf-mode="short" aria-pressed="false">
+                  <span class="vf-opt-btn__title">≤4 字超短句直出</span>
+                  <span class="vf-opt-btn__sub">命中短句旁路，绕过 LLM 零额外等待</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="vf-rail-group">
+              <p class="vf-rail-label">
+                <span>预设口述样例（3 组）</span>
+              </p>
+              <div class="vf-opt-list" id="vfSampleGroup" role="group" aria-label="切换口述样例">
+                <button type="button" class="vf-opt-btn vf-opt-btn--ink" data-vf-sample="ai_prompt" aria-pressed="true">
+                  <span class="vf-opt-btn__title">给 AI 提开发需求</span>
+                  <span class="vf-opt-btn__sub">口头语 + 中英混说 + 专有名词</span>
+                </button>
+                <button type="button" class="vf-opt-btn vf-opt-btn--ink" data-vf-sample="academic" aria-pressed="false">
+                  <span class="vf-opt-btn__title">学术笔记口述</span>
+                  <span class="vf-opt-btn__sub">长句科研复盘与实验边界</span>
+                </button>
+                <button type="button" class="vf-opt-btn vf-opt-btn--ink" data-vf-sample="short_cmd" aria-pressed="false">
+                  <span class="vf-opt-btn__title">超短指令</span>
+                  <span class="vf-opt-btn__sub">4 字短口令直出对比</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="vf-rail-foot">
+              <div class="vf-kbd-row">
+                <span class="vf-kbd">Ctrl</span>+<span class="vf-kbd">Space</span>
+                <span>按住说话</span>
+              </div>
+              <div class="vf-kbd-row">
+                <span class="vf-kbd">Tab</span>
+                <span>锁麦长口述</span>
+                <span class="vf-kbd">Esc</span>
+                <span>取消</span>
+              </div>
+            </div>
+          </aside>
+
+          <!-- 右侧：声学试说台主工作区 -->
+          <div class="vf-canvas">
+            <div class="vf-head">
+              <div class="vf-head__left">
+                <h2 class="vf-head__title">声学试说台</h2>
+                <span class="vf-pill vf-pill--emerald" id="vfEngineBadge">本地 SenseVoiceSmall (INT8)</span>
+                <span class="vf-pill vf-pill--cobalt" id="vfModeBadge">保留原意轻整理</span>
+                <span class="vf-toast" id="vfToast" role="status" aria-live="polite" hidden></span>
+              </div>
+              <div class="vf-head__actions">
+                <button type="button" class="vf-btn vf-btn--soft" id="vfCopyBtn">复制当前采用稿</button>
+              </div>
+            </div>
+
+            <!-- 32 柱动态声波动画 + 模拟试说触发 -->
+            <div class="vf-console" id="vfConsole" data-recording="false">
+              <button type="button" class="vf-btn vf-btn--emerald" id="vfSimBtn">模拟试说</button>
+              <div class="vf-meter" id="vfMeter" aria-hidden="true"></div>
+              <div class="vf-console__status" role="status" aria-live="polite">
+                <span class="vf-console__state" id="vfConsoleState">待机就绪 · 纯前端模拟</span>
+                <span class="vf-console__sub" id="vfConsoleSub">桌面按 Ctrl + Space 说话 · Tab 锁麦</span>
+              </div>
+            </div>
+
+            <div class="vf-sample-bar">
+              <span id="vfSampleNote">当前样例：给 AI 提开发需求</span>
+              <span>提示：点击右侧任一句，可切换「采纳排版 / 保留原稿」</span>
+            </div>
+
+            <div class="vf-bypass-banner" id="vfBypassBanner" role="status" hidden>
+              <span id="vfBypassText"></span>
+              <button type="button" class="vf-btn vf-btn--sm" id="vfJumpShortBtn">切到 4 字超短指令体验直出 →</button>
+            </div>
+
+            <!-- 口述原文 vs 排版结果 并排两栏 -->
+            <div class="vf-compare">
+              <section class="vf-pane vf-pane--raw" aria-label="口述原文">
+                <div class="vf-pane__head">
+                  <h3 class="vf-pane__title">口述原文（透明高亮删改）</h3>
+                  <span class="vf-pane__hint">删除线 = 去口头语 · 虚线 = 术语纠偏</span>
+                </div>
+                <div class="vf-sent-list" id="vfRawList"></div>
+              </section>
+
+              <section class="vf-pane vf-pane--polished" aria-label="排版结果">
+                <div class="vf-pane__head">
+                  <h3 class="vf-pane__title">排版结果（点击单句切回原稿）</h3>
+                  <span class="vf-pane__hint" id="vfAdoptSummary">全部采纳排版</span>
+                </div>
+                <div class="vf-sent-list" id="vfPolishedList"></div>
+              </section>
+            </div>
+
+            <!-- + 纠错入库 & 当前演示热词表 -->
+            <section class="vf-lexicon" aria-label="个人热词与纠错入库">
+              <div class="vf-lexicon__head">
+                <div class="vf-lexicon__title">
+                  <span>个人热词表（纠错入库）</span>
+                  <span class="vf-pill vf-pill--mono" id="vfHotwordCount">3 条生效</span>
+                </div>
+                <div class="vf-lexicon__chips" id="vfQuickFixWrap"></div>
+              </div>
+              <div class="vf-lexicon__chips" id="vfHotwordList"></div>
+              <form class="vf-hw-form" id="vfHotwordForm">
+                <input type="text" class="vf-input" id="vfWrongInput" maxlength="24" placeholder="易错听写词（如：雪帕）" aria-label="易错听写词" />
+                <input type="text" class="vf-input" id="vfRightInput" maxlength="32" placeholder="标准写法（如：sherpa-onnx）" aria-label="标准写法" />
+                <button type="submit" class="vf-btn vf-btn--ink vf-btn--sm">+ 纠错入库</button>
+              </form>
+            </section>
+
+            <!-- 毫秒级阶段耗时拆解条 -->
+            <section class="vf-latency" aria-label="毫秒级阶段耗时拆解">
+              <div class="vf-latency__head">
+                <span class="vf-latency__summary" id="vfLatencySummary">总耗时 -- ms</span>
+                <span class="vf-latency__note">典型示例耗时分布（非本机实时测速）</span>
+              </div>
+              <div class="vf-bar-track" role="img" aria-label="VAD、ASR 与 LLM 三阶段耗时比例条">
+                <div class="vf-seg vf-seg--vad" id="vfSegVad" style="width: 10%;"></div>
+                <div class="vf-seg vf-seg--asr" id="vfSegAsr" style="width: 45%;"></div>
+                <div class="vf-seg vf-seg--llm" id="vfSegLlm" style="width: 45%;"></div>
+              </div>
+              <div class="vf-legend" id="vfLatencyLegend"></div>
+            </section>
+
+            <!-- 底部直达原应用与源码 -->
+            <div class="vf-canvas-foot">
+              <span class="vf-canvas-foot__meta">本页为纯前端声学交互仿真；若需体验浏览器内录音与文本对照，可打开独立对照页。</span>
+              <div class="vf-head__actions">
+                <a class="vf-btn" href="../apps/voice-flow-cn.html">打开浏览器实时听写对照页 →</a>
+                <a class="vf-btn vf-btn--ink" href="https://github.com/xuy031045-maker/voice-flow-cn" target="_blank" rel="noopener noreferrer">查看 GitHub 源码 ↗</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 视图二：设计与复盘 -->
+    <section class="sc-panel" data-sc-panel="review" aria-label="工程设计与复盘" hidden>
+      <div class="vf-review-wrap">
+        <div style="margin-bottom:20px;">
+          <dl class="case-meta">
+            <div class="case-meta__item">
+              <dt>桌面技术栈</dt>
+              <dd>Python 3.11 · PySide6 · sherpa-onnx · Silero VAD</dd>
+            </div>
+            <div class="case-meta__item">
+              <dt>识别与排版</dt>
+              <dd>SenseVoiceSmall (INT8) 本地离线 + 云端 ASR/LLM 自动回退</dd>
+            </div>
+            <div class="case-meta__item">
+              <dt>开源与测试</dt>
+              <dd>github.com/xuy031045-maker/voice-flow-cn · 7 文件 / 66 pytest</dd>
+            </div>
+          </dl>
+          <div class="case-actions">
+            <a class="case-btn" href="../apps/voice-flow-cn.html">打开浏览器实时听写对照页 →</a>
+            <a class="case-btn case-btn--ghost" href="https://github.com/xuy031045-maker/voice-flow-cn" target="_blank" rel="noopener noreferrer">查看 GitHub 源码 ↗</a>
+          </div>
+        </div>
+
+        <section class="case-sec" id="problem">
+          <div class="case-sec__head">
+            <span class="case-sec__num">01</span>
+            <h2 class="case-sec__title">痛点与初心：口述稿被 AI 润色后“更顺了，但意思变了”</h2>
+          </div>
+          <p>高频用语音口述写长文和给 AI 下达开发任务时，常见语音输入工具反复暴露三个核心痛点：</p>
+          <ul>
+            <li><strong>改写黑盒导致语义漂移</strong>：直接把大模型润色后的文字上屏，读起来流畅，却容易悄悄抹掉关键限定词、专业术语或口语里的真实强调重点，事后无法核对原话。</li>
+            <li><strong>离线极速与云端高精难以兼得</strong>：纯云端识别受限于网络波动与隐私顾虑；纯本地模型虽然延迟稳定，但在复杂专业词汇和中英混说场景下需要云端高精接口兜底。</li>
+            <li><strong>桌面按键手感与延迟归因缺失</strong>：Windows 下用组合键录音容易误触输入法切换，长段口述一直按住快捷键很累；且用户感知到“慢”时，不知道耗时花在静音裁剪、识别还是大模型改写。</li>
+          </ul>
+        </section>
+
+        <section class="case-sec" id="architecture">
+          <div class="case-sec__head">
+            <span class="case-sec__num">02</span>
+            <h2 class="case-sec__title">系统架构：双引擎自动回退 + 珠光浅灰透明工作台</h2>
+          </div>
+          <div class="case-grid">
+            <article class="case-card">
+              <h3>双模式语音识别（断网/超时自动回退）</h3>
+              <p>本地默认运行 <code>sherpa-onnx</code> + 阿里开源 <code>SenseVoiceSmall (INT8)</code> + <code>Silero VAD</code>，自动裁剪首尾静音；云端内置硅基流动、Groq 与 OpenAI 兼容语音预设，遇到断网或请求超时自动回退本地离线引擎，保证输入链路不断。</p>
+            </article>
+            <article class="case-card">
+              <h3>多厂商排版与三段耗时透明拆解</h3>
+              <p>支持本地 Ollama、DeepSeek、智谱、阿里云百炼、Kimi 及极速离线规则，各厂商独立保存配置互不覆盖。主工作台采用珠光浅灰侧栏与纯白画布，内置 32 柱动态声波、原稿与排版结果逐句对照及 VAD / ASR / LLM 三段毫秒级拆分条。</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="case-sec" id="pitfalls">
+          <div class="case-sec__head">
+            <span class="case-sec__num">03</span>
+            <h2 class="case-sec__title">三大工程与产品细节</h2>
+          </div>
+
+          <article class="case-pitfall">
+            <span class="case-pitfall__tag">工程细节 01 · 延迟与缓存保护</span>
+            <h3>KV-Cache 固定前缀保护 + ≤4 字超短句直出</h3>
+            <p>如果把动态热词或上下文塞在系统提示词最前端，每次语音请求都会击穿模型的前缀缓存。系统将固定排版指令锁定在提示词前缀以保护 KV-Cache，并对 ≤4 字的超短指令直接绕过 LLM 输出，同时配合本地小模型固定上下文窗口预热，消除短口令等待感。</p>
+          </article>
+
+          <article class="case-pitfall">
+            <span class="case-pitfall__tag">工程细节 02 · Windows 底层按键体验</span>
+            <h3>拦截 Ctrl + Space 防误切输入法，Tab 锁麦支持长口述</h3>
+            <p>Windows 默认 <code>Ctrl + Space</code> 会触发中英文输入法切换。我通过底层键盘钩子在按住录音期间拦截空格事件避免误切；并设计“按住期间轻按 <code>Tab</code> 锁麦免按住、说完再按上屏、按 <code>Esc</code> 取消”的长口述流，兼顾短句快说与长段思考。</p>
+          </article>
+
+          <article class="case-pitfall">
+            <span class="case-pitfall__tag">产品细节 03 · 越用越准的个人词库</span>
+            <h3>上下文同音纠偏与一键「+ 纠错入库」</h3>
+            <p>针对反复被听错的专有名词（如数学算子名、工具栈名称），支持个人热词表、固定错词替换与拼音同音替换，并在主试说台与历史记录中提供「+ 纠错入库」，把一次手动纠正即时沉淀为后续自动纠偏规则。</p>
+          </article>
+        </section>
+
+        <section class="case-sec" id="boundaries">
+          <div class="case-sec__head">
+            <span class="case-sec__num">04</span>
+            <h2 class="case-sec__title">本机实测基准、Windows 权限边界与网页演示说明</h2>
+          </div>
+          <div class="case-table-wrap">
+            <table class="case-table">
+              <thead>
+                <tr>
+                  <th>实测环节（开发机：Ryzen 7 5800H / 16 GB RAM / 4 GB 显存）</th>
+                  <th>实测口径与优化对比</th>
+                  <th>关键工程措施</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>本地离线短句识别（SenseVoiceSmall INT8 + Silero VAD）</td>
+                  <td>短句约 <strong>0.1–0.2 s</strong>；长音频自动按 24 s 滑窗切分</td>
+                  <td>Windows <code>GetShortPathNameW</code> 8.3 短路径规避中文目录加载异常</td>
+                </tr>
+                <tr>
+                  <td>本地 Ollama（<code>qwen2.5:3b</code>）跨窗口切窗排版延迟</td>
+                  <td>优化前 <strong>2.5–2.8 s</strong> → 优化后 <strong>0.8–1.2 s</strong>（原空闲占约 2.2 GB 显存）</td>
+                  <td>系统提示词固定前缀保 KV-Cache、<code>num_ctx=1024</code> 匹配预热、<code>keep_alive=3m</code></td>
+                </tr>
+                <tr>
+                  <td>超短句直出与输出安全校验</td>
+                  <td>去标点空格 ≤4 字且无口误修正词时 <strong>LLM 0 ms</strong></td>
+                  <td>自动拦截对话回复前缀、越界代码块与过度扩写并回退离线规则</td>
+                </tr>
+                <tr>
+                  <td>自动化测试与权限边界</td>
+                  <td><strong>7 个测试文件 / 66 个 pytest 用例</strong></td>
+                  <td>显式兼容 <strong>Windows UIPI 隔离</strong>：不对管理员窗口默认提权，保留剪贴板提示手动粘贴</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <ul>
+            <li><strong>Windows 底层权限边界（UIPI）</strong>：普通权限进程通过 <code>SendInput</code> 发送 <code>Ctrl + V</code> 时，在以管理员身份运行的终端或 IDE 窗口会被 Windows UIPI 静默拦截。遵循最小权限原则，工具不默认申请管理员提权，而是无损保留粘贴内容在剪贴板中并提示手动粘贴（是否提权由用户自行决定）。</li>
+            <li><strong>本页与独立网页演示边界</strong>：本页「声学试说台」为纯前端交互仿真，用于直观体验双引擎切换、32 柱声波响应、原稿逐句采纳/回退、纠错入库及典型示例耗时分布（非访问者本机实时硬件测速）；独立实时听写对照页支持浏览器内文本对照与原生听写体验，不运行本地 <code>sherpa-onnx</code> 桌面引擎。</li>
+          </ul>
+          <div class="case-actions">
+            <a class="case-btn" href="../apps/voice-flow-cn.html">打开浏览器实时听写对照页 →</a>
+            <a class="case-btn case-btn--ghost" href="../index.html#projects/voice-flow-cn">回到核心项目定位</a>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <footer class="sc-foot">
+      <a href="./publisher.html">← 上一项：自有发布台（own-publisher）</a>
+      <a href="./deeponet-lora.html">查看科研专题：PI-DeepONet + LoRA →</a>
+    </footer>
+  </main>
+
+  <script src="../js/live-endpoints.js"></script>
+  <script src="../js/showcase-shell.js"></script>
+  <script src="../js/case-voice-flow.js"></script>
+</body>
+</html>

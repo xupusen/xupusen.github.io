@@ -8,13 +8,19 @@
   const LEGACY_SECTION_MAP = Object.freeze({
     software: "projects",
     toolbox: "projects",
-    experiments: "projects"
+    experiments: "projects",
+    skills: "about"
   });
 
-  const VALID_GROUPS = new Set((DATA.projectsPage.toc || []).map((t) => t.key));
+  const ARCHIVE_GROUPS = Array.isArray(window.TOOLS_ARCHIVE) ? window.TOOLS_ARCHIVE : [];
+  const VALID_GROUPS = new Set([
+    ...(DATA.projectsPage.coreCases || []).map((c) => c.groupKey),
+    ...ARCHIVE_GROUPS.map((g) => g.key),
+    "more"
+  ]);
   const VALID_PROJECT_IDS = new Set([
-    DATA.projectsPage.featured.id,
-    ...DATA.projectsPage.groups.flatMap((g) => g.items.map((it) => it.id))
+    ...(DATA.projectsPage.coreCases || []).map((c) => c.id),
+    ...ARCHIVE_GROUPS.flatMap((g) => g.items.map((it) => it.id))
   ]);
 
   const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -22,7 +28,6 @@
 
   const state = {
     activeSection: null,
-    activeBookId: DATA.bookshelf[0].id,
     resumeLang: "zh",
     litIndex: 0,
     hoverActive: false,
@@ -444,6 +449,10 @@
   }
 
   function focusWithoutScroll(el) {
+    if (el) {
+      const parentDetails = el.closest("details");
+      if (parentDetails) parentDetails.open = true;
+    }
     if (!el) return;
     if (!el.matches("a, button, input, summary") && !el.hasAttribute("tabindex")) {
       el.setAttribute("tabindex", "-1");
@@ -535,6 +544,10 @@
       el = sheetBody.querySelector(`[data-project="${targetKey}"]`);
     } else if (VALID_GROUPS.has(targetKey)) {
       el = sheetBody.querySelector(`[data-group="${targetKey}"]`);
+    }
+    if (el) {
+      const parentDetails = el.closest("details");
+      if (parentDetails) parentDetails.open = true;
     }
     if (!el) return;
 
@@ -686,13 +699,12 @@
         sheetBody.innerHTML = buildProjectsHTML();
         bindProjectsEvents();
         break;
+      case "research":
+        sheetBody.innerHTML = buildResearchHTML();
+        break;
       case "journey":
         sheetBody.innerHTML = buildJourneyHTML();
         bindJourneyEvents();
-        break;
-      case "skills":
-        sheetBody.innerHTML = buildSkillsHTML();
-        bindSkillsEvents();
         break;
       case "resume":
         sheetBody.innerHTML = buildResumeHTML();
@@ -703,10 +715,21 @@
 
   function buildAboutHTML() {
     const p = DATA.profile;
+    const capHtml = (p.capabilities || [])
+      .map(
+        (cap) => `
+          <a class="cap-tile" href="${esc(cap.href)}">
+            <span class="cap-tile__title">${esc(cap.title)} <span aria-hidden="true">→</span></span>
+            <span class="cap-tile__tools">${esc(cap.tools)}</span>
+          </a>
+        `
+      )
+      .join("");
+
     return `
       <header class="sec-head">
         <div>
-          <h2 class="sec-title" id="sheetHeading">关于与联系<span class="sec-sub">i · about &amp; links</span></h2>
+          <h2 class="sec-title" id="sheetHeading">认识我<span class="sec-sub">i · about me</span></h2>
           <p class="sec-lede">${esc(p.tagline)}</p>
         </div>
         <div class="sec-art-wrap">
@@ -731,6 +754,11 @@
               )
               .join("")}
           </div>
+
+          <section class="cap-section" aria-label="能力图谱与项目入口">
+            <h3 class="cap-section__head">能力与工程切片（点击直达对应项目）</h3>
+            <div class="cap-grid">${capHtml}</div>
+          </section>
         </div>
 
         <aside class="ct-col" aria-label="公开链接与近况">
@@ -800,6 +828,15 @@
      ------------------------------------------------------------------------ */
   function renderWorkGlyph(id) {
     switch (id) {
+      case "chief-of-staff":
+        return `
+          <svg class="work-glyph" viewBox="0 0 64 48" fill="none" stroke="currentColor" aria-hidden="true">
+            <rect x="22" y="6" width="20" height="10" rx="2" stroke-width="1.8" fill="currentColor" fill-opacity="0.12" />
+            <path d="M32 16 V23 M15 23 H49 M15 23 V30 M32 23 V30 M49 23 V30" stroke-width="1.6" stroke-linecap="round" />
+            <rect x="8" y="30" width="14" height="11" rx="2" stroke-width="1.5" />
+            <rect x="25" y="30" width="14" height="11" rx="2" stroke-width="1.5" />
+            <rect x="42" y="30" width="14" height="11" rx="2" stroke-width="1.5" />
+          </svg>`;
       case "second-brain":
         return `
           <svg class="work-glyph" viewBox="0 0 64 48" fill="none" stroke="currentColor" aria-hidden="true">
@@ -925,21 +962,12 @@
 
   function buildProjectsHTML() {
     const page = DATA.projectsPage;
-    const feat = page.featured;
-
-    const tocHtml = page.toc
-      .map((item, idx) => {
-        const sep = idx > 0 ? '<span class="cur-toc__sep" aria-hidden="true">/</span>' : "";
-        return `${sep}<a class="cur-toc__link" href="${esc(item.hash)}" data-toc="${esc(item.key)}">${esc(item.label)}</a>`;
-      })
-      .join("");
-
     const workRow = (item) => `
       <li class="work-list__item" data-project="${esc(item.id)}">
         <a class="work-row" href="${esc(item.demoUrl)}">
           <span class="work-row__art" aria-hidden="true">${renderWorkGlyph(item.id)}</span>
           <span class="work-row__main">
-            <span class="work-row__title">${esc(item.name)}</span>
+            <span class="work-row__title">${esc(item.name)}${item.tag ? ` <span class="work-row__tag">${esc(item.tag)}</span>` : ""}</span>
             <span class="work-row__desc">${esc(item.desc)}</span>
             <span class="work-row__boundary">${esc(item.boundary)}</span>
           </span>
@@ -947,42 +975,36 @@
         </a>
       </li>
     `;
-    const items = page.groups.flatMap(group => group.items);
-    const archive = items.find(item => item.id === "archive");
-    const voice = items.find(item => item.id === "voice-flow-cn");
-    const cases = [
-      [{ ...feat, demoUrl: "#projects/second-brain" }, "个人知识管理", "今天的日报，下次做项目时怎么用？",
-        "比如做原话库时，我可以让助手查以前收过的视频检索资料，找到原文，再决定搜索结果该怎么展示。",
-        "试试飞书私聊和日报筛选 · 模拟数据", "看我怎么用"],
-      [archive, "张雪峰公开内容检索项目", "这句话回答的是哪个问题？",
-        "摘出一句话，容易丢掉提问的背景。搜「批注」，点 00:24 看前后文，核对语境后再复制引用。",
-        archive.boundary, archive.actionLabel]
-    ];
-    const casesHtml = cases.map(([item, topic, question, detail, note, action], i) => `
-      <article class="case-study" ${i ? 'data-project="archive"' : ""}>
-        <div class="case-study__mark"><span aria-hidden="true">0${i + 1} / </span>${esc(topic)}</div>
-        <h3 tabindex="-1"><span aria-hidden="true">${renderWorkGlyph(item.id)}</span>${esc(item.name)}</h3>
-        <strong>${esc(question)}</strong>
-        <p>${esc(i ? "我把来源、时间点和核查状态分开保存。本地库的 15,287 条记录中，14,627 条有起始时间。找到片段后，还得回到语境里核对。" : "早上我从飞书早报里挑文章，平时也会把截图发给第二大脑，让它保存原件、提取待办。每周，AI 把选中的内容整理到对应的主题笔记里，保留出处。")}</p>
-        <p>${esc(detail)}</p>
-        <small>${esc(note)}</small>
-        <a class="sb-standalone-link" href="${esc(item.demoUrl)}">${esc(action)} →</a>
-      </article>
-    `).join("");
 
-    const groupsHtml = page.groups
+    const coreHtml = (page.coreCases || [])
+      .map(
+        (item) => `
+          <a class="gallery-card" href="${esc(item.caseUrl)}" data-project="${esc(item.id)}" data-group="${esc(item.groupKey)}">
+            <span class="gallery-card__mark">${esc(item.mark)}</span>
+            <h3 class="gallery-card__title" tabindex="-1" data-focus-anchor>
+              <span aria-hidden="true">${renderWorkGlyph(item.id)}</span>
+              <span>${esc(item.name)}</span>
+            </h3>
+            <p class="gallery-card__summary">${esc(item.summary)}</p>
+            <div class="gallery-card__tags">
+              ${(item.tags || []).map((t) => `<span>${esc(t)}</span>`).join("")}
+            </div>
+            <span class="gallery-card__go">${esc(item.actionLabel)} <span aria-hidden="true">→</span></span>
+          </a>
+        `
+      )
+      .join("");
+
+    const totalArchive = ARCHIVE_GROUPS.reduce((sum, g) => sum + g.items.length, 0);
+    const groupsHtml = ARCHIVE_GROUPS
       .map(
         (group) => `
           <section class="cur-group" data-group="${esc(group.key)}" aria-labelledby="grp-${esc(group.key)}">
             <header class="cur-group__head">
-              <h3 class="cur-group__title" id="grp-${esc(group.key)}" tabindex="-1" data-focus-anchor>${esc(group.title)}</h3>
-              <p class="cur-group__hint">${esc(group.hint)}</p>
+              <h4 class="cur-group__title" id="grp-${esc(group.key)}" tabindex="-1" data-focus-anchor>${esc(group.title)}</h4>
             </header>
             <ul class="work-list">
-              ${group.items
-                .filter(item => item !== archive && item !== voice)
-                .map(workRow)
-                .join("")}
+              ${group.items.map(workRow).join("")}
             </ul>
           </section>
         `
@@ -996,30 +1018,21 @@
             <h2 class="cur-head__title" id="sheetHeading">${esc(page.headline)}</h2>
             <p class="cur-head__folio">${esc(page.folio)}</p>
           </div>
-          <nav class="cur-toc" aria-label="作品页目录">${tocHtml}</nav>
+          <p class="cur-head__lede">${esc(page.lede)}</p>
         </header>
 
-        <div class="case-pair">${casesHtml}</div>
+        <div class="gallery-grid">${coreHtml}</div>
 
-        <section class="cur-group cur-group--featured" data-group="${esc(feat.groupKey)}" data-project="${esc(feat.id)}" aria-labelledby="grp-bridge">
-          <article class="sb-showcase">
-            <div class="sb-showcase__head">
-              <div class="sb-showcase__top-row">
-                <span class="sb-showcase__mini-art" aria-hidden="true">${renderWorkGlyph("second-brain")}</span>
-                <h3 class="sb-showcase__name" id="grp-bridge" tabindex="-1" data-focus-anchor>${esc(feat.name)}</h3>
-                <a class="sb-standalone-link" href="${esc(feat.demoUrl)}">${esc(feat.actionLabel)} <span aria-hidden="true">→</span></a>
-              </div>
-              <p class="sb-showcase__lead">${esc(feat.groupHint)}</p>
-            </div>
-
-            <div data-second-brain-demo></div>
-          </article>
-        </section>
-
-        <h3 class="case-divider">补充作品 · 口述与改稿</h3>
-        <ul class="work-list">${workRow(voice)}</ul>
-        <h3 class="case-divider">一些小玩意</h3>
-        ${groupsHtml}
+        <details class="more-drawer" data-group="more">
+          <summary class="more-drawer__sum">
+            <span>其他 ${totalArchive} 项实践工具（阅读 · 数值实验 · 求职效率）</span>
+            <span class="more-drawer__tip">
+              <span class="more-drawer__tip-open">点击展开</span>
+              <span class="more-drawer__tip-close">点击收起</span>
+            </span>
+          </summary>
+          <div class="more-archive">${groupsHtml}</div>
+        </details>
 
         <p class="cur-footnote">${esc(page.footnote)}</p>
       </div>
@@ -1027,22 +1040,63 @@
   }
 
   function bindProjectsEvents() {
-    const demoHost = sheetBody.querySelector("[data-second-brain-demo]");
-    if (demoHost && window.SecondBrainDemo && typeof window.SecondBrainDemo.mount === "function") {
-      window.SecondBrainDemo.mount(demoHost);
-    }
-
-    sheetBody.querySelectorAll("[data-project] a").forEach((link) => {
+    sheetBody.querySelectorAll("[data-project]").forEach((node) => {
+      const link = node.matches("a") ? node : node.querySelector("a");
+      if (!link) return;
       link.addEventListener("click", () => {
-        const item = link.closest("[data-project]");
-        const projectId = item && item.dataset.project;
+        const projectId = node.dataset.project;
         if (projectId && VALID_PROJECT_IDS.has(projectId)) {
           const nextState = Object.assign({}, history.state || {}, { lastProjectId: projectId });
           history.replaceState(nextState, document.title);
         }
       });
     });
+  }
 
+  function buildResearchHTML() {
+    const rp = DATA.researchPage;
+    const r = rp.highlight;
+    const pubs = (rp.publications || [])
+      .map(
+        (pub) => `
+          <article class="pub-card">
+            <div class="pub-card__meta">
+              <span>${esc(pub.year)}</span>
+              <span>${esc(pub.role)}</span>
+            </div>
+            <h3 class="pub-card__title">${esc(pub.title)}</h3>
+            <p class="pub-card__venue">${esc(pub.venue)}</p>
+            <p class="pub-card__note">${esc(pub.note)}</p>
+          </article>
+        `
+      )
+      .join("");
+
+    return `
+      <header class="sec-head sec-head--compact">
+        <div>
+          <h2 class="sec-title" id="sheetHeading">科研<span class="sec-sub">iii · research &amp; publications</span></h2>
+          <p class="sec-lede">聚焦计算数学与物理约束神经算子（DeepONet）的低秩微调实证研究，同时展示已发表的数学期刊论文。</p>
+        </div>
+      </header>
+
+      <article class="research-spotlight" aria-labelledby="researchHeading">
+        <p class="research-spotlight__kicker">${esc(r.kicker)}</p>
+        <h3 class="research-spotlight__title" id="researchHeading">${esc(r.title)}</h3>
+        <p class="research-spotlight__summary">${esc(r.summary)}</p>
+        <p class="research-spotlight__finding">${esc(r.finding)}</p>
+        <figure class="research-spotlight__fig">
+          <img src="${esc(r.figureSrc)}" alt="${esc(r.figureAlt)}" loading="lazy" />
+          <figcaption>${esc(r.figureCaption)}</figcaption>
+        </figure>
+        <a class="case-study__cta" href="${esc(r.detailUrl)}">${esc(r.detailLabel)} <span aria-hidden="true">→</span></a>
+      </article>
+
+      <section class="pub-section" aria-label="已发表论文">
+        <h3 class="pub-section__head">已发表学术论文</h3>
+        <div class="pub-list">${pubs}</div>
+      </section>
+    `;
   }
 
   function buildJourneyHTML() {
@@ -1092,16 +1146,16 @@
     return `
       <header class="sec-head sec-head--compact">
         <div>
-          <h2 class="sec-title" id="sheetHeading">成长与履历<span class="sec-sub">iii · education &amp; journey</span></h2>
-          <p class="sec-lede">从江南的数学本科到北方校园的计算数学研究，再延伸出一条自己的独立造工具之路。点开每一站的蓝色胶囊，可以看到节点背后的真实想法。</p>
+          <h2 class="sec-title" id="sheetHeading">履历<span class="sec-sub">iv · education &amp; honors</span></h2>
+          <p class="sec-lede">从数学本科到计算数学硕士的完整学习与竞赛轨迹。点开每站胶囊可查看背后的思考。</p>
         </div>
       </header>
 
       <div class="jr" id="journeyTimeline">
         <div class="jr__spine-wrap" aria-hidden="true">
-          <svg class="jr__spine" viewBox="0 0 64 1100" preserveAspectRatio="none">
-            <path class="jr__path-bg" d="M32 10 C18 160 46 310 32 470 C18 640 46 800 32 960 C28 1020 38 1054 26 1084" />
-            <path class="jr__path-draw" id="journeyPathDraw" d="M32 10 C18 160 46 310 32 470 C18 640 46 800 32 960 C28 1020 38 1054 26 1084" />
+          <svg class="jr__spine" viewBox="0 0 64 820" preserveAspectRatio="none">
+            <path class="jr__path-bg" d="M32 10 C18 140 46 280 32 420 C18 560 46 690 32 806" />
+            <path class="jr__path-draw" id="journeyPathDraw" d="M32 10 C18 140 46 280 32 420 C18 560 46 690 32 806" />
           </svg>
         </div>
         ${stops}
@@ -1139,98 +1193,6 @@
     pathEl.style.strokeDashoffset = `${total * (1 - ratio)}`;
   }
 
-  function buildSkillsHTML() {
-    const books = DATA.bookshelf
-      .map((book) => {
-        const picked = book.id === state.activeBookId;
-        return `
-          <button
-            type="button"
-            class="book book--${esc(book.style)} ${picked ? "is-picked" : ""}"
-            style="--h:${book.height}px; --w:${book.width}px;"
-            data-book="${esc(book.id)}"
-            aria-pressed="${picked ? "true" : "false"}"
-          >
-            <span class="book__spine">${esc(book.spine)}</span>
-            <span class="book__sub">${esc(book.sub)}</span>
-          </button>
-        `;
-      })
-      .join("");
-
-    const active = DATA.bookshelf.find((b) => b.id === state.activeBookId) || DATA.bookshelf[0];
-
-    return `
-      <header class="sec-head sec-head--compact">
-        <div>
-          <h2 class="sec-title" id="sheetHeading">技术书架<span class="sec-sub">iv · skills &amp; craft</span></h2>
-          <p class="sec-lede">把技术栈、数学研究与产品习惯排成一座书架。点击任意书脊抽出，查看工具链与可体验的落地作品。</p>
-        </div>
-      </header>
-
-      <div class="shelf-stage">
-        <p class="shelf-hint" id="shelfHint">点击任意书脊抽出查看详情（当前已选：${esc(active.spine)}）<span class="shelf-swipe-tip"> · 窄屏可左右滑动书架</span></p>
-        <div class="shelf-scene">
-          <div class="shelf-row" id="bookshelfRow" role="region" aria-label="技术书架书脊列表">${books}</div>
-          <img class="shelf-frame" src="./art/shelf-frame.png" alt="带着垂蔓绿植、雕花支架、打盹小猫与蜡烛的手绘木书架" />
-        </div>
-
-        <article class="book-card sketch" id="bookCard" aria-live="polite">
-          ${renderBookCardInner(active)}
-        </article>
-      </div>
-    `;
-  }
-
-  function renderBookCardInner(book) {
-    const links = (book.proofLinks || [])
-      .map(
-        (lk) => `
-          <a class="proof-link" href="${esc(lk.href)}" ${lk.external ? 'target="_blank" rel="noopener noreferrer"' : ""}>
-            ${esc(lk.label)} ${lk.external ? "↗" : "→"}
-          </a>
-        `
-      )
-      .join("");
-
-    return `
-      <div class="book-card__head">
-        <h3 class="book-card__title">${esc(book.title)}</h3>
-        <span class="book-card__tools">${esc(book.tools)}</span>
-      </div>
-      <p class="book-card__note">${esc(book.note)}</p>
-      <div class="book-card__proof">
-        <span>相关入口：</span>
-        ${links}
-      </div>
-    `;
-  }
-
-  function bindSkillsEvents() {
-    const row = document.getElementById("bookshelfRow");
-    const card = document.getElementById("bookCard");
-    const hint = document.getElementById("shelfHint");
-    if (!row || !card) return;
-
-    row.querySelectorAll(".book").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const id = btn.dataset.book;
-        const found = DATA.bookshelf.find((b) => b.id === id);
-        if (!found) return;
-        state.activeBookId = id;
-        row.querySelectorAll(".book").forEach((el) => {
-          const picked = el.dataset.book === id;
-          el.classList.toggle("is-picked", picked);
-          el.setAttribute("aria-pressed", String(picked));
-        });
-        card.innerHTML = renderBookCardInner(found);
-        if (hint) {
-          hint.innerHTML = `点击任意书脊抽出查看详情（当前已选：${esc(found.spine)}）<span class="shelf-swipe-tip"> · 窄屏可左右滑动书架</span>`;
-        }
-      });
-    });
-  }
-
   function buildResumeToolbarActions() {
     if (state.resumeLang === "en") {
       return `
@@ -1242,8 +1204,6 @@
     return `
       <a class="pill" href="./resume-zh.pdf" target="_blank" rel="noopener noreferrer">下载中文 PDF ↗</a>
       <a class="resume-alt-link" href="./resume-en.pdf" target="_blank" rel="noopener noreferrer">English PDF ↗</a>
-      <a class="resume-alt-link" href="./resume-product.pdf" target="_blank" rel="noopener noreferrer">AI 产品实习 PDF ↗</a>
-      <a class="resume-alt-link" href="./resume-development.pdf" target="_blank" rel="noopener noreferrer">AI 应用开发实习 PDF ↗</a>
       <button type="button" class="pill pill--ghost" id="printResumeBtn">打印 A4</button>
     `;
   }
@@ -1282,6 +1242,22 @@
   }
 
   function renderResumePaperInner(cv) {
+    const linkLabel = cv.linkLabel || "复盘 →";
+    const renderRows = (rows) =>
+      rows
+        .map(
+          (item) => `
+            <div class="cv-row">
+              <span class="cv-row__title">${esc(item.title)}${
+                item.href ? `<a class="cv-row__link" href="${esc(item.href)}">${esc(linkLabel)}</a>` : ""
+              }</span>
+              <span class="cv-row__meta">${esc(item.meta)}</span>
+              <p class="cv-row__desc">${esc(item.desc)}</p>
+            </div>
+          `
+        )
+        .join("");
+
     return `
       <header class="cv-head">
         <div>
@@ -1293,47 +1269,17 @@
 
       <section class="cv-sec">
         <h3>${esc(cv.headings[0])}</h3>
-        ${cv.schools
-          .map(
-            ([school, deg, period]) => `
-              <div class="cv-row">
-                <span class="cv-row__title">${esc(school)}</span>
-                <span class="cv-row__meta">${esc(period)}</span>
-                <p class="cv-row__desc">${esc(deg)}</p>
-              </div>
-            `
-          )
-          .join("")}
+        ${renderRows(cv.schools)}
       </section>
 
       <section class="cv-sec">
         <h3>${esc(cv.headings[1])}</h3>
-        ${cv.apps
-          .map(
-            ([name, stack, desc]) => `
-              <div class="cv-row">
-                <span class="cv-row__title">${esc(name)}</span>
-                <span class="cv-row__meta">${esc(stack)}</span>
-                <p class="cv-row__desc">${esc(desc)}</p>
-              </div>
-            `
-          )
-          .join("")}
+        ${renderRows(cv.apps)}
       </section>
 
       <section class="cv-sec">
         <h3>${esc(cv.headings[2])}</h3>
-        ${cv.achievements
-          .map(
-            ([title, role, desc]) => `
-              <div class="cv-row">
-                <span class="cv-row__title">${esc(title)}</span>
-                <span class="cv-row__meta">${esc(role)}</span>
-                <p class="cv-row__desc">${esc(desc)}</p>
-              </div>
-            `
-          )
-          .join("")}
+        ${renderRows(cv.achievements)}
       </section>
 
       <section class="cv-sec">
@@ -1417,6 +1363,7 @@
   function handleUserAsk(question) {
     const trimmed = question.trim();
     if (!trimmed) return;
+    if (chatChips) chatChips.classList.add("is-compact");
     appendChatMsg(trimmed, "user");
     const answer = replyToQuestion(trimmed);
     setTimeout(() => appendChatMsg(answer, "bot"), prefersReduced ? 0 : 180);

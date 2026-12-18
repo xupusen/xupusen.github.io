@@ -1,0 +1,1008 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>总管技能 · 交互调度台与复盘 · 许璞森</title>
+  <meta name="description" content="总管技能（Chief-of-Staff）：按任务难度定级、强模型定样板与轻量模型量产、缓存保护、防卡死熔断与零-fork 独立质检的交互式控制台。" />
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+  <link rel="stylesheet" href="../css/fonts.css" />
+  <link rel="stylesheet" href="../css/case-detail.css" />
+  <link rel="stylesheet" href="../css/showcase.css" />
+  <style>
+    /* 总管技能交互调度控制台专用样式（延续钴蓝孔版主站视觉） */
+    .cos-app {
+      display: grid;
+      gap: 18px;
+      color: var(--sc-ink-deep);
+    }
+
+    .cos-sec-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 0 0 10px;
+    }
+
+    .cos-sec-label h2 {
+      margin: 0;
+      font: 700 0.92rem/1.3 var(--sc-sans);
+      letter-spacing: 0.03em;
+      color: var(--sc-ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cos-step-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--sc-ink);
+      color: #fff;
+      font: 700 0.72rem/1.2 var(--sc-mono);
+    }
+
+    .cos-sec-hint {
+      font-size: 0.8rem;
+      color: var(--sc-muted);
+    }
+
+    /* 1. 四档场景选择器 */
+    .cos-scenarios {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .cos-sc-btn {
+      appearance: none;
+      text-align: left;
+      background: #fafafe;
+      border: 1.5px solid var(--sc-border);
+      border-radius: 10px;
+      padding: 12px 13px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      color: var(--sc-ink-deep);
+      transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+    }
+
+    .cos-sc-btn:hover,
+    .cos-sc-btn:focus-visible {
+      border-color: var(--sc-ink);
+      background: #f3f3fc;
+      outline: none;
+    }
+
+    .cos-sc-btn[aria-pressed="true"] {
+      background: var(--sc-ink);
+      border-color: var(--sc-ink);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(35, 28, 203, 0.22);
+    }
+
+    .cos-sc-btn__top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .cos-grade {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font: 700 0.74rem/1.2 var(--sc-mono);
+      background: rgba(35, 28, 203, 0.1);
+      color: var(--sc-ink);
+    }
+
+    .cos-sc-btn[aria-pressed="true"] .cos-grade {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+    }
+
+    .cos-sc-btn__mode {
+      font: 600 0.72rem/1.2 var(--sc-mono);
+      color: var(--sc-muted);
+    }
+
+    .cos-sc-btn[aria-pressed="true"] .cos-sc-btn__mode {
+      color: rgba(255, 255, 255, 0.82);
+    }
+
+    .cos-sc-btn__title {
+      font: 700 0.94rem/1.35 var(--sc-sans);
+    }
+
+    .cos-sc-btn__desc {
+      font-size: 0.78rem;
+      line-height: 1.45;
+      color: var(--sc-muted);
+    }
+
+    .cos-sc-btn[aria-pressed="true"] .cos-sc-btn__desc {
+      color: rgba(255, 255, 255, 0.86);
+    }
+
+    /* 2. 主体双栏区：任务书 + 路由管线 */
+    .cos-grid-main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.38fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    .cos-card {
+      background: var(--sc-surface);
+      border: 1px solid var(--sc-border);
+      border-radius: 10px;
+      padding: 15px 16px;
+      min-width: 0;
+    }
+
+    .cos-card--tinted {
+      background: #fafafe;
+    }
+
+    /* 任务书摘要 */
+    .cos-brief-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px dashed var(--sc-border);
+    }
+
+    .cos-gate-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font: 700 0.74rem/1.2 var(--sc-sans);
+      border: 1px solid currentColor;
+    }
+
+    .cos-gate-pill--auto {
+      color: #0e7a5f;
+      background: rgba(14, 122, 95, 0.08);
+    }
+
+    .cos-gate-pill--confirm {
+      color: #b45309;
+      background: rgba(180, 83, 9, 0.09);
+    }
+
+    .cos-gate-pill--stage {
+      color: var(--sc-ink);
+      background: rgba(35, 28, 203, 0.08);
+    }
+
+    .cos-brief-dl {
+      margin: 0;
+      display: grid;
+      gap: 10px;
+    }
+
+    .cos-brief-row {
+      display: grid;
+      grid-template-columns: 62px minmax(0, 1fr);
+      gap: 8px;
+      align-items: baseline;
+      font-size: 0.86rem;
+      line-height: 1.55;
+    }
+
+    .cos-brief-row dt {
+      font: 700 0.76rem/1.4 var(--sc-sans);
+      color: var(--sc-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .cos-brief-row dd {
+      margin: 0;
+      color: var(--sc-ink-deep);
+      word-break: break-word;
+    }
+
+    .cos-brief-note {
+      margin-top: 12px;
+      padding: 9px 11px;
+      border-radius: 7px;
+      background: var(--sc-wash);
+      border-left: 3px solid var(--sc-ink);
+      font-size: 0.8rem;
+      line-height: 1.55;
+      color: var(--sc-ink-deep);
+    }
+
+    /* T1-T5 梯度条 */
+    .cos-ladder {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .cos-tier {
+      border: 1px solid var(--sc-border);
+      border-radius: 8px;
+      padding: 8px 7px;
+      background: #f8f8fc;
+      opacity: 0.48;
+      transition: opacity 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+      min-width: 0;
+    }
+
+    .cos-tier--active {
+      opacity: 1;
+      border-color: var(--sc-ink);
+      background: #fff;
+      box-shadow: 0 3px 10px rgba(35, 28, 203, 0.1);
+    }
+
+    .cos-tier--standby {
+      opacity: 0.82;
+      border-style: dashed;
+      border-color: #b45309;
+      background: rgba(180, 83, 9, 0.04);
+    }
+
+    .cos-tier__code {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font: 700 0.76rem/1.2 var(--sc-mono);
+      color: var(--sc-ink);
+    }
+
+    .cos-tier__fam {
+      font: 700 0.65rem/1.1 var(--sc-mono);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    .cos-tier__fam--h {
+      background: rgba(14, 122, 95, 0.12);
+      color: #0e7a5f;
+    }
+
+    .cos-tier__fam--n {
+      background: rgba(35, 28, 203, 0.12);
+      color: var(--sc-ink);
+    }
+
+    .cos-tier__name {
+      margin-top: 4px;
+      font: 700 0.76rem/1.25 var(--sc-sans);
+      color: var(--sc-ink-deep);
+    }
+
+    .cos-tier__model {
+      margin-top: 2px;
+      font: 500 0.68rem/1.25 var(--sc-mono);
+      color: var(--sc-muted);
+      word-break: break-word;
+    }
+
+    /* 轨道流水线 */
+    .cos-tracks {
+      display: grid;
+      gap: 8px;
+    }
+
+    .cos-track {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+      padding: 10px 12px;
+      border: 1px solid var(--sc-border);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .cos-track--lead {
+      border-left: 3.5px solid var(--sc-ink);
+    }
+
+    .cos-track--worker {
+      border-left: 3.5px solid #0e7a5f;
+    }
+
+    .cos-track--critic {
+      border-left: 3.5px solid #b45309;
+    }
+
+    .cos-track__badge {
+      font: 700 0.74rem/1.2 var(--sc-mono);
+      padding: 4px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .cos-track__badge--lead {
+      background: rgba(35, 28, 203, 0.1);
+      color: var(--sc-ink);
+    }
+
+    .cos-track__badge--worker {
+      background: rgba(14, 122, 95, 0.11);
+      color: #0e7a5f;
+    }
+
+    .cos-track__badge--critic {
+      background: rgba(180, 83, 9, 0.11);
+      color: #b45309;
+    }
+
+    .cos-track__body {
+      min-width: 0;
+    }
+
+    .cos-track__role {
+      font: 700 0.86rem/1.35 var(--sc-sans);
+      color: var(--sc-ink-deep);
+    }
+
+    .cos-track__task {
+      font-size: 0.8rem;
+      line-height: 1.45;
+      color: var(--sc-muted);
+      margin-top: 2px;
+    }
+
+    .cos-track__meta {
+      text-align: right;
+      font: 600 0.72rem/1.35 var(--sc-mono);
+      color: var(--sc-muted);
+      white-space: nowrap;
+    }
+
+    /* 3. 成本–质量对比卡片 */
+    .cos-compare {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .cos-cmp-card {
+      border: 1px solid var(--sc-border);
+      border-radius: 10px;
+      padding: 13px 15px;
+      background: #fff;
+      min-width: 0;
+    }
+
+    .cos-cmp-card--baseline {
+      background: #fcfcfd;
+      border-style: dashed;
+    }
+
+    .cos-cmp-card--tiered {
+      background: linear-gradient(180deg, rgba(35, 28, 203, 0.045) 0%, #ffffff 100%);
+      border: 1.5px solid var(--sc-ink);
+    }
+
+    .cos-cmp-card__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .cos-cmp-card__title {
+      margin: 0;
+      font: 700 0.9rem/1.3 var(--sc-sans);
+      color: var(--sc-ink-deep);
+    }
+
+    .cos-cmp-tag {
+      font: 700 0.72rem/1.2 var(--sc-mono);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .cos-cmp-tag--warn {
+      background: rgba(200, 55, 45, 0.1);
+      color: #b42318;
+    }
+
+    .cos-cmp-tag--good {
+      background: rgba(14, 122, 95, 0.12);
+      color: #0e7a5f;
+    }
+
+    .cos-cmp-list {
+      margin: 0;
+      padding-left: 1.15em;
+      font-size: 0.83rem;
+      line-height: 1.58;
+      color: var(--sc-ink-deep);
+    }
+
+    .cos-cmp-list li {
+      margin-bottom: 5px;
+    }
+
+    .cos-cmp-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    .cos-redline {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: rgba(180, 83, 9, 0.07);
+      border-left: 3px solid #b45309;
+      font-size: 0.79rem;
+      line-height: 1.5;
+      color: #7c3a06;
+    }
+
+    /* 4. 工程护栏状态条 */
+    .cos-guardrails {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .cos-guard {
+      border: 1px solid var(--sc-border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      background: #fafafe;
+      min-width: 0;
+    }
+
+    .cos-guard__top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
+
+    .cos-guard__name {
+      font: 700 0.8rem/1.3 var(--sc-sans);
+      color: var(--sc-ink-deep);
+    }
+
+    .cos-guard__state {
+      font: 700 0.68rem/1.2 var(--sc-mono);
+      padding: 2px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .cos-guard__state--on {
+      background: rgba(14, 122, 95, 0.12);
+      color: #0e7a5f;
+    }
+
+    .cos-guard__state--watch {
+      background: rgba(35, 28, 203, 0.1);
+      color: var(--sc-ink);
+    }
+
+    .cos-guard__state--idle {
+      background: rgba(82, 80, 142, 0.1);
+      color: var(--sc-muted);
+    }
+
+    .cos-guard__detail {
+      margin: 0;
+      font-size: 0.77rem;
+      line-height: 1.48;
+      color: var(--sc-muted);
+    }
+
+    /* 5. 零-fork 独立质检与熔断演练区 */
+    .cos-drill {
+      border: 1.5px solid var(--sc-ink);
+      border-radius: 11px;
+      background: #fafafe;
+      padding: 15px 16px;
+    }
+
+    .cos-drill__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .cos-drill__actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .cos-btn {
+      appearance: none;
+      border: 1.5px solid var(--sc-ink);
+      background: #fff;
+      color: var(--sc-ink);
+      font: 600 0.82rem/1.2 var(--sc-sans);
+      padding: 8px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .cos-btn:hover,
+    .cos-btn:focus-visible {
+      background: var(--sc-wash);
+      outline: none;
+    }
+
+    .cos-btn--p1 {
+      border-color: #b45309;
+      color: #9a3412;
+    }
+
+    .cos-btn--p1:hover,
+    .cos-btn--p1[aria-pressed="true"] {
+      background: #b45309;
+      color: #fff;
+    }
+
+    .cos-btn--breaker {
+      border-color: #c8372d;
+      color: #b42318;
+    }
+
+    .cos-btn--breaker:hover,
+    .cos-btn--breaker[aria-pressed="true"] {
+      background: #c8372d;
+      color: #fff;
+    }
+
+    .cos-btn--reset {
+      border-color: var(--sc-border);
+      color: var(--sc-muted);
+    }
+
+    .cos-btn--reset:hover {
+      border-color: var(--sc-ink);
+      color: var(--sc-ink);
+    }
+
+    .cos-drill__stage {
+      background: #fff;
+      border: 1px solid var(--sc-border);
+      border-radius: 9px;
+      padding: 13px 14px;
+    }
+
+    .cos-drill__summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      padding-bottom: 9px;
+      border-bottom: 1px dashed var(--sc-border);
+    }
+
+    .cos-drill__verdict {
+      font: 700 0.88rem/1.35 var(--sc-sans);
+      color: var(--sc-ink-deep);
+    }
+
+    .cos-drill__pill {
+      font: 700 0.72rem/1.2 var(--sc-mono);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .cos-drill__pill--pass {
+      background: rgba(14, 122, 95, 0.12);
+      color: #0e7a5f;
+    }
+
+    .cos-drill__pill--rework {
+      background: rgba(180, 83, 9, 0.12);
+      color: #9a3412;
+    }
+
+    .cos-drill__pill--breaker {
+      background: rgba(200, 55, 45, 0.12);
+      color: #b42318;
+    }
+
+    .cos-timeline {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+    }
+
+    .cos-timeline__item {
+      display: grid;
+      grid-template-columns: 76px minmax(0, 1fr);
+      gap: 10px;
+      align-items: start;
+      padding: 8px 10px;
+      border-radius: 7px;
+      background: #f8f8fc;
+      font-size: 0.82rem;
+      line-height: 1.5;
+    }
+
+    .cos-timeline__item--alert {
+      background: rgba(180, 83, 9, 0.07);
+    }
+
+    .cos-timeline__item--danger {
+      background: rgba(200, 55, 45, 0.08);
+    }
+
+    .cos-timeline__item--ok {
+      background: rgba(14, 122, 95, 0.08);
+    }
+
+    .cos-timeline__tag {
+      font: 700 0.72rem/1.35 var(--sc-mono);
+      color: var(--sc-ink);
+      white-space: nowrap;
+    }
+
+    .cos-timeline__text {
+      color: var(--sc-ink-deep);
+      min-width: 0;
+      word-break: break-word;
+    }
+
+    .cos-timeline__text strong {
+      color: var(--sc-ink-deep);
+    }
+
+    /* 自定义任务定级试算条 */
+    .cos-calc {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #f6f6fb;
+      border: 1px dashed rgba(35, 28, 203, 0.28);
+      display: grid;
+      gap: 10px;
+    }
+
+    .cos-calc__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--sc-ink);
+    }
+
+    .cos-calc__controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 16px;
+      font-size: 0.8rem;
+      color: var(--sc-ink-deep);
+    }
+
+    .cos-calc__field {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .cos-calc__select {
+      height: 32px;
+      padding: 0 8px;
+      border-radius: 7px;
+      border: 1px solid rgba(35, 28, 203, 0.26);
+      background: #ffffff;
+      color: var(--sc-ink-deep);
+      font: 600 0.78rem/1.2 var(--sc-sans);
+    }
+
+    .cos-calc__check {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .cos-calc__check input {
+      accent-color: var(--sc-ink);
+      width: 15px;
+      height: 15px;
+      margin: 0;
+    }
+
+    .cos-calc__out {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px solid var(--sc-border);
+      font-size: 0.81rem;
+      line-height: 1.5;
+      color: var(--sc-ink-deep);
+    }
+
+    .cos-calc__result-text strong {
+      color: var(--sc-ink);
+    }
+
+    /* 响应式：平板与 390px 手机零横向溢出 */
+    @media (max-width: 960px) {
+      .cos-scenarios {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .cos-grid-main {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .cos-guardrails {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .cos-scenarios,
+      .cos-compare,
+      .cos-guardrails {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .cos-ladder {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .cos-ladder .cos-tier:last-child {
+        grid-column: 1 / -1;
+      }
+      .cos-track {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 6px;
+      }
+      .cos-track__meta {
+        text-align: left;
+      }
+      .cos-brief-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2px;
+      }
+      .cos-timeline__item {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 3px;
+      }
+      .cos-drill__actions {
+        width: 100%;
+      }
+      .cos-btn {
+        width: 100%;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body class="sc-body">
+  <header class="sc-topbar">
+    <div class="sc-topbar__inner">
+      <a class="sc-back" href="../index.html#projects/chief-of-staff">← 返回核心项目</a>
+      <div class="sc-mode-switch" role="group" aria-label="切换视图">
+        <button type="button" class="sc-mode-btn" data-sc-mode="app" aria-pressed="true">技能控制台</button>
+        <button type="button" class="sc-mode-btn" data-sc-mode="review" aria-pressed="false">设计与复盘</button>
+      </div>
+      <div class="sc-live-slot" data-live-slot="chief-of-staff">
+        <span class="sc-badge">简历展示版 · 交互模拟</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="sc-wrap">
+    <header class="sc-intro">
+      <div>
+        <p class="sc-kicker">CORE PROJECT 02 · Multi-Agent 编排与成本工程</p>
+        <h1 class="sc-title">总管技能（Chief-of-Staff）</h1>
+        <p class="sc-sub">单人指挥多个 AI 助手时的成本–质量调度中枢：按任务定级、强模型定样板、轻量模型批量执行，并用独立质检与熔断守住交付质量。</p>
+      </div>
+    </header>
+
+    <section class="sc-panel" data-sc-panel="app">
+      <div class="sc-window">
+        <div class="sc-window__chrome">
+          <div class="sc-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+          <span class="sc-window__title">Chief-of-Staff · 多模型能力梯度调度控制台</span>
+          <span>通用五级路由 · 交互模拟</span>
+        </div>
+        <div class="sc-window__body" id="chiefConsoleRoot">
+          <p>交互调度台初始化中……</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sc-panel" data-sc-panel="review" hidden>
+      <div class="case-main" style="padding: 12px 0 0;">
+        <section class="case-sec" id="why">
+          <div class="case-sec__head">
+            <span class="case-sec__num">01</span>
+            <h2 class="case-sec__title">为什么需要总管技能：成本与返工的工程两难</h2>
+          </div>
+          <p>单人同时调度多个 AI 编程与研究助手时，最常见的两个极端都会迅速失控：</p>
+          <div class="case-grid">
+            <article class="case-card">
+              <h3>极端一：全员继承高阶模型（额度黑洞）</h3>
+              <p>主会话直接把高阶模型配档原样继承给每个子 Agent，连批量格式化、固定脚本核验、按样板抄写子页都吃满高价推理与长思考，额度与等待时间同时飙升。</p>
+            </article>
+            <article class="case-card">
+              <h3>极端二：全员压到轻量模型（返工黑洞）</h3>
+              <p>让轻量模型直接做大仓库规划、高模糊度交互设计或跨模块重构，表面单次便宜，实际极易走偏、漏边界，连续返工后总消耗反而高于一次定调。</p>
+            </article>
+          </div>
+          <p>总管技能（Chief-of-Staff）把“听需求、定级、配模型、设门禁、派执行、独立验收”收口到唯一主控接口：用户只跟总管对话，总管按<strong>最小过线档位</strong>调度不同梯度的模型，用确定性的工程护栏换取稳定的交付质量。</p>
+        </section>
+
+        <section class="case-sec" id="tiers">
+          <div class="case-sec__head">
+            <span class="case-sec__num">02</span>
+            <h2 class="case-sec__title">四档任务定级与五级模型梯度（T1–T5）</h2>
+          </div>
+          <p>先给任务定级，再给每条执行轨道配模型；能不开子 Agent 的坚决不开，能打包合并的坚决不 1 项开 1 个线程。</p>
+          <div class="case-table-wrap">
+            <table class="case-table">
+              <thead>
+                <tr>
+                  <th>任务档位</th>
+                  <th>判定标准</th>
+                  <th>门禁与执行流程</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>S 档</strong></td>
+                  <td>问答、查资料、单文件小改</td>
+                  <td>免任务书、不开子 Agent，直接执行并自跑验证后交付。</td>
+                </tr>
+                <tr>
+                  <td><strong>M 档</strong></td>
+                  <td>单条有分量工作流（1 个模块 / 报告 / 页面）</td>
+                  <td>亮 ≤12 行任务书即开工 → 1 执行者 → 1 名零-fork 独立质检（常规 T3）。</td>
+                </tr>
+                <tr>
+                  <td><strong>L 档</strong></td>
+                  <td>≥2 条可并行工作流，或高风险改动</td>
+                  <td>亮任务书<strong>等用户确认</strong> → 逐轨配档（T4 定样板 + T2 批量并行）→ 分层质检 → 定向返工。</td>
+                </tr>
+                <tr>
+                  <td><strong>XL 档</strong></td>
+                  <td>跨天仓库级工程 / 单点极难架构攻坚</td>
+                  <td>拆成可独立交付的 L 档阶段，每阶段写 ≤25 行交接单开新会话接力，保缓存防衰减。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>五级模型能力梯度遵循<strong>“旗舰推理定调、轻量主力批量执行、工具档承接脚本”</strong>（常规云端定价中轻量档单价约为旗舰档的一半，且高思考深度会显著放大耗时，日常默认从标准高推理档起步）：</p>
+          <div class="case-table-wrap">
+            <table class="case-table">
+              <thead>
+                <tr>
+                  <th>梯度</th>
+                  <th>通用能力分层（实测平台参考档）</th>
+                  <th>定位</th>
+                  <th>典型角色与任务</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>T1</code></td>
+                  <td>极速工具档（例：Flash / Haiku / 4H Low-Med）</td>
+                  <td>极速批处理</td>
+                  <td>批量格式转换、固定校验脚本执行、模板填充、简单网页抓取</td>
+                </tr>
+                <tr>
+                  <td><code>T2</code></td>
+                  <td>轻量主力档（例：4H High / 高性价比编程档）</td>
+                  <td>日常执行主力</td>
+                  <td>边界清晰的单模块编码、多源核验、<strong>定好样板后的批量子页/图表</strong></td>
+                </tr>
+                <tr>
+                  <td><code>T3</code></td>
+                  <td>中阶推理档（例：4N Med / 中档推理模型）</td>
+                  <td>轻智核验</td>
+                  <td>总管纯调度收口、M 档独立质检、L 档中间关口与返工增量复验</td>
+                </tr>
+                <tr>
+                  <td><code>T4</code></td>
+                  <td>旗舰主控档（例：4N High / Pro / Opus 级）</td>
+                  <td>核心主控</td>
+                  <td>总管默认、大仓库拆单规划、首版设计系统与样板定调、L 档终审质检</td>
+                </tr>
+                <tr>
+                  <td><code>T5</code></td>
+                  <td>深度推理档（例：4N XHigh · 严控单点）</td>
+                  <td>严控单点诊断</td>
+                  <td>连续 2 轮失败后的根因诊断、极高难架构拍板（严禁常驻或批量派发）</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="case-sec" id="laws">
+          <div class="case-sec__head">
+            <span class="case-sec__num">03</span>
+            <h2 class="case-sec__title">三条实测工程铁律、真实落地案例与防失控护栏</h2>
+          </div>
+
+          <article class="case-pitfall">
+            <span class="case-pitfall__tag">铁律 01 · 先定样板，再降档量产</span>
+            <h3>1 名旗舰主控锁定设计系统与合同，其余同类项按 3~4 项打包给轻量主力</h3>
+            <p>面对多页面重构或成批图表生产，最忌让轻量模型各自摸索风格。正确做法是先由 1 名 T4 旗舰主控做出首版样板、样式变量与校验脚本并过检，再把剩余同类页面按 3~4 项打包交给 T2 轻量主力照样板并行量产，固定脚本核验交由 T1 批处理，兼顾一致性与成本。</p>
+          </article>
+
+          <article class="case-pitfall">
+            <span class="case-pitfall__tag">铁律 02 · 轻量模型能力红线</span>
+            <h3>只派“路径明确、样板已定、有确定验证命令”的活，绝不跨红线省小钱</h3>
+            <p>严禁让轻量模型承担大仓库架构拆解、高模糊度自由创意设计或跨模块耦合重构。一旦脱离明确契约，轻量模型容易在隐含约束上走偏；同时在派发书中硬性写明“子 Agent 禁止再派生子 Agent”，避免出现失控的递归派单树。</p>
+          </article>
+
+          <article class="case-pitfall">
+            <span class="case-pitfall__tag">铁律 03 · 5 分钟缓存保护与阶段交接替代中途压缩</span>
+            <h3>多 Agent 时主控禁切动态路由；长任务靠精简交接单开新会话，不靠中途压缩</h3>
+            <p>在多 Agent 并行场景下，主协调者若混用动态切模型路由会频繁清空 Prompt Cache；因此主线程固定稳定档位，搭配 <strong>8–12 步调研预算上限</strong> 与 <strong>Straggler Cancel（单轨卡死果断取消，避免拖超 5 分钟把主线程缓存等过期）</strong>。跨大阶段迭代时，不把单一会话拖到超长再中途压缩（既清缓存又丢代码细节），而是写一份 ≤25 行的阶段交接单（目标 + 已拍板决定 + 精确产物清单）开新会话接力。</p>
+          </article>
+
+          <article class="case-pitfall">
+            <span class="case-pitfall__tag">质检机制 · 零-fork 最小证据包与真实落地闭环</span>
+            <h3>如何避免零-fork 独立质检“信息不足误报”，并真实拦截 P0/P1 缺陷？</h3>
+            <p>M / L 档交付必过新开、零-fork 的独立质检：为了防止隔离会话因缺失背景而误报，总管严格按<strong>最小证据包（用户原话 + 确认任务书 + 精确 git diff + 实跑检查输出）</strong>投喂质检员，不塞臃肿历史聊天、不改代码、不放宽断言。例如在本作品集多子页重构中，通过该机制结合双视口真机检查，真实拦截了原话库检索重建 DOM 打断中文 IME、长样例短句旁路逻辑矛盾与跨页编号错标等 P0 缺陷，并定向返工、降档增量复验；若同一根因连败 2 轮，则立即熔断升级 T5 单点诊断或携 2~3 套方案交人拍板。</p>
+          </article>
+        </section>
+
+        <section class="case-sec" id="boundary">
+          <div class="case-sec__head">
+            <span class="case-sec__num">04</span>
+            <h2 class="case-sec__title">适用边界与简历展示说明</h2>
+          </div>
+          <div class="case-note">
+            <strong>透明边界声明：</strong>总管技能运行于本机多 Agent 工作流与规则体系中；本页「技能控制台」为纯前端交互式调度模拟器，用于向面试官直观演示四档定级、T1–T5 路由、护栏状态与独立质检熔断逻辑，不连接外部付费 API，也不编造未经核实的“节省 xx% 账单”数字。
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <footer class="sc-foot">
+      <a href="./second-brain.html">← 上一项：第二大脑</a>
+      <a href="./archive.html">下一项：张雪峰原话库 →</a>
+    </footer>
+  </main>
+
+  <script src="../js/live-endpoints.js"></script>
+  <script src="../js/showcase-shell.js"></script>
+  <script src="../js/case-chief-of-staff.js"></script>
+</body>
+</html>

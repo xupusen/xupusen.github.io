@@ -1,0 +1,992 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>张雪峰原话库 · 研究台体验与复盘 · 许璞森</title>
+  <meta name="description" content="多源公开知识档案工程：双库物理隔离、五级信度分层、时间点溯源、主动反拟人边界与本地 WebView2 研究台 / Agent Skill 交付。" />
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+  <link rel="stylesheet" href="../css/fonts.css" />
+  <link rel="stylesheet" href="../css/case-detail.css" />
+  <link rel="stylesheet" href="../css/showcase.css" />
+  <style>
+    /* 张雪峰原话库 · 桌面 WebView2 研究台仿真界面（延续主站钴蓝孔版系） */
+    .arc-sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .arc-app {
+      display: grid;
+      gap: 14px;
+      color: var(--sc-ink-deep);
+    }
+
+    .arc-toolbar {
+      display: grid;
+      gap: 10px;
+      padding: 13px 14px;
+      background: #fafafe;
+      border: 1px solid var(--sc-border);
+      border-radius: 10px;
+    }
+
+    .arc-search-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .arc-search-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 40px;
+      padding: 0 12px;
+      border: 1.5px solid rgba(35, 28, 203, 0.24);
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--sc-ink-deep);
+      font: 0.92rem/1.4 var(--sc-sans);
+    }
+
+    .arc-search-input:focus {
+      outline: 2px solid rgba(35, 28, 203, 0.22);
+      border-color: var(--sc-ink);
+    }
+
+    .arc-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1.5px solid var(--sc-ink);
+      background: #ffffff;
+      color: var(--sc-ink);
+      font: 600 0.84rem/1.25 var(--sc-sans);
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .arc-btn:hover,
+    .arc-btn:focus-visible {
+      background: var(--sc-wash);
+      outline: none;
+    }
+
+    .arc-btn--primary {
+      background: var(--sc-ink);
+      color: #ffffff;
+    }
+
+    .arc-btn--primary:hover,
+    .arc-btn--primary:focus-visible {
+      background: #1b15a8;
+      color: #ffffff;
+    }
+
+    .arc-btn--ghost {
+      border-color: rgba(35, 28, 203, 0.28);
+      color: var(--sc-ink-deep);
+    }
+
+    .arc-filter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+      flex-wrap: wrap;
+    }
+
+    .arc-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .arc-pill {
+      appearance: none;
+      border: 1px solid rgba(35, 28, 203, 0.22);
+      background: #ffffff;
+      color: var(--sc-ink-deep);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font: 600 0.8rem/1.3 var(--sc-sans);
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .arc-pill:hover,
+    .arc-pill:focus-visible {
+      border-color: var(--sc-ink);
+      background: var(--sc-wash);
+      outline: none;
+    }
+
+    .arc-pill[aria-pressed="true"] {
+      background: var(--sc-ink);
+      border-color: var(--sc-ink);
+      color: #ffffff;
+    }
+
+    .arc-tier-toggles {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
+      font-size: 0.78rem;
+      color: var(--sc-muted);
+    }
+
+    .arc-tier-fixed {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(35, 28, 203, 0.08);
+      color: var(--sc-ink);
+      font: 700 0.74rem/1.3 var(--sc-mono);
+    }
+
+    .arc-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      color: var(--sc-ink-deep);
+      font-weight: 600;
+      user-select: none;
+    }
+
+    .arc-toggle input {
+      accent-color: var(--sc-ink);
+      width: 15px;
+      height: 15px;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .arc-toggle--warn {
+      color: #9a3412;
+    }
+
+    .arc-quick-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--sc-border);
+      font-size: 0.79rem;
+    }
+
+    .arc-quick-label {
+      color: var(--sc-muted);
+      font-weight: 600;
+    }
+
+    .arc-quick-btn {
+      appearance: none;
+      border: 1px solid rgba(35, 28, 203, 0.16);
+      background: #ffffff;
+      color: var(--sc-ink);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font: 600 0.76rem/1.3 var(--sc-sans);
+      cursor: pointer;
+    }
+
+    .arc-quick-btn:hover,
+    .arc-quick-btn[aria-pressed="true"] {
+      background: var(--sc-ink);
+      border-color: var(--sc-ink);
+      color: #ffffff;
+    }
+
+    .arc-stat {
+      margin-left: auto;
+      color: var(--sc-muted);
+      font-size: 0.78rem;
+    }
+
+    .arc-stat strong {
+      color: var(--sc-ink);
+    }
+
+    /* 主体双栏：左侧命中列表 + 右侧上下文核查面板 */
+    .arc-split {
+      display: grid;
+      grid-template-columns: minmax(290px, 0.92fr) minmax(0, 1.22fr);
+      border: 1px solid var(--sc-border);
+      border-radius: 10px;
+      background: #ffffff;
+      overflow: hidden;
+    }
+
+    .arc-list-pane {
+      border-right: 1px solid var(--sc-border);
+      background: #fafafe;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .arc-pane-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      background: #ffffff;
+      border-bottom: 1px solid var(--sc-border);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--sc-ink-deep);
+    }
+
+    .arc-pane-head small {
+      font-weight: 500;
+      color: var(--sc-muted);
+      font-size: 0.75rem;
+    }
+
+    .arc-hits {
+      display: flex;
+      flex-direction: column;
+      max-height: 540px;
+      overflow-y: auto;
+    }
+
+    .arc-hit {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid rgba(35, 28, 203, 0.11);
+      border-left: 3.5px solid transparent;
+      padding: 12px 14px;
+      cursor: pointer;
+      display: grid;
+      gap: 5px;
+      color: var(--sc-ink-deep);
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .arc-hit:last-child {
+      border-bottom: 0;
+    }
+
+    .arc-hit:hover,
+    .arc-hit:focus-visible {
+      background: rgba(35, 28, 203, 0.045);
+      outline: none;
+    }
+
+    .arc-hit[aria-pressed="true"] {
+      background: rgba(35, 28, 203, 0.075);
+      border-left-color: var(--sc-ink);
+    }
+
+    .arc-hit__top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .arc-tier {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font: 700 0.71rem/1.25 var(--sc-mono);
+      white-space: nowrap;
+    }
+
+    .arc-tier--t0 {
+      background: rgba(14, 122, 95, 0.12);
+      color: #0e7a5f;
+    }
+
+    .arc-tier--t1 {
+      background: rgba(35, 28, 203, 0.11);
+      color: var(--sc-ink);
+    }
+
+    .arc-tier--t2 {
+      background: rgba(82, 80, 142, 0.13);
+      color: #423f7a;
+    }
+
+    .arc-tier--ref {
+      background: rgba(180, 83, 9, 0.12);
+      color: #9a3412;
+    }
+
+    .arc-tier--q {
+      background: rgba(200, 55, 45, 0.12);
+      color: #b42318;
+    }
+
+    .arc-domain-tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--sc-muted);
+      background: #ffffff;
+      border: 1px solid rgba(35, 28, 203, 0.16);
+      border-radius: 999px;
+      padding: 1px 7px;
+    }
+
+    .arc-stamp {
+      margin-left: auto;
+      font: 600 0.74rem/1.2 var(--sc-mono);
+      color: var(--sc-ink);
+      background: rgba(35, 28, 203, 0.08);
+      border-radius: 4px;
+      padding: 2px 6px;
+    }
+
+    .arc-hit__title {
+      font: 700 0.89rem/1.4 var(--sc-sans);
+      color: var(--sc-ink-deep);
+      overflow-wrap: anywhere;
+    }
+
+    .arc-hit__excerpt {
+      font-size: 0.81rem;
+      line-height: 1.55;
+      color: var(--sc-muted);
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
+      overflow-wrap: anywhere;
+    }
+
+    .arc-hit__source {
+      font-size: 0.73rem;
+      color: #6b689b;
+      overflow-wrap: anywhere;
+    }
+
+    .arc-app mark {
+      background: #fde68a;
+      color: #171574;
+      padding: 0 2px;
+      border-radius: 3px;
+    }
+
+    .arc-empty {
+      padding: 28px 18px;
+      text-align: center;
+      color: var(--sc-muted);
+      font-size: 0.86rem;
+      display: grid;
+      gap: 10px;
+      justify-items: center;
+    }
+
+    .arc-empty p {
+      margin: 0;
+    }
+
+    .arc-empty__sub {
+      font-size: 0.8rem;
+      color: #9a3412;
+    }
+
+    /* 右侧核查面板 */
+    .arc-detail-pane {
+      padding: clamp(14px, 2.2vw, 22px);
+      background: #ffffff;
+      min-width: 0;
+    }
+
+    .arc-inspector {
+      display: grid;
+      gap: 12px;
+    }
+
+    .arc-inspector__meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px 10px;
+      font-size: 0.78rem;
+      color: var(--sc-muted);
+    }
+
+    .arc-verify-pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #f6f6f3;
+      border: 1px solid var(--sc-border);
+      color: var(--sc-ink-deep);
+      font-weight: 600;
+      font-size: 0.74rem;
+    }
+
+    .arc-meta-sub {
+      overflow-wrap: anywhere;
+    }
+
+    .arc-inspector__title {
+      margin: 0;
+      font: 700 clamp(1.06rem, 2vw, 1.24rem)/1.38 var(--sc-serif);
+      color: var(--sc-ink);
+      overflow-wrap: anywhere;
+    }
+
+    .arc-inspector__premise {
+      margin: 0;
+      padding: 8px 11px;
+      border-radius: 7px;
+      background: #f6f6f3;
+      border-left: 3px solid var(--sc-ink);
+      font-size: 0.83rem;
+      line-height: 1.55;
+      color: var(--sc-ink-deep);
+    }
+
+    .arc-ctx-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      border-top: 1px solid var(--sc-border);
+    }
+
+    .arc-ctx-bar h3 {
+      margin: 0;
+      font: 700 0.88rem/1.3 var(--sc-sans);
+      color: var(--sc-ink-deep);
+    }
+
+    .arc-ctx-bar small {
+      font-weight: 500;
+      color: var(--sc-muted);
+    }
+
+    .arc-ctx-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .arc-step-btn,
+    .arc-expand-btn {
+      appearance: none;
+      border: 1px solid rgba(35, 28, 203, 0.24);
+      background: #ffffff;
+      color: var(--sc-ink);
+      border-radius: 6px;
+      height: 30px;
+      padding: 0 9px;
+      font: 600 0.78rem/1 var(--sc-sans);
+      cursor: pointer;
+    }
+
+    .arc-step-btn {
+      width: 30px;
+      padding: 0;
+      font-size: 1rem;
+    }
+
+    .arc-step-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .arc-step-btn:hover:not(:disabled),
+    .arc-expand-btn:hover {
+      background: var(--sc-wash);
+      border-color: var(--sc-ink);
+    }
+
+    .arc-ctx-static {
+      font-size: 0.76rem;
+      color: var(--sc-muted);
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: #f6f6f3;
+      border: 1px solid var(--sc-border);
+    }
+
+    .arc-subtabs {
+      display: inline-flex;
+      gap: 4px;
+      padding: 3px;
+      background: #f3f3fa;
+      border: 1px solid var(--sc-border);
+      border-radius: 8px;
+      width: fit-content;
+      max-width: 100%;
+      flex-wrap: wrap;
+    }
+
+    .arc-subtab {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--sc-muted);
+      border-radius: 6px;
+      padding: 6px 12px;
+      min-height: 32px;
+      font: 600 0.78rem/1.2 var(--sc-sans);
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .arc-subtab[aria-selected="true"] {
+      background: var(--sc-ink);
+      color: #ffffff;
+    }
+
+    .arc-skill-card {
+      display: grid;
+      gap: 10px;
+      padding: 12px 13px;
+      border-radius: 9px;
+      background: #fafafe;
+      border: 1px solid rgba(35, 28, 203, 0.2);
+    }
+
+    .arc-skill-card--blocked {
+      background: rgba(200, 55, 45, 0.05);
+      border-color: rgba(200, 55, 45, 0.34);
+    }
+
+    .arc-skill-cmd {
+      font: 600 0.75rem/1.45 var(--sc-mono);
+      color: var(--sc-ink);
+      background: #ffffff;
+      border: 1px solid var(--sc-border);
+      border-radius: 6px;
+      padding: 6px 9px;
+      overflow-wrap: anywhere;
+    }
+
+    .arc-skill-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 8px;
+    }
+
+    .arc-skill-step {
+      padding: 8px 10px;
+      border-radius: 7px;
+      background: #ffffff;
+      border: 1px solid rgba(35, 28, 203, 0.14);
+      font-size: 0.81rem;
+      line-height: 1.58;
+      color: var(--sc-ink-deep);
+    }
+
+    .arc-skill-step strong {
+      display: block;
+      margin-bottom: 2px;
+      color: var(--sc-ink);
+      font-size: 0.8rem;
+    }
+
+    .arc-skill-card--blocked .arc-skill-step strong {
+      color: #b42318;
+    }
+
+    .arc-timeline {
+      display: grid;
+      gap: 6px;
+      max-height: 290px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .arc-cue-ellipsis {
+      padding: 5px 10px;
+      font-size: 0.76rem;
+      color: var(--sc-muted);
+      background: #fafafe;
+      border: 1px dashed rgba(35, 28, 203, 0.18);
+      border-radius: 6px;
+      text-align: center;
+    }
+
+    .arc-cue {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      border: 1px solid transparent;
+      background: #fafafe;
+      border-radius: 8px;
+      padding: 9px 11px;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 10px;
+      align-items: baseline;
+      cursor: pointer;
+      color: var(--sc-muted);
+      font: 0.84rem/1.62 var(--sc-sans);
+    }
+
+    .arc-cue:hover,
+    .arc-cue:focus-visible {
+      border-color: rgba(35, 28, 203, 0.22);
+      outline: none;
+    }
+
+    .arc-cue[aria-current="true"] {
+      background: rgba(35, 28, 203, 0.075);
+      border-color: rgba(35, 28, 203, 0.34);
+      color: var(--sc-ink-deep);
+      font-weight: 500;
+    }
+
+    .arc-cue__time {
+      font: 700 0.75rem/1.4 var(--sc-mono);
+      color: var(--sc-muted);
+      white-space: nowrap;
+    }
+
+    .arc-cue[aria-current="true"] .arc-cue__time {
+      color: var(--sc-ink);
+    }
+
+    .arc-cue__body {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .arc-cue__hitflag {
+      display: inline-block;
+      margin-right: 6px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--sc-ink);
+      color: #ffffff;
+      font: 700 0.68rem/1.3 var(--sc-sans);
+      vertical-align: 1px;
+    }
+
+    .arc-guard-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .arc-guard-box {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--sc-border);
+      background: #fafafe;
+      font-size: 0.79rem;
+      line-height: 1.55;
+      color: var(--sc-ink-deep);
+    }
+
+    .arc-guard-box strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--sc-ink);
+      font-size: 0.8rem;
+    }
+
+    .arc-guard-box p {
+      margin: 0;
+    }
+
+    .arc-guard-box--warn {
+      background: rgba(200, 55, 45, 0.06);
+      border-color: rgba(200, 55, 45, 0.3);
+    }
+
+    .arc-guard-box--warn strong {
+      color: #b42318;
+    }
+
+    .arc-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--sc-border);
+    }
+
+    .arc-copy-toast {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #0e7a5f;
+      background: rgba(14, 122, 95, 0.1);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .arc-fallback-copy {
+      display: grid;
+      gap: 6px;
+      padding: 10px;
+      border-radius: 8px;
+      background: #f6f6f3;
+      border: 1px dashed var(--sc-border);
+      font-size: 0.78rem;
+      color: var(--sc-muted);
+    }
+
+    .arc-fallback-copy textarea {
+      width: 100%;
+      font: 0.78rem/1.5 var(--sc-mono);
+      color: var(--sc-ink-deep);
+      border: 1px solid var(--sc-border);
+      border-radius: 6px;
+      padding: 8px;
+      background: #ffffff;
+      resize: vertical;
+    }
+
+    .arc-inspector-empty {
+      padding: 36px 14px;
+      text-align: center;
+      color: var(--sc-muted);
+    }
+
+    .arc-review-wrap {
+      padding: 8px 0 0;
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    /* 响应式：平板与 390px 手机端零横向溢出 */
+    @media (max-width: 900px) {
+      .arc-split {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .arc-list-pane {
+        border-right: 0;
+        border-bottom: 1px solid var(--sc-border);
+      }
+      .arc-hits {
+        max-height: 290px;
+      }
+      .arc-guard-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .arc-search-row {
+        flex-wrap: wrap;
+      }
+      .arc-search-input {
+        flex: 1 1 100%;
+      }
+      .arc-pill,
+      .arc-quick-btn,
+      .arc-subtab {
+        min-height: 36px;
+      }
+      .arc-stat {
+        margin-left: 0;
+        width: 100%;
+      }
+      .arc-cue {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 3px;
+      }
+      .arc-actions .arc-btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body class="sc-body">
+  <header class="sc-topbar">
+    <div class="sc-topbar__inner">
+      <a class="sc-back" href="../index.html#projects/archive">← 返回核心项目</a>
+      <div class="sc-mode-switch" role="group" aria-label="切换视图">
+        <button type="button" class="sc-mode-btn" data-sc-mode="app" aria-pressed="true">研究台体验</button>
+        <button type="button" class="sc-mode-btn" data-sc-mode="review" aria-pressed="false">设计与复盘</button>
+      </div>
+      <div class="sc-live-slot" data-live-slot="archive">
+        <span class="sc-badge">简历展示版 · 自编合规示例</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="sc-wrap">
+    <header class="sc-intro">
+      <div>
+        <p class="sc-kicker">CORE PROJECT 03 · 数据治理、五级信度溯源与合规产品设计</p>
+        <h1 class="sc-title">张雪峰原话库（ZXF Knowledge Archive）</h1>
+        <p class="sc-sub">把“搜到一句话”拆成“前后文还原 + 五级信度分层 + 时效边界核验”，并主动采取第三人称档案研究视角而非角色扮演。</p>
+      </div>
+    </header>
+
+    <!-- 视图一：贴近本地 WebView2 研究台风格的简历展示版（默认激活） -->
+    <section class="sc-panel" data-sc-panel="app">
+      <div class="sc-window">
+        <div class="sc-window__chrome">
+          <div class="sc-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+          <span class="sc-window__title">ZXF Knowledge Archive · WebView2 桌面研究台（自编合规示例）</span>
+          <span>SQLite + JSONL · 第三人称视角</span>
+        </div>
+        <div class="sc-window__body" id="archiveWorkbenchRoot">
+          <p>研究台加载中……</p>
+        </div>
+        <template id="arcAppLinkTpl">
+          <a class="arc-btn arc-btn--ghost" href="../apps/archive.html">打开自定义文本检索演示 →</a>
+        </template>
+      </div>
+    </section>
+
+    <!-- 视图二：五段真实工程设计与复盘 -->
+    <section class="sc-panel" data-sc-panel="review" hidden>
+      <div class="arc-review-wrap">
+        <section class="case-sec" id="problem">
+          <div class="case-sec__head">
+            <span class="case-sec__num">01</span>
+            <h2 class="case-sec__title">痛点与初心：为什么普通搜索和“AI 扮演”都不靠谱？</h2>
+          </div>
+          <p>围绕专业选择、考研就业与志愿权衡，网络上流传着大量零散切片与“语录”。高三家长和大学生在查信息时，常会碰到三个问题：</p>
+          <ul>
+            <li><strong>断章取义</strong>：只看一句结论，不知道前面提问者的分数段、家庭背景和前提限制，很容易把针对特定人群的建议套错在自己身上。</li>
+            <li><strong>真伪混杂与时效过期</strong>：营销号拼凑语录、二手转述和本人原话混在一起；几年前的行业或招录判断放到 2026 年后也可能已经失效。</li>
+            <li><strong>直接做成“数字分身”存在伦理与幻觉风险</strong>：让大模型用第一人称模仿逝者回答新事件，既容易编造没说过的话，也缺乏最基本的边界感。</li>
+          </ul>
+          <p>因此，我决定把它做成一个<strong>可回溯上下文、严格区分信度等级、坚持第三人称档案分析</strong>的研究型知识系统。</p>
+        </section>
+
+        <section class="case-sec" id="architecture">
+          <div class="case-sec__head">
+            <span class="case-sec__num">02</span>
+            <h2 class="case-sec__title">系统架构：双库隔离 + 五级信度分层 + Agent 检索接口</h2>
+          </div>
+          <div class="case-grid">
+            <article class="case-card">
+              <h3>双库物理隔离</h3>
+              <p>仓库将「私有底本库」（原始音频、未脱敏逐字稿、提炼草稿）与「公开结构化库」（脱敏后的结构化条目、出处索引、合理短引文与低权重线索池）分目录隔离，并通过版本控制规则拦截私有目录，打包桌面版时也不携带私有底本。</p>
+            </article>
+            <article class="case-card">
+              <h3>结构化入库流水线与 SQLite FTS5 检索</h3>
+              <p>原始字幕经切句、起止时间戳对齐与专指简称/合称消歧（避免泛词或“清北”类合称误挂）写入规范化 JSONL，同步构建 5 张 SQLite FTS5 全文索引表（涵盖 10 类主题与 858 个实体词典）。本机 23,858 条归档证据全文检索实测约 <strong>4 ms</strong>（毫秒级响应），并支持公开只读模式（<code>mode=ro</code> + <code>query_only=ON</code>）下 fail-closed 禁用全部写入与私库接口。</p>
+            </article>
+          </div>
+
+          <div class="case-table-wrap">
+            <table class="case-table">
+              <thead>
+                <tr>
+                  <th>信度层级</th>
+                  <th>数据来源定义</th>
+                  <th>引用与检索约束</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>TIER_0</code></td>
+                  <td>官方发布与正式出版物一级材料</td>
+                  <td>高权重，附出处与年份，可直接溯源引用</td>
+                </tr>
+                <tr>
+                  <td><code>TIER_1</code></td>
+                  <td>带起始时间戳与声纹比对字段的录屏原话记录</td>
+                  <td>可展开上下文复核；区分“有时间戳”与“已逐条人工核实”</td>
+                </tr>
+                <tr>
+                  <td><code>TIER_2</code></td>
+                  <td>权威媒体专访转述 / 社区整理线索</td>
+                  <td>强制标注转述或待一手核验属性，不冒充逐字原音</td>
+                </tr>
+                <tr>
+                  <td><code>REF_UNVERIFIED</code></td>
+                  <td>低权重候选线索池（默认检索权重 0.2）</td>
+                  <td>默认检索不召回，严禁当作本人原话背书</td>
+                </tr>
+                <tr>
+                  <td><code>QUARANTINE_SUSPECT</code></td>
+                  <td>疑似营销号伪造与断章取义隔离区</td>
+                  <td>用于反向辟谣核查，不进入正面建议输出</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>除本地 Web 研究台外，我还封装了面向 AI 助手的结构化检索命令行与 Agent Skill：助手必须先调用本地结构化查询接口，按四段式输出<strong>① 条件匹配与既往逻辑（附出处与信度）→ ② 观点演变与反例边界 → ③ 当前时代/政策时效提醒 → ④ 多元视角平衡提示</strong>；若无核验命中，强制诚实告知未收录，禁止脑补。</p>
+        </section>
+
+        <section class="case-sec" id="pitfalls">
+          <div class="case-sec__head">
+            <span class="case-sec__num">03</span>
+            <h2 class="case-sec__title">踩过的真坑与合规边界取舍</h2>
+          </div>
+
+          <article class="case-pitfall">
+            <span class="case-pitfall__tag">取舍 01 · 主动反拟人边界</span>
+            <h3>不把法律条文当噱头，把“第三人称与未决状态”做成产品硬规则</h3>
+            <p>涉及逝者公开资料时，项目主动采取第三人称档案研究视角，放弃了最容易博眼球的“AI 角色扮演”路线：只基于已收录记录整理既往观点和前提边界，不克隆声音、不模仿口头禅、不替其点评 2026 年 3 月之后的新事件。同时在核查表里诚实保留未决状态——例如早期 123 条核查记录中有 106 条标为待核实，宁可留白也不把“带时间戳”包装成“100% 核实通过”。</p>
+          </article>
+
+          <article class="case-pitfall">
+            <span class="case-pitfall__tag">取舍 02 · 公开网页演示的零侵权与零音频约束</span>
+            <h3>在线演示完全剥离真人语料，用自编合规示例演示核心交互</h3>
+            <p>为了让访客能直观体验“关键词命中 → 跳转时间点 → 展开前后文 → 核对信度与时效 → 预览 Agent Skill 四段式输出 → 带出处复制引用”的核心设计，又不对外分发任何受版权或肖像权约束的真人录音/原文，本页研究台与独立自定义检索演示页全部采用自编升学方法论/教程示例与虚构时间戳，绝不收录真人原话或音频。</p>
+          </article>
+        </section>
+
+        <section class="case-sec" id="deliverables">
+          <div class="case-sec__head">
+            <span class="case-sec__num">04</span>
+            <h2 class="case-sec__title">真实交付形态与最新数据口径说明</h2>
+          </div>
+          <ul>
+            <li><strong>本地研究台、绿色桌面版与自动化测试</strong>：本地极简 5 栏 Web 研究台配套展开式来源登记表，可通过构建脚本一键打包为基于 Windows 原生 WebView2 的免安装桌面程序（双击即开、关窗退出、不含私有底本），同时导出 Obsidian 兼容 Markdown 知识库；仓库含 <strong>14 个测试文件 / 64 个自动化测试函数</strong>（含证据归属与简称消歧回归）。</li>
+            <li><strong>最新口径透明声明（2026-12-18）</strong>：本机公开研究库当前实测含 <strong>1,463 条来源记录、23,858 条归档证据</strong>（亲口原声 23,166、媒体报道 471、他人整理 171、AI 归纳 17、脱敏连麦 32、隔离待查 1）、<strong>287 篇条件决策框架（CCDR，95 篇通过 ≥2 条原声锚点复核）</strong>、<strong>123 条语录核验</strong>（已定级 17、待核验 106）与 <strong>858 个实体</strong>（393 专业、446 高校、12 就业赛道）。需要诚实说明：含时间戳不等于已逐条人工核听全部音视频，106/123 条语录核验仍保留待定状态；公开网站不包含任何真人引语、音频或私有底本。</li>
+          </ul>
+        </section>
+
+        <section class="case-sec" id="demo">
+          <div class="case-sec__head">
+            <span class="case-sec__num">05</span>
+            <h2 class="case-sec__title">独立自定义文本检索演示</h2>
+          </div>
+          <div class="case-note">
+            若想体验“粘贴自己的文本做本地即时检索”，也可打开独立自定义文本检索演示页（同样为纯浏览器运行，零真人语料、零音频）。
+          </div>
+          <div class="case-actions">
+            <a class="case-btn" href="../apps/archive.html">打开自定义文本检索演示 →</a>
+            <a class="case-btn case-btn--ghost" href="../index.html#projects/archive">回到作品页定位</a>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <footer class="sc-foot">
+      <a href="./chief-of-staff.html">← 上一项：总管技能（Chief-of-Staff）</a>
+      <a href="./publisher.html">下一项：自有发布台（own-publisher）→</a>
+    </footer>
+  </main>
+
+  <script src="../js/live-endpoints.js"></script>
+  <script src="../js/showcase-shell.js"></script>
+  <script src="../js/case-archive.js"></script>
+</body>
+</html>

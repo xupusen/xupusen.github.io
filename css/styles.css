@@ -2434,6 +2434,22 @@ summary:focus-visible {
   gap: 6px;
 }
 
+.chat__chips.is-compact {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  scrollbar-width: thin;
+}
+
+.chat__chips.is-compact .chip {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.sec-lede {
+  text-wrap: balance;
+}
+
 .chip {
   padding: 5px 11px;
   border-radius: 999px;

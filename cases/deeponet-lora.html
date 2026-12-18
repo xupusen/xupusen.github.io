@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>物理约束 DeepONet 等预算低秩微调 · 科研专题 · 许璞森</title>
+  <meta name="description" content="硕士课题研究（成稿待投稿）：物理约束 DeepONet 跨物性等预算低秩微调中的 Branch–Trunk 参数分配规律与受控实证。" />
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+  <link rel="stylesheet" href="../css/fonts.css" />
+  <link rel="stylesheet" href="../css/case-detail.css" />
+</head>
+<body class="case-doc">
+  <header class="case-bar">
+    <div class="case-bar__inner">
+      <a class="case-back" href="../index.html#research">← 返回科研</a>
+      <nav class="case-bar__nav" aria-label="章节跳转">
+        <a href="#question">科学问题</a>
+        <a href="#design">受控实验设计</a>
+        <a href="#findings">核心发现</a>
+        <a href="#physics">物理闭环与边界</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="case-main">
+    <header class="case-hero">
+      <p class="case-kicker">Research Note · 计算数学硕士课题（成稿待投稿）</p>
+      <h1 class="case-title">PI-DeepONet 低秩微调中的 Branch–Trunk 参数分配规律</h1>
+      <p class="case-lead">当偏微分方程的黏度或扩散系数偏离源工况时，预训练神经算子直接外推会显著失准。本文在严格相等的低秩（LoRA）可训练参数预算下（约占两子网络线性层权重的 5%），跨一维与二维四类周期演化方程共 20 个偏离源目标工况系统检验 Branch 与 Trunk 的五种分配比例，揭示了“单侧失效方向跨维反转”与“均衡分配 α=0.5 的极小极大稳健性”。</p>
+      <dl class="case-meta">
+        <div class="case-meta__item">
+          <dt>研究状态</dt>
+          <dd>硕士课题成稿修订阶段（2026-12，待投稿）</dd>
+        </div>
+        <div class="case-meta__item">
+          <dt>受控基准规模</dt>
+          <dd>4 类周期 PDE（20 个非源工况）× 5 种分配 × 3 独立源模型</dd>
+        </div>
+        <div class="case-meta__item">
+          <dt>核心默认策略</dt>
+          <dd>固定约 5% 低秩预算下优先均衡分配 α=0.5（单工况约 26 KiB）</dd>
+        </div>
+      </dl>
+      <div class="case-note">
+        口径说明：以下数字与边界均核对自本人硕士课题 2026 年 12 月最新手稿（待投稿），仅在对应的周期标量演化方程、源系数 0.03、MLP 骨架周期编码 DeepONet 与无标签拟谱物理损失设定下成立，文末明确列出退化边界与统计口径。
+      </div>
+    </header>
+
+    <section class="case-sec" id="question">
+      <div class="case-sec__head">
+        <span class="case-sec__num">01</span>
+        <h2 class="case-sec__title">科学问题：无标签微调时，有限预算到底该给 Branch 还是 Trunk？</h2>
+      </div>
+      <p>DeepONet 将偏微分方程的解算子分解为 <strong>Branch 网络</strong>（将输入初值映射为展开系数）与 <strong>Trunk 网络</strong>（构造时空基函数）的内积。当方程的黏度或扩散系数跨越一个量级时，系统常经历显著流态跃迁（例如从均匀消散跃迁为迷宫状相分离，或从快速均匀化跃迁为高 Péclet 涡旋细丝），源模型直接外推会严重失真。</p>
+      <p>利用控制方程残差做<strong>无标签物理约束低秩微调（LoRA）</strong>可在不重新生成高精度参考解的前提下完成跨工况适配。然而现有迁移方案有的只更新 Branch、有的同时微调两侧，此前缺乏在<strong>严格相等参数预算</strong>下跨一维与二维系统的受控实证——盲目选错单侧子网络究竟会付出多大代价？</p>
+    </section>
+
+    <section class="case-sec" id="design">
+      <div class="case-sec__head">
+        <span class="case-sec__num">02</span>
+        <h2 class="case-sec__title">受控实验设计与模型架构</h2>
+      </div>
+      <p>为将“空间维度效应”与“方程线性/非线性特征”解耦，课题选取 2 个一维 + 2 个二维共 4 类周期标量演化方程（另设一维周期线性输运–扩散作为同维对照），全部在源系数 <code>0.03</code> 下独立监督训练 3 个源模型，冻结源权重与偏置后仅通过无标签拟谱物理约束损失更新低秩增量。</p>
+
+      <div class="case-table-wrap">
+        <table class="case-table">
+          <thead>
+            <tr>
+              <th>维度</th>
+              <th>控制方程</th>
+              <th>方程性质</th>
+              <th>低秩预算与测试范围</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1D</td>
+              <td>黏性 Burgers</td>
+              <td>非线性（对流陡化）</td>
+              <td>5 档等预算（1.25% / 2.5% / 5% 主预算 6,537 参数 / 10% / 20%），目标系数 0.005–0.1</td>
+            </tr>
+            <tr>
+              <td>1D</td>
+              <td>Allen–Cahn 相场</td>
+              <td>非线性（跨阈值相分离）</td>
+              <td>同上 5 档等预算，跨线性失稳阈值 νc ≈ 0.025</td>
+            </tr>
+            <tr>
+              <td>2D</td>
+              <td>胞状涡旋输运–扩散</td>
+              <td>线性（平流拉伸细丝）</td>
+              <td>聚焦 5% 主预算（7,424 参数，占全模型 5.0%），Péclet 数跨越 12–120</td>
+            </tr>
+            <tr>
+              <td>2D</td>
+              <td>二维 Allen–Cahn</td>
+              <td>非线性（迷宫状反相畴）</td>
+              <td>聚焦 5% 主预算（7,424 参数），64×64 精细网格独立场与自由能检验</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <figure class="case-figure">
+        <img src="../art/deeponet-arch.png" alt="周期编码 DeepONet 等预算低秩微调架构与一维、二维主预算逐层秩分配图" loading="lazy" />
+        <figcaption><strong>图 1 · 等预算低秩分配架构与逐层秩配置：</strong>(a)(b) 冻结源网络、低秩增量注入与无标签拟谱物理损失流程；(c)(d) 1D 主预算（6,537 参数）与 2D 主预算（7,424 参数）下 5 种 Branch 参数占比 α ∈ {0, 0.25, 0.5, 0.75, 1} 的非负整数逐层秩配置（通过两步整数秩搜索严格对齐总参数量）。</figcaption>
+      </figure>
+    </section>
+
+    <section class="case-sec" id="findings">
+      <div class="case-sec__head">
+        <span class="case-sec__num">03</span>
+        <h2 class="case-sec__title">核心量化发现（附统计口径）</h2>
+      </div>
+      <p>由于不同方程与系数下基准误差跨越多量级，综合评价采用无量纲 Dolan–Moré 性能比 <code>r(α) = Ē(α) / E*</code>（其中 <code>Ē(α)</code> 为同一方程/系数/预算条件下跨优化种子与 3 个独立源模型的汇总相对 L² 误差，<code>E*</code> 为该条件下 5 种分配中的最优误差，<code>r = 1.0</code> 表示最优），并在一维上按实验前锁定判据检验主结论。</p>
+
+      <figure class="case-figure">
+        <img src="../art/deeponet-hero.png" alt="跨物性外推中的两层受限：二维 Allen-Cahn 场重构对比及一维、二维单侧失效方向反转曲线" />
+        <figcaption><strong>图 2 · 代表性精细场重构与单侧失效方向反转：</strong>(a) 2D Allen–Cahn（ν=0.005，源系数 0.03）代表初值末态场（t=1.0）与逐点绝对误差对比：直接外推（ε=0.685）丢失相分离结构，纯 Branch（α=1，ε=0.525）误差显著偏高，均衡分配（α=0.5，ε=0.234）恢复相畴结构；(b)–(d) 逐时刻空间相对误差显示：1D Burgers 主体时段与时间平均最差为纯 Trunk（α=0），而两类 2D 方程最差反转为纯 Branch（α=1），均衡 α=0.5 在两个相反方向上均贴近下沿。注：1D 图例中 <code>α=1*</code> 表示在 6,537 参数的整数秩对齐约束下，Trunk 输入层保留秩 3，实际 Branch 占比为 94.0%（见图 1c）。</figcaption>
+      </figure>
+
+      <div class="case-grid">
+        <article class="case-card">
+          <h3>均衡分配 α=0.5 跨 20 工况极小极大最稳健</h3>
+          <p>在 5% 主预算的 <strong>20 个偏离源目标工况</strong>（1D 每方程 6 个、2D 每方程 4 个）上，均衡分配 α=0.5 在 <strong>9/20</strong> 个工况取得五种方案最低平均误差且<strong>从未出现最高误差</strong>；以各工况最低平均误差为基准，均衡分配跨全部 20 工况的最大相对误差增幅仅 <strong>16.64%</strong>（最大绝对差值 2.74 个百分点），远低于其余四档的 <strong>28.67%–168.88%</strong>（二维双优化种子合并后为 <strong>15.83%</strong> 对 18.42%–174.59%）。相比直接外推，四类方程平均误差分别降低 <strong>73.6%（1D Burgers）、90.3%（1D AC）、64.2%（2D 涡旋）与 78.1%（2D AC）</strong>；一维冻结 Trunk 输入层的严格单侧对照（6,656 参数）中，均衡分配在全部 <strong>12/12</strong> 工况均误差最低（108 组配对运行占 96 组）。</p>
+        </article>
+        <article class="case-card">
+          <h3>单侧失效方向跨维反转与正交投影机理解释</h3>
+          <p>主实验中，12 个一维工况有 <strong>11/12</strong> 以仅更新 Trunk（α=0）平均误差最高，8 个二维工况则 <strong>8/8 全部</strong>以仅更新 Branch（α=1）平均误差最高。通过向源 Trunk 基函数空间作正交投影，计算冻结 Trunk 时的理论误差下界 <code>R_T</code>：二维涡旋输运–扩散（κ=0.01）下 <code>R_T = 11.83%</code>，已高于仅更新 Trunk 的实际验证误差（10.92%），从基函数子空间角度解释了为何二维偏离工况不能仅靠调整展开系数拟合，而必须允许 Trunk 更新时空基函数。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="case-sec" id="physics">
+      <div class="case-sec__head">
+        <span class="case-sec__num">04</span>
+        <h2 class="case-sec__title">物理闭环检验、实用策略与适用边界</h2>
+      </div>
+      <ul>
+        <li><strong>相场自由能单调耗散与场结构修复</strong>：在二维 Allen–Cahn（ν=0.005）测试集统计（每个源模型 3,200 个相邻采样区间）中，均衡分配 α=0.5 将违背自由能单调下降的上升区间数由直接外推的 <strong>2,610.0</strong> 与纯 Branch 的 <strong>1,080.0</strong> 降至 <strong>1.0</strong>（384 条预测轨迹中 383 条无上升），代表初值全时空相对误差由 51.1%（直接外推）/ 38.5%（纯 Branch）降至 17.0%。</li>
+        <li><strong>轻量存储与无损推理合并</strong>：共享源模型时，单个目标工况只需保存 6,537 个单精度低秩参数（约 <strong>26 KiB</strong>，全参数微调为 518 KiB）；推理前低秩增量 <code>(1/r)BA</code> 可直接线性合并回原权重矩阵，不改变原网络结构。</li>
+        <li><strong>明确退化边界与实验局限</strong>：在预算降至 <strong>1.25%</strong>（1,536 参数）时受整数秩截断影响（均衡档 Trunk 前两层秩归零），α=0.25 优于均衡分配；固定训练至 <strong>2,000 轮</strong>时四个一维工况按最大相对增幅 α=0.25（4.64%）低于均衡分配（15.38%），按最大百分点差值仍以均衡分配（0.43 pp）更优；低黏度 1D Burgers（μ=0.005）波数 5–12 平均预测能量仅占参考解 <strong>7.2%</strong>。当前结论限定于周期标量演化方程、源系数 0.03、MLP 骨架周期编码 DeepONet 与无标签拟谱物理损失范围内。</li>
+      </ul>
+    </section>
+
+    <footer class="case-foot">
+      <a href="../index.html#research">← 返回科研</a>
+      <a href="../index.html#projects">查看五大核心项目 →</a>
+    </footer>
+  </main>
+</body>
+</html>
