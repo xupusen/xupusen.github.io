@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>岗位偏好 · 拉权重，看哪个岗位跑第一</title>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+    <style>
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          15px/1.65 "Segoe UI",
+          "Microsoft YaHei",
+          sans-serif;
+      }
+      header,
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header {
+        padding: 12px max(4%, (100% - 1280px)/2);
+        border-bottom: 1px solid var(--line);
+        flex-wrap: nowrap;
+      }
+      header strong {
+        font-size: 19px;
+      }
+      header a {
+        margin-left: auto;
+        color: inherit;
+        text-decoration: none;
+        white-space: nowrap;
+        font-size: 13px;
+      }
+      header a:hover {
+        text-decoration: underline;
+      }
+      main {
+        width: min(92%, 1280px);
+        margin: 30px auto 60px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0 0 14px;
+      }
+      h2 {
+        font-size: 19px;
+      }
+      small {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      button,
+      select,
+      input,
+      textarea {
+        color: inherit;
+        font: inherit;
+        border: 1px solid var(--line);
+        background: var(--paper);
+        border-radius: 6px;
+        padding: 8px 13px;
+        max-width: 100%;
+      }
+      button,
+      select,
+      summary,
+      input[type="range"] {
+        cursor: pointer;
+      }
+      button:hover,
+      select:hover {
+        border-color: var(--accent);
+      }
+      button.on,
+      button.primary {
+        background: var(--accent);
+        color: var(--paper);
+        border-color: var(--accent);
+      }
+      textarea {
+        resize: vertical;
+        width: 100%;
+      }
+      input[type="range"] {
+        width: 100%;
+        padding: 0;
+        accent-color: var(--accent);
+        margin: 8px 0;
+      }
+      svg {
+        display: block;
+        width: 100%;
+      }
+      @media (max-width: 720px) {
+        header {
+          gap: 6px;
+          font-size: 12px;
+        }
+        header strong {
+          font-size: 15px;
+        }
+        header a {
+          font-size: 12px;
+        }
+        main {
+          margin-top: 18px;
+        }
+        .row {
+          gap: 7px;
+        }
+        body {
+          font-size: 14px;
+        }
+        button,
+        select {
+          padding: 8px 10px;
+        }
+      }
+
+      :root {
+        --ink: #242440;
+        --bg: #f4f4fa;
+        --paper: white;
+        --accent: #5740c6;
+        --muted: #63627b;
+        --line: #deddea;
+      }
+      header {
+        background: #fff;
+      }
+      header strong {
+        color: var(--accent);
+      }
+      main {
+        max-width: 1070px;
+      }
+      h1 {
+        font-size: clamp(27px, 3.6vw, 44px);
+        letter-spacing: -1px;
+        margin: 0;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 36% 1fr;
+        gap: 24px;
+        margin-top: 25px;
+        align-items: start;
+      }
+      aside,
+      details {
+        background: white;
+        border-radius: 20px;
+        padding: 22px;
+        box-shadow: 0 5px 22px #24244008;
+        border: 1px solid var(--line);
+      }
+      aside {
+        padding: 26px;
+      }
+      label {
+        display: block;
+        margin-top: 16px;
+      }
+      output {
+        float: right;
+        color: var(--accent);
+        font: bold 18px Consolas;
+      }
+      details {
+        margin-top: 12px;
+      }
+      details:first-child {
+        border: 2px solid #7865dc;
+        margin-top: 0;
+      }
+      summary {
+        list-style: none;
+        display: grid;
+        grid-template-columns: 42px 1fr auto;
+        align-items: center;
+        gap: 12px;
+      }
+      summary::-webkit-details-marker {
+        display: none;
+      }
+      summary b {
+        display: block;
+        font-size: 18px;
+      }
+      summary strong {
+        color: var(--accent);
+        font: bold 28px Consolas;
+      }
+      summary i {
+        background: #edeafd;
+        color: var(--accent);
+        text-align: center;
+        font: bold 16px/42px Consolas;
+        border-radius: 14px;
+      }
+      details:first-child i {
+        background: #d7f8c4;
+        color: #225533;
+      }
+      .bar {
+        display: flex;
+        gap: 3px;
+        height: 7px;
+        border-radius: 8px;
+        overflow: hidden;
+        margin-top: 16px;
+        background: #f3f2f8;
+      }
+      .dot {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        margin-right: 8px;
+      }
+      .detail {
+        padding-top: 14px;
+        margin-top: 14px;
+        border-top: 1px dashed var(--line);
+        font-size: 14px;
+      }
+      .detail div {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        margin-top: 9px;
+      }
+      #reset {
+        margin-left: auto;
+        border-radius: 24px;
+        font-size: 13px;
+      }
+      @media (max-width: 760px) {
+        .grid {
+          grid-template-columns: 1fr;
+          gap: 12px;
+        }
+        #sliders {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 0 18px;
+        }
+        aside,
+        details {
+          padding: 16px;
+        }
+        summary b {
+          font-size: 15px;
+        }
+        summary strong {
+          font-size: 22px;
+        }
+        summary {
+          gap: 8px;
+        }
+        summary small {
+          font-size: 12px;
+        }
+        .detail div {
+          font-size: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong>岗位偏好</strong><span>调权重 · 排岗位优先级</span
+      ><a href="../index.html#projects">← 返回核心项目</a>
+    </header>
+
+    <main>
+      <h1>挑工作，你最不肯让步的是哪一项？</h1>
+      <small
+        >说明：调研 RecruitOps
+        等开源求职工具后，我独立编写了这个纯前端六维加权打分原型。以下公司、岗位与单项评分均为虚构示例，拉拉滑块随便试。</small
+      >
+      <div class="grid">
+        <aside>
+          <div class="row">
+            <b>六项偏好权重</b><button id="reset">恢复均衡</button>
+          </div>
+          <div id="sliders"></div>
+          <small id="hint"></small>
+        </aside>
+        <div>
+          <div id="result"></div>
+          <p>
+            <small
+              >点任意岗位卡片展开明细：彩条每段长度代表单项贡献，总分四舍五入保留一位小数。</small
+            >
+          </p>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+
+      const labels = ["薪酬", "成长", "通勤", "稳定", "兴趣", "作息"];
+      const colors = [
+        "#6352cf",
+        "#13a18a",
+        "#ed9845",
+        "#4f8ed7",
+        "#de6483",
+        "#a173ce",
+      ];
+      const jobs = [
+        ["数据产品实习生", "云桥数科 · 混合办公，带教细致", [82, 94, 81, 70, 92, 73]],
+        ["计算与研究助理", "林间实验室 · 步行十分钟到岗", [60, 87, 99, 72, 94, 77]],
+        ["商业分析实习生", "行舟零售 · 弹性打卡，节奏平稳", [69, 70, 72, 94, 78, 98]],
+        ["后端开发实习生", "舟帆云 · 薪资给得足，园区班车", [99, 96, 60, 76, 74, 61]],
+        ["测试开发实习生", "新叶软件 · 固定双休，少临时加班", [78, 69, 77, 98, 60, 91]],
+      ];
+      const inputs = labels.map((label, i) => {
+        const el = document.createElement("label");
+        el.innerHTML =
+          '<span class="dot" style="background:' +
+          colors[i] +
+          '"></span>' +
+          label +
+          '<output></output><input type="range" min="0" max="100" value="50">';
+        $("sliders").append(el);
+        const input = el.lastChild;
+        input.style.accentColor = colors[i];
+        input.oninput = rank;
+        return input;
+      });
+      function rank() {
+        const weights = inputs.map((input) => +input.value);
+        const total = weights.reduce((s, v) => s + v, 0);
+        inputs.forEach((el, i) => (el.previousSibling.value = weights[i]));
+        $("hint").textContent = total
+          ? "每项 0–100，按占总权重的比例折算得分；全拉到 0 时自动按六项等权计算。"
+          : "六项都拉到了 0，目前暂按等权计算，随便拉起一项就能看排序变化。";
+        const shares = weights.map((v) => (total ? v / total : 1 / 6));
+        const open = Array.from(
+          document.querySelectorAll("details[open]"),
+          (el) => el.dataset.job,
+        );
+        const first = !$("result").children.length;
+        $("result").replaceChildren();
+        const sorted = jobs
+          .map(([name, desc, points]) => {
+            const values = points.map((v, i) => v * shares[i]);
+            return {
+              name,
+              desc,
+              points,
+              values,
+              score: values.reduce((s, v) => s + v, 0),
+            };
+          })
+          .sort((a, b) => b.score - a.score);
+        sorted.forEach(({ name, desc, points, values, score }, j) => {
+          const el = document.createElement("details");
+          el.dataset.job = name;
+          el.open = first ? j === 0 : open.includes(name);
+          el.innerHTML =
+            "<summary><i>0" +
+            (j + 1) +
+            "</i><div><b>" +
+            name +
+            "</b><small>" +
+            desc +
+            "　⌄</small></div><strong>" +
+            score.toFixed(1) +
+            '</strong></summary><div class="detail"><small>单项分 × 权重占比 = 实得加分 · 扣分为距该项满分的折算差额</small>' +
+            labels
+              .map(
+                (label, i) =>
+                  '<div><span><span class="dot" style="background:' +
+                  colors[i] +
+                  '"></span>' +
+                  label +
+                  " " +
+                  points[i] +
+                  " × " +
+                  (shares[i] * 100).toFixed(1) +
+                  "%</span><span>加 " +
+                  values[i].toFixed(1) +
+                  "　扣 " +
+                  ((100 - points[i]) * shares[i]).toFixed(1) +
+                  "</span></div>",
+              )
+              .join("") +
+            "</div>";
+          const bar = document.createElement("div");
+          bar.className = "bar";
+          bar.style.gridColumn = "1/-1";
+          bar.innerHTML = values
+            .map(
+              (v, i) =>
+                '<span style="width:' +
+                v +
+                "%;background:" +
+                colors[i] +
+                '"></span>',
+            )
+            .join("");
+          el.firstChild.append(bar);
+          $("result").append(el);
+        });
+      }
+      $("reset").onclick = () => {
+        inputs.forEach((el) => (el.value = 50));
+        rank();
+      };
+      rank();
+    </script>
+  </body>
+</html>

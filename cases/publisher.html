@@ -1,1405 +1,255 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>自有发布台 own-publisher · 工作台体验与复盘 · 许璞森</title>
-  <meta name="description" content="自研 MCP 驱动的多账号图文生产、无头 Edge 批量渲染、智能峰值排期与强制人工终审门禁工作台。" />
-  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
-  <link rel="stylesheet" href="../css/fonts.css" />
-  <link rel="stylesheet" href="../css/case-detail.css" />
-  <link rel="stylesheet" href="../css/showcase.css" />
-  <style>
-    /* 自有发布台三栏审校工作台（与主站钴蓝孔版系和谐统一） */
-    .pub-shell {
-      display: grid;
-      grid-template-columns: 218px minmax(0, 1fr);
-      min-height: 620px;
-      background: var(--sc-surface);
-    }
-
-    .pub-rail {
-      background: #f5f5fa;
-      border-right: 1px solid var(--sc-border);
-      padding: 16px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      min-width: 0;
-    }
-
-    .pub-brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 4px 6px 10px;
-      border-bottom: 1px solid var(--sc-border);
-    }
-
-    .pub-brand__mark {
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
-      background: var(--sc-ink);
-      color: #fff;
-      display: grid;
-      place-items: center;
-      font-weight: 700;
-      font-size: 1rem;
-      flex: none;
-    }
-
-    .pub-brand__text strong {
-      display: block;
-      font-size: 0.92rem;
-      line-height: 1.25;
-      color: var(--sc-ink-deep);
-    }
-
-    .pub-brand__text small {
-      display: block;
-      font: 600 0.68rem/1.2 var(--sc-mono);
-      letter-spacing: 0.08em;
-      color: var(--sc-muted);
-    }
-
-    .pub-rail__label {
-      margin: 2px 8px -6px;
-      font-size: 0.72rem;
-      letter-spacing: 0.08em;
-      color: var(--sc-muted);
-      font-weight: 600;
-    }
-
-    .pub-nav {
-      display: grid;
-      gap: 4px;
-    }
-
-    .pub-nav__btn {
-      width: 100%;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--sc-muted);
-      border-radius: 9px;
-      padding: 9px 10px;
-      font: 600 0.86rem/1.3 var(--sc-sans);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      text-align: left;
-      cursor: pointer;
-      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
-    }
-
-    .pub-nav__btn:hover {
-      background: rgba(35, 28, 203, 0.06);
-      color: var(--sc-ink-deep);
-    }
-
-    .pub-nav__btn[aria-selected="true"] {
-      background: var(--sc-surface);
-      color: var(--sc-ink);
-      border-color: var(--sc-border);
-      box-shadow: 0 2px 8px rgba(23, 21, 116, 0.06);
-    }
-
-    .pub-nav__badge {
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: var(--sc-ink);
-      color: #fff;
-      font: 700 0.72rem/1.2 var(--sc-mono);
-      flex: none;
-    }
-
-    .pub-nav__badge--soft {
-      background: var(--sc-wash);
-      color: var(--sc-ink);
-      border: 1px solid var(--sc-border);
-    }
-
-    .pub-rail__foot {
-      margin-top: auto;
-      padding-top: 12px;
-      border-top: 1px solid var(--sc-border);
-      display: grid;
-      gap: 8px;
-    }
-
-    .pub-status-line {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 0.76rem;
-      color: var(--sc-muted);
-      padding: 0 4px;
-    }
-
-    .pub-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #0b6b45;
-      flex: none;
-    }
-
-    .pub-rail__link {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 8px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--sc-border);
-      background: var(--sc-surface);
-      color: var(--sc-ink);
-      font-size: 0.78rem;
-      font-weight: 600;
-      text-decoration: none;
-      text-align: center;
-    }
-
-    .pub-rail__link:hover,
-    .pub-rail__link:focus-visible {
-      border-color: var(--sc-ink);
-      background: var(--sc-wash);
-    }
-
-    .pub-stage {
-      padding: clamp(14px, 2.2vw, 22px);
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      background: #fcfcfa;
-    }
-
-    .pub-view[hidden] {
-      display: none !important;
-    }
-
-    .pub-head {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--sc-border);
-    }
-
-    .pub-eyebrow {
-      margin: 0 0 3px;
-      font: 700 0.72rem/1.2 var(--sc-mono);
-      letter-spacing: 0.1em;
-      color: var(--sc-ink);
-    }
-
-    .pub-head h2 {
-      margin: 0;
-      font-size: 1.18rem;
-      line-height: 1.3;
-      color: var(--sc-ink-deep);
-    }
-
-    .pub-head p {
-      margin: 4px 0 0;
-      font-size: 0.86rem;
-      color: var(--sc-muted);
-    }
-
-    .pub-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .pub-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 8px 14px;
-      border-radius: 8px;
-      border: 1px solid var(--sc-border);
-      background: var(--sc-surface);
-      color: var(--sc-ink-deep);
-      font: 600 0.84rem/1.2 var(--sc-sans);
-      cursor: pointer;
-      text-decoration: none;
-      transition: background 0.14s ease, border-color 0.14s ease, opacity 0.14s ease;
-    }
-
-    .pub-btn:hover:not(:disabled) {
-      border-color: var(--sc-ink);
-      background: var(--sc-wash);
-    }
-
-    .pub-btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    .pub-btn--primary {
-      background: var(--sc-ink);
-      border-color: var(--sc-ink);
-      color: #fff;
-    }
-
-    .pub-btn--primary:hover:not(:disabled) {
-      background: var(--sc-ink-deep);
-      border-color: var(--sc-ink-deep);
-    }
-
-    .pub-btn--sm {
-      padding: 5px 10px;
-      font-size: 0.78rem;
-    }
-
-    .pub-btn[aria-pressed="true"] {
-      background: var(--sc-ink);
-      border-color: var(--sc-ink);
-      color: #ffffff;
-    }
-
-    .pub-btn[aria-pressed="true"]:hover:not(:disabled) {
-      background: var(--sc-ink-deep);
-      border-color: var(--sc-ink-deep);
-    }
-
-    .pub-gate-warn {
-      margin: 8px 0 0;
-      padding: 8px 11px;
-      border-radius: 8px;
-      background: #fbecea;
-      border: 1px solid #ecc4bf;
-      color: #a3241c;
-      font-size: 0.8rem;
-      font-weight: 600;
-    }
-
-    .pub-gate-warn[hidden] {
-      display: none !important;
-    }
-
-    .pub-guard-drill {
-      margin-top: 8px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .pub-guard-out {
-      margin-top: 8px;
-      padding: 8px 10px;
-      border-radius: 7px;
-      background: #f5f5fa;
-      border-left: 3px solid var(--sc-ink);
-      font: 500 0.76rem/1.55 var(--sc-mono);
-      color: var(--sc-ink-deep);
-      overflow-wrap: anywhere;
-    }
-
-    .pub-guard-out--warn {
-      background: #fcf3e7;
-      border-left-color: #8a4b0c;
-      color: #7c3f06;
-    }
-
-    .pub-guard-out--danger {
-      background: #fbecea;
-      border-left-color: #a3241c;
-      color: #8f1d16;
-    }
-
-    .pub-guard-out[hidden] {
-      display: none !important;
-    }
-
-    .pub-review-wrap {
-      padding: 8px 0 0;
-      max-width: 920px;
-      margin: 0 auto;
-    }
-
-    .pub-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font: 600 0.74rem/1.3 var(--sc-sans);
-      border: 1px solid var(--sc-border);
-      background: var(--sc-surface);
-      color: var(--sc-ink-deep);
-    }
-
-    .pub-chip--ok {
-      background: #e9f5ef;
-      border-color: #bfe0cf;
-      color: #0b6b45;
-    }
-
-    .pub-chip--warn {
-      background: #fcf3e7;
-      border-color: #edd5b2;
-      color: #8a4b0c;
-    }
-
-    .pub-chip--danger {
-      background: #fbecea;
-      border-color: #ecc4bf;
-      color: #a3241c;
-    }
-
-    .pub-chip--mono {
-      font-family: var(--sc-mono);
-    }
-
-    /* 视图一：MCP 产线 + 3:4 风格预览双栏 */
-    .pub-pipe-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.15fr) minmax(240px, 0.85fr);
-      gap: 16px;
-      align-items: start;
-    }
-
-    .pub-steps {
-      display: grid;
-      gap: 10px;
-    }
-
-    .pub-step {
-      width: 100%;
-      text-align: left;
-      padding: 12px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--sc-border);
-      background: var(--sc-surface);
-      cursor: pointer;
-      display: grid;
-      gap: 6px;
-      transition: border-color 0.14s ease, box-shadow 0.14s ease;
-    }
-
-    .pub-step[aria-pressed="true"] {
-      border-color: var(--sc-ink);
-      box-shadow: 0 4px 14px rgba(35, 28, 203, 0.08);
-      background: #fff;
-    }
-
-    .pub-step__top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .pub-step__fn {
-      font: 700 0.86rem/1.2 var(--sc-mono);
-      color: var(--sc-ink);
-    }
-
-    .pub-step__desc {
-      margin: 0;
-      font-size: 0.84rem;
-      color: var(--sc-muted);
-      line-height: 1.5;
-    }
-
-    .pub-payload {
-      margin-top: 12px;
-      padding: 12px 14px;
-      border-radius: 10px;
-      border: 1px dashed var(--sc-border);
-      background: #f5f5fa;
-      min-width: 0;
-    }
-
-    .pub-payload__title {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--sc-ink);
-    }
-
-    .pub-payload pre {
-      margin: 0;
-      font: 0.76rem/1.55 var(--sc-mono);
-      color: var(--sc-ink-deep);
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-
-    .pub-palette {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 10px;
-      font-size: 0.78rem;
-      color: var(--sc-muted);
-    }
-
-    .pub-swatch {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--sc-surface);
-      border: 1px solid var(--sc-border);
-      font-family: var(--sc-mono);
-      font-size: 0.72rem;
-    }
-
-    .pub-swatch i {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      border: 1px solid rgba(0, 0, 0, 0.14);
-      display: inline-block;
-    }
-
-    /* 3:4 竖图卡片舞台（支持 3 种版式实时切换） */
-    .pub-preview-panel {
-      background: var(--sc-surface);
-      border: 1px solid var(--sc-border);
-      border-radius: 12px;
-      padding: 14px;
-      display: grid;
-      gap: 12px;
-      min-width: 0;
-    }
-
-    .pub-style-bar {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .pub-style-btn {
-      flex: 1 1 auto;
-      padding: 6px 9px;
-      border-radius: 8px;
-      border: 1px solid var(--sc-border);
-      background: #f6f6fa;
-      color: var(--sc-muted);
-      font: 600 0.76rem/1.2 var(--sc-mono);
-      cursor: pointer;
-      text-align: center;
-    }
-
-    .pub-style-btn[aria-pressed="true"] {
-      background: var(--sc-ink);
-      border-color: var(--sc-ink);
-      color: #fff;
-    }
-
-    .pub-card-stage {
-      width: 100%;
-      max-width: 268px;
-      margin: 0 auto;
-      aspect-ratio: 3 / 4;
-      border-radius: 12px;
-      overflow: hidden;
-      position: relative;
-      border: 1px solid var(--sc-border);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 16px;
-      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-    }
-
-    /* 风格 1：deck_3d（3D 叠层简报风） */
-    .pub-card-stage[data-style="deck_3d"] {
-      background: linear-gradient(155deg, #1b178a 0%, #231ccb 52%, #3a34db 100%);
-      color: #ffffff;
-    }
-
-    .pub-card-stage[data-style="deck_3d"] .pub-card-mock {
-      background: rgba(255, 255, 255, 0.96);
-      color: var(--sc-ink-deep);
-      border-radius: 10px;
-      padding: 12px;
-      box-shadow: 0 12px 24px rgba(10, 8, 56, 0.35), 8px 8px 0 rgba(255, 255, 255, 0.18);
-      transform: perspective(500px) rotateY(-6deg) rotateX(3deg);
-    }
-
-    /* 风格 2：mockup_mac（桌面窗口样机风） */
-    .pub-card-stage[data-style="mockup_mac"] {
-      background: linear-gradient(180deg, #eff0f9 0%, #e4e6f5 100%);
-      color: var(--sc-ink-deep);
-    }
-
-    .pub-card-stage[data-style="mockup_mac"] .pub-card-mock {
-      background: #ffffff;
-      border: 1px solid rgba(35, 28, 203, 0.22);
-      border-radius: 9px;
-      padding: 10px 11px;
-      box-shadow: 0 10px 24px rgba(23, 21, 116, 0.12);
-    }
-
-    .pub-card-stage[data-style="mockup_mac"] .pub-card-mock::before {
-      content: "● ● ●  own-publisher preview";
-      display: block;
-      font: 600 0.62rem/1 var(--sc-mono);
-      color: var(--sc-muted);
-      padding-bottom: 7px;
-      margin-bottom: 8px;
-      border-bottom: 1px solid rgba(35, 28, 203, 0.12);
-    }
-
-    /* 风格 3：editorial_bold（大字报杂志风） */
-    .pub-card-stage[data-style="editorial_bold"] {
-      background: #faf8f2;
-      color: #171574;
-      border: 2px solid #231ccb;
-    }
-
-    .pub-card-stage[data-style="editorial_bold"] .pub-card-mock {
-      background: #ffffff;
-      border-top: 4px solid #231ccb;
-      border-bottom: 1.5px solid #231ccb;
-      padding: 12px 10px;
-    }
-
-    .pub-card-stage[data-style="editorial_bold"] .pub-card-h {
-      font-family: var(--sc-serif);
-      font-size: 1.12rem;
-    }
-
-    .pub-card-kicker {
-      font: 700 0.68rem/1.2 var(--sc-mono);
-      letter-spacing: 0.08em;
-      opacity: 0.85;
-    }
-
-    .pub-card-h {
-      margin: 4px 0 0;
-      font-size: 1.02rem;
-      line-height: 1.3;
-      font-weight: 800;
-    }
-
-    .pub-card-mock h4 {
-      margin: 0 0 6px;
-      font-size: 0.82rem;
-      color: var(--sc-ink);
-    }
-
-    .pub-card-mock ul {
-      margin: 0;
-      padding-left: 15px;
-      font-size: 0.74rem;
-      line-height: 1.55;
-      color: var(--sc-ink-deep);
-    }
-
-    .pub-card-foot {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font: 600 0.7rem/1.2 var(--sc-mono);
-      opacity: 0.88;
-    }
-
-    .pub-pager {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 0.78rem;
-      color: var(--sc-muted);
-    }
-
-    /* 视图二：待确认终审（核心亮点） */
-    .pub-plan-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      padding: 10px 14px;
-      border-radius: 10px;
-      background: #f3f3fa;
-      border: 1px solid var(--sc-border);
-    }
-
-    .pub-plan-list {
-      display: grid;
-      gap: 14px;
-    }
-
-    .pub-plan-card {
-      display: grid;
-      grid-template-columns: 204px minmax(0, 1fr);
-      gap: 16px;
-      padding: 14px;
-      border-radius: 12px;
-      border: 1px solid var(--sc-border);
-      background: var(--sc-surface);
-      align-items: start;
-    }
-
-    .pub-plan-card .pub-card-stage {
-      max-width: 204px;
-      padding: 12px;
-    }
-
-    .pub-plan-fields {
-      display: grid;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .pub-meta-row {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      flex-wrap: wrap;
-    }
-
-    .pub-field {
-      display: grid;
-      gap: 4px;
-    }
-
-    .pub-field label {
-      font-size: 0.76rem;
-      font-weight: 600;
-      color: var(--sc-muted);
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .pub-input {
-      width: 100%;
-      min-width: 0;
-      padding: 7px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--sc-border);
-      background: #fafafe;
-      color: var(--sc-ink-deep);
-      font: 500 0.86rem/1.4 var(--sc-sans);
-    }
-
-    .pub-input:focus {
-      outline: 2px solid var(--sc-ink);
-      outline-offset: 1px;
-      background: #fff;
-    }
-
-    .pub-copy-box {
-      padding: 8px 10px;
-      border-radius: 8px;
-      background: #f8f8fb;
-      border: 1px solid var(--sc-border);
-      font-size: 0.82rem;
-      line-height: 1.55;
-      color: var(--sc-ink-deep);
-      margin: 0;
-    }
-
-    .pub-tags {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    /* 强制人工确认门禁区 */
-    .pub-gate {
-      padding: 16px;
-      border-radius: 12px;
-      border: 1.5px solid var(--sc-ink);
-      background: linear-gradient(180deg, #f6f6fd 0%, #ffffff 100%);
-      display: grid;
-      gap: 12px;
-    }
-
-    .pub-gate__head {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .pub-gate__head h3 {
-      margin: 0;
-      font-size: 0.98rem;
-      color: var(--sc-ink);
-    }
-
-    .pub-gate__head p {
-      margin: 4px 0 0;
-      font-size: 0.84rem;
-      color: var(--sc-muted);
-    }
-
-    .pub-gate__row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .pub-gate__input {
-      flex: 1 1 210px;
-      min-width: 0;
-      padding: 9px 12px;
-      border-radius: 8px;
-      border: 1.5px solid var(--sc-border);
-      font: 700 0.9rem/1.2 var(--sc-mono);
-      color: var(--sc-ink-deep);
-      background: #fff;
-    }
-
-    .pub-gate__input:focus {
-      outline: 2px solid var(--sc-ink);
-      outline-offset: 1px;
-    }
-
-    .pub-gate__hint {
-      font-size: 0.8rem;
-      color: var(--sc-muted);
-      margin: 0;
-    }
-
-    .pub-gate__hint code {
-      font-family: var(--sc-mono);
-      font-weight: 700;
-      color: var(--sc-ink);
-      background: var(--sc-wash);
-      padding: 2px 6px;
-      border-radius: 4px;
-    }
-
-    .pub-queue-result {
-      padding: 12px 14px;
-      border-radius: 10px;
-      background: #e9f5ef;
-      border: 1px solid #bfe0cf;
-      color: #0b6b45;
-      font-size: 0.84rem;
-      display: grid;
-      gap: 6px;
-    }
-
-    /* 视图三：评论线索与防护状态 */
-    .pub-guard-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-      gap: 16px;
-      align-items: start;
-    }
-
-    .pub-panel {
-      background: var(--sc-surface);
-      border: 1px solid var(--sc-border);
-      border-radius: 12px;
-      padding: 14px;
-      display: grid;
-      gap: 12px;
-      min-width: 0;
-    }
-
-    .pub-panel__title {
-      margin: 0;
-      font-size: 0.96rem;
-      color: var(--sc-ink-deep);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .pub-notice {
-      padding: 10px 12px;
-      border-radius: 9px;
-      background: #f5f5fa;
-      border-left: 3px solid var(--sc-ink);
-      font-size: 0.8rem;
-      color: var(--sc-ink-deep);
-      line-height: 1.55;
-    }
-
-    .pub-comment-item {
-      padding: 11px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--sc-border);
-      background: #fcfcfd;
-      display: grid;
-      gap: 6px;
-    }
-
-    .pub-comment-item--lead {
-      border-left: 3.5px solid var(--sc-ink);
-    }
-
-    .pub-comment-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-      font-size: 0.8rem;
-    }
-
-    .pub-comment-body {
-      margin: 0;
-      font-size: 0.85rem;
-      color: var(--sc-ink-deep);
-      line-height: 1.55;
-    }
-
-    .pub-guard-card {
-      padding: 11px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--sc-border);
-      background: #fafafe;
-      display: grid;
-      gap: 5px;
-    }
-
-    .pub-guard-card h4 {
-      margin: 0;
-      font-size: 0.86rem;
-      color: var(--sc-ink);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .pub-guard-card p {
-      margin: 0;
-      font-size: 0.8rem;
-      color: var(--sc-muted);
-      line-height: 1.55;
-    }
-
-    .pub-toast {
-      padding: 9px 13px;
-      border-radius: 9px;
-      background: var(--sc-ink-deep);
-      color: #fff;
-      font-size: 0.82rem;
-      line-height: 1.45;
-    }
-
-    /* 响应式：确保 390px 手机端零横向溢出 */
-    @media (max-width: 860px) {
-      .pub-shell {
-        grid-template-columns: minmax(0, 1fr);
-      }
-
-      .pub-rail {
-        border-right: 0;
-        border-bottom: 1px solid var(--sc-border);
-        padding: 12px;
-      }
-
-      .pub-rail__label,
-      .pub-rail__foot {
-        display: none;
-      }
-
-      .pub-nav {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-      }
-
-      .pub-nav__btn {
-        flex-direction: column;
-        align-items: flex-start;
-        padding: 8px;
-        font-size: 0.78rem;
-      }
-
-      .pub-pipe-grid,
-      .pub-guard-grid,
-      .pub-plan-card {
-        grid-template-columns: minmax(0, 1fr);
-      }
-
-      .pub-plan-card .pub-card-stage {
-        max-width: 240px;
-      }
-    }
-
-    @media (max-width: 480px) {
-      .pub-nav {
-        grid-template-columns: minmax(0, 1fr);
-      }
-
-      .pub-nav__btn {
-        flex-direction: row;
-        align-items: center;
-      }
-
-      .sc-window__chrome {
-        flex-wrap: wrap;
-      }
-    }
-  </style>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark"><title>自有发布台</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2317171a'/%3E%3Cpath d='M16 5l2.8 7.2L26 15l-7.2 2.8L16 25l-2.8-7.2L6 15l7.2-2.8z' fill='%23e35d50'/%3E%3C/svg%3E">
+<style>
+/* ==========================================================================
+   自有发布台 · 设计系统（浅色 / 深色双主题）
+   1. 令牌  2. 深色覆盖  3. 基础  4. 外壳  5. 排版  6. 按钮
+   7. 表单  8. 面板  9. 列表与数据  10. 弹窗  11. 响应式
+   规则：组件内只允许引用令牌，不写裸值。
+   ========================================================================== */
+
+/* ---------- 1. 令牌（浅色） ---------- */
+:root {
+  color-scheme: light;
+
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI",
+    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+  --font-mono: "SFMono-Regular", "Cascadia Mono", Consolas, "Liberation Mono", ui-monospace, monospace;
+
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-md: 14px;
+  --fs-lg: 16px;
+  --fs-xl: 24px;
+  --lh-tight: 1.35;
+  --lh-base: 1.6;
+  --wt-reg: 400;
+  --wt-med: 500;
+  --wt-semi: 600;
+
+  --ink-1: #17171a;
+  --ink-2: #4b4b55;
+  --ink-3: #65656f;
+  --ink-4: #9a9aa5;
+  --ink-inv: #ffffff;
+
+  --canvas: #f5f5f7;
+  --surface: #ffffff;
+  --surface-2: #fafafa;
+  --surface-3: #eeeef2;
+  --surface-glass: rgba(255, 255, 255, 0.82);
+  --surface-float: rgba(20, 20, 24, 0.94);
+  --line: #e4e4e9;
+  --line-soft: #f0f0f4;
+  --line-strong: #cbcdd6;
+
+  --accent: #b83227;
+  --accent-soft: #fdf0ee;
+  --accent-line: #f2d4cf;
+
+  --ok: #0b6b45;
+  --ok-bg: #e9f5ef;
+  --ok-line: #cbe7da;
+  --warn: #8a4b0c;
+  --warn-bg: #fcf3e7;
+  --warn-line: #f1dfc5;
+  --danger: #a3241c;
+  --danger-bg: #fbecea;
+  --danger-line: #f0d1ce;
+  --info: #1d4e89;
+  --info-bg: #edf2f9;
+  --info-line: #d4e1f0;
+
+  --r-1: 4px;
+  --r-2: 6px;
+  --r-3: 9px;
+  --r-4: 12px;
+  --r-pill: 999px;
+
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-7: 32px;
+  --s-8: 40px;
+
+  --shadow-card: 0 1px 2px rgba(15, 15, 20, 0.04), 0 4px 12px -6px rgba(15, 15, 20, 0.06);
+  --shadow-1: 0 1px 2px rgba(23, 23, 26, 0.06);
+  --shadow-2: 0 12px 32px -12px rgba(23, 23, 26, 0.22), 0 2px 8px rgba(23, 23, 26, 0.06);
+  --shadow-3: 0 32px 72px -24px rgba(15, 15, 20, 0.34), 0 10px 28px -12px rgba(15, 15, 20, 0.14);
+
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --dur-1: 120ms;
+  --dur-2: 200ms;
+
+  --rail-w: 240px;
+  --topbar-h: 56px;
+  --control-h: 36px;
+  --control-h-sm: 29px;
+  --nav-icon-size: 18px;
+  --work-max: 1320px;
+  --page-max: 1180px;
+  --card-image: 270px;
+  --drawer-w: 560px;
+  --studio-gap: 28px;
+  --hero-title: 29px;
+  --backdrop: rgba(13,13,18,.55);
+  --toast-ink: #ffffff;
+}
+
+/* ---------- 2. 深色覆盖 ---------- */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --ink-1: #f0f0f4;
+  --ink-2: #b0b0bc;
+  --ink-3: #898996;
+  --ink-4: #545460;
+  --ink-inv: #0d0d10;
+
+  --canvas: #0b0b0e;
+  --surface: #121217;
+  --surface-2: #18181f;
+  --surface-3: #22222b;
+  --surface-glass: rgba(18, 18, 23, 0.82);
+  --surface-float: rgba(24, 24, 31, 0.94);
+  --line: #24242d;
+  --line-soft: #1b1b23;
+  --line-strong: #373744;
+
+  --accent: #e35d50;
+  --accent-soft: #2b1614;
+  --accent-line: #472420;
+
+  --ok: #4ea882;
+  --ok-bg: #12241c;
+  --ok-line: #1e3a2e;
+  --warn: #cf934b;
+  --warn-bg: #2a2013;
+  --warn-line: #3d301c;
+  --danger: #de6b60;
+  --danger-bg: #2a1614;
+  --danger-line: #3f221f;
+  --info: #6b9cd6;
+  --info-bg: #14202f;
+  --info-line: #22344a;
+
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 8px 24px -16px rgba(0, 0, 0, 0.7);
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --shadow-2: 0 12px 32px -10px rgba(0, 0, 0, 0.7), 0 2px 8px rgba(0, 0, 0, 0.45);
+  --shadow-3: 0 36px 76px -24px rgba(0, 0, 0, 0.82), 0 10px 28px -12px rgba(0, 0, 0, 0.55);
+}
+
+
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:var(--canvas);color:var(--ink-1);font:var(--fs-md)/var(--lh-base) var(--font-sans);-webkit-font-smoothing:antialiased}[hidden]{display:none!important}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.5}a{color:inherit;text-decoration:none}input,select,textarea{border:1px solid var(--line);background:var(--surface);border-radius:var(--r-3);padding:var(--s-2) var(--s-3);min-width:0}textarea{resize:vertical;min-height:110px}label:not(.check):not(.drop-zone){display:grid;gap:var(--s-2);color:var(--ink-2);font-size:var(--fs-sm);font-weight:var(--wt-med)}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.rail{position:fixed;inset:0 auto 0 0;width:var(--rail-w);background:var(--surface);border-right:1px solid var(--line);padding:var(--s-6) var(--s-4);display:flex;flex-direction:column;z-index:2}.brand{display:flex;align-items:center;gap:var(--s-3);padding:var(--s-2)}.brand-symbol{display:grid;place-items:center;width:40px;height:40px;border-radius:var(--r-4);background:var(--ink-1);color:var(--surface);font-size:var(--fs-xl)}.brand strong,.brand small{display:block}.brand strong{font-size:var(--fs-lg);font-weight:var(--wt-semi)}.brand small{font-size:var(--fs-xs);letter-spacing:.08em;color:var(--ink-4)}.rail-label{margin:var(--s-8) var(--s-3) var(--s-2);color:var(--ink-4);font-size:var(--fs-xs)}.rail nav{display:grid;gap:var(--s-1)}.rail nav a{display:flex;align-items:center;gap:var(--s-3);padding:var(--s-3);border-radius:var(--r-3);color:var(--ink-3);font-weight:var(--wt-med)}.rail nav a[aria-current=page]{color:var(--ink-1);background:var(--surface-3)}.rail .nav-icon{width:var(--nav-icon-size);height:var(--nav-icon-size);stroke-width:1.6;flex:none;stroke-linecap:round;stroke-linejoin:round}.badge{background:var(--accent);color:var(--ink-inv);border-radius:var(--r-pill);padding:0 var(--s-2);margin-left:auto;font-size:var(--fs-xs)}.rail-bottom{margin-top:auto;padding:var(--s-2);display:flex;align-items:center;gap:var(--s-2);font-size:var(--fs-xs);color:var(--ink-3)}.rail-bottom button{margin-left:auto}.online-dot{width:8px;height:8px;border-radius:100%;background:var(--ok)}
+.main{margin-left:var(--rail-w);min-width:0;padding:var(--s-8) var(--s-8) var(--s-8)}.view{max-width:var(--page-max);margin:auto}.page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:var(--s-6);margin:var(--s-3) 0 var(--s-8)}h1,h2,h3,p{margin:0}h1{font-size:var(--hero-title);line-height:var(--lh-tight);letter-spacing:-.035em}h2{font-size:var(--fs-lg);line-height:var(--lh-tight)}h3{font-size:var(--fs-md)}.eyebrow{font-size:var(--fs-xs);font-weight:var(--wt-semi);letter-spacing:.12em;color:var(--accent);margin-bottom:var(--s-2)}.subtitle{font-size:var(--fs-sm);color:var(--ink-3);margin-top:var(--s-2)}.head-actions,.filters,.dialog-actions{display:flex;align-items:center;gap:var(--s-2);flex-wrap:wrap}.button{display:inline-flex;align-items:center;justify-content:center;gap:var(--s-3);min-height:var(--control-h);padding:var(--s-2) var(--s-4);border:1px solid var(--line);border-radius:var(--r-3);font-weight:var(--wt-semi);white-space:nowrap}.button.primary{background:var(--ink-1);color:var(--surface);border-color:var(--ink-1)}.button.secondary{background:var(--surface);color:var(--ink-1)}.button.danger{color:var(--danger);background:var(--surface)}.button:hover,.icon-button:hover{filter:brightness(.96)}.icon-button{border:0;background:transparent;color:var(--ink-2);border-radius:var(--r-2);padding:var(--s-2);font-size:var(--fs-lg);line-height:1}.tabs{display:flex;gap:var(--s-7);border-bottom:1px solid var(--line);overflow-x:auto}.tabs button,.drawer-tabs button{border:0;border-bottom:2px solid transparent;background:transparent;padding:var(--s-3) 0;color:var(--ink-3);font-weight:var(--wt-med);white-space:nowrap}.tabs button[aria-selected=true],.drawer-tabs button.active{border-color:var(--accent);color:var(--ink-1)}.tabs span{font-size:var(--fs-xs);color:var(--accent)}
+.empty{min-height:360px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:var(--s-8);border-bottom:1px solid var(--line)}.empty-mark{display:grid;place-items:center;width:64px;height:64px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-4);box-shadow:var(--shadow-card);color:var(--accent);font-size:var(--fs-xl);margin-bottom:var(--s-5)}.empty h2{font-size:var(--fs-xl)}.empty p{color:var(--ink-3);margin:var(--s-3) 0 var(--s-6)}.empty .head-actions{justify-content:center}.section-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:var(--s-4);margin:var(--s-7) 0 var(--s-4)}.plan-group{margin:var(--s-7) 0;padding-bottom:var(--s-7);border-bottom:1px solid var(--line)}.plan-heading{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);margin-bottom:var(--s-4)}.plan-id{color:var(--ink-4);font:var(--fs-xs) var(--font-mono)}.plan-card{display:grid;grid-template-columns:minmax(180px,var(--card-image)) minmax(0,1fr);gap:var(--studio-gap);padding:var(--s-5);margin-bottom:var(--s-4);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-4);box-shadow:var(--shadow-card)}.card-image{position:relative;aspect-ratio:3/4;overflow:hidden;background:var(--surface-3);border-radius:var(--r-3)}.card-image img{width:100%;height:100%;object-fit:contain}.image-controls{position:absolute;bottom:var(--s-3);left:var(--s-3);right:var(--s-3);display:flex;align-items:center;justify-content:space-between}.image-controls button,.image-controls span{background:var(--surface-glass);border:1px solid var(--line);border-radius:var(--r-pill);padding:var(--s-1) var(--s-3);font-size:var(--fs-xs)}.card-copy{display:grid;align-content:start;gap:var(--s-3);min-width:0}.card-copy textarea{min-height:130px}.card-copy .copy-fields{display:grid;gap:var(--s-3)}.card-copy .copy-fields input,.card-copy .copy-fields textarea{width:100%}.card-meta{display:flex;gap:var(--s-2);flex-wrap:wrap;color:var(--ink-3);font-size:var(--fs-sm)}.pill{display:inline-flex;align-items:center;border:1px solid var(--line);background:var(--surface-2);border-radius:var(--r-pill);padding:var(--s-1) var(--s-3);font-size:var(--fs-xs);color:var(--ink-2)}.validation{font-size:var(--fs-xs);color:var(--ink-3)}.validation.error{color:var(--danger)}.plan-actions{display:flex;gap:var(--s-2);flex-wrap:wrap}.deck-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:var(--s-5)}.deck-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-4);overflow:hidden}.deck-cover{width:100%;aspect-ratio:16/9;object-fit:contain;background:var(--surface-3);display:block}.deck-content{padding:var(--s-4);display:grid;gap:var(--s-3)}.deck-actions{display:flex;gap:var(--s-2);flex-wrap:wrap}.deck-actions button{font-size:var(--fs-xs)}
+.account-layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,1fr);gap:var(--s-7);align-items:start}.panel,.account-row,.comment-row,.history-row,.notice,.advanced{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-4);padding:var(--s-5);margin-bottom:var(--s-3)}.add-account form,.settings-grid,#manual-form,#drawer-import{display:grid;gap:var(--s-4);margin-top:var(--s-5)}.account-top,.history-row,.comment-top{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3)}.account-name{display:flex;align-items:center;gap:var(--s-3)}.avatar{display:grid;place-items:center;width:40px;height:40px;background:var(--accent-soft);color:var(--accent);border-radius:var(--r-pill);font-weight:var(--wt-semi)}.muted{color:var(--ink-3);font-size:var(--fs-sm)}.meter{height:5px;background:var(--surface-3);border-radius:var(--r-pill);overflow:hidden;margin:var(--s-3) 0}.meter span{display:block;height:100%;background:var(--accent)}.account-actions,.pills,.reply-strip,.filter-bar{display:flex;gap:var(--s-2);flex-wrap:wrap;align-items:center}.account-actions{margin-top:var(--s-3)}.advanced{margin-top:var(--s-7)}.advanced summary{cursor:pointer;font-weight:var(--wt-semi);list-style:none;display:flex;justify-content:space-between}.advanced-body{padding-top:var(--s-4);border-top:1px solid var(--line);margin-top:var(--s-4)}.settings-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}.settings-grid .wide{grid-column:1/-1}.check{display:flex;align-items:center;gap:var(--s-2);color:var(--ink-2);font-size:var(--fs-sm)}.backup-area{margin-top:var(--s-7)}.backup-area>button{margin-top:var(--s-3)}.notice{border-color:var(--warn-line);background:var(--warn-bg);color:var(--warn)}.filter-bar{margin:var(--s-4) 0}.filter-bar>input{flex:1;min-width:180px}.reply-strip{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-3);padding:var(--s-3);margin-bottom:var(--s-4)}.pills label{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-pill);padding:var(--s-1) var(--s-3)}.comment-row.lead{border-left:4px solid var(--accent)}.comment-row p{margin:var(--s-3) 0;white-space:pre-wrap;overflow-wrap:anywhere}.history-row{flex-wrap:wrap}.history-row .history-meta{flex:1;min-width:160px}.history-row .history-actions{display:flex;gap:var(--s-2);flex-wrap:wrap}
+ dialog{border:1px solid var(--line);border-radius:var(--r-4);background:var(--surface);color:var(--ink-1);box-shadow:var(--shadow-3);width:min(var(--drawer-w),calc(100% - 32px));max-height:90vh;overflow:auto;padding:var(--s-6)}dialog::backdrop{background:var(--backdrop)}.dialog-head{display:flex;justify-content:space-between;align-items:start;gap:var(--s-3)}.drawer-tabs{display:flex;gap:var(--s-6);margin-top:var(--s-4);border-bottom:1px solid var(--line)}.drop-zone{display:grid;gap:var(--s-2);place-items:center;text-align:center;background:var(--surface-2);border:1px dashed var(--line-strong);border-radius:var(--r-4);padding:var(--s-8);cursor:pointer}.drop-zone span{color:var(--ink-3);font-size:var(--fs-sm)}.dialog-actions{justify-content:flex-end;margin-top:var(--s-6)}.deck-dialog{width:min(1000px,calc(100% - 32px))}.preview-stage{display:flex;align-items:center;gap:var(--s-2);margin-top:var(--s-5)}.preview-stage img{width:100%;min-width:0;object-fit:contain;aspect-ratio:16/9;background:var(--surface-3)}.preview-page{text-align:center;color:var(--ink-3);margin-top:var(--s-2)}#toast{position:fixed;right:var(--s-6);bottom:var(--s-6);background:var(--surface-float);color:var(--toast-ink);padding:var(--s-3) var(--s-5);border-radius:var(--r-3);z-index:5;max-width:calc(100% - 48px);overflow-wrap:anywhere}
+@media(max-width:800px){.rail{position:static;width:auto;padding:var(--s-3) var(--s-4);border-right:0;border-bottom:1px solid var(--line)}.rail-label,.rail-bottom{display:none}.brand{padding:0;margin-bottom:var(--s-3)}.brand-symbol{width:32px;height:32px}.rail nav{display:flex;overflow:auto}.rail nav a{white-space:nowrap;padding:var(--s-2) var(--s-3)}.main{margin-left:0;padding:var(--s-6) var(--s-4)}.page-head{align-items:start;flex-direction:column;margin:var(--s-3) 0 var(--s-5)}.head-actions{width:100%}.tabs{gap:var(--s-5)}.account-layout{grid-template-columns:1fr}.plan-card{grid-template-columns:1fr}.card-image{width:min(100%,var(--card-image));margin:auto}.section-heading{align-items:start;flex-direction:column}.empty{min-height:300px;padding:var(--s-6)}.settings-grid{grid-template-columns:1fr}.settings-grid .wide{grid-column:auto}.filter-bar input,.filter-bar select{flex:1;min-width:120px}}
+@media(max-width:800px){.rail{position:relative}.rail-bottom{display:flex;position:absolute;right:var(--s-4);top:var(--s-3);padding:0;font-size:0}.rail-bottom .online-dot{display:none}}
+.deck-grid>.empty{grid-column:1/-1}
+
+#question-input{width:100%;margin-top:var(--s-4)}
+
+.inline-tag{display:inline-flex;align-items:center;gap:var(--s-1)}.inline-tag input{width:90px;padding:var(--s-1) var(--s-2);font-size:var(--fs-xs)}.tag-remove{border:0;background:transparent;color:var(--ink-3);padding:0 var(--s-1);line-height:1}
+.card-image img[data-cmd="zoom-image"]{cursor:zoom-in}
+.edit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-3)}
+.preset-row{display:flex;gap:var(--s-1);flex-wrap:wrap;margin-top:var(--s-1)}
+.chip-btn{border:1px solid var(--line);background:var(--surface-2);color:var(--ink-2);border-radius:var(--r-pill);padding:2px var(--s-2);font-size:var(--fs-xs)}
+.chip-btn:hover{border-color:var(--line-strong);color:var(--ink-1)}
+.copy-actions{display:flex;gap:var(--s-2);flex-wrap:wrap;align-items:center}
+.button.danger-text{background:transparent;border-color:transparent;color:var(--danger)}
+.button.danger-text:hover{background:var(--danger-bg)}
+.deck-head-meta{display:flex;align-items:center;justify-content:space-between;gap:var(--s-2);flex-wrap:wrap}
+.palette-dots{display:inline-flex;align-items:center;gap:var(--s-1)}
+.palette-dot{width:10px;height:10px;border-radius:var(--r-pill);border:1px solid var(--line-strong);display:inline-block}
+.deck-style-select{width:100%;font-size:var(--fs-xs);padding:var(--s-1) var(--s-2)}
+.comment-status{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-4);padding:var(--s-4);margin-bottom:var(--s-4);display:grid;gap:var(--s-2)}
+.comment-job-head{display:flex;align-items:center;justify-content:space-between;gap:var(--s-2)}
+.comment-job-item{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s-3);font-size:var(--fs-xs);padding-top:var(--s-1);border-top:1px solid var(--line-soft)}
+.comment-job-item.failed span{color:var(--danger)}
+.comment-job-item.done span{color:var(--ok)}
+.preview-stage img.portrait{aspect-ratio:3/4;max-height:72vh;width:auto;margin:auto}
+.pill.warn{border-color:var(--warn-line);background:var(--warn-bg);color:var(--warn)}
+.plan-card.is-dirty{border-color:var(--accent-line);box-shadow:var(--shadow-2)}
+.progress-tasks{display:flex;gap:var(--s-2);flex-wrap:wrap;margin-top:var(--s-2)}
+.task-chip{display:inline-flex;align-items:center;gap:var(--s-1);padding:2px var(--s-2);border-radius:var(--r-pill);border:1px solid var(--line);background:var(--surface-2);font-size:var(--fs-xs);color:var(--ink-2)}
+.task-chip.submitted{border-color:var(--ok-line);background:var(--ok-bg);color:var(--ok)}
+.task-chip.verifying{border-color:var(--warn-line);background:var(--warn-bg);color:var(--warn)}
+.task-chip.failed,.task-chip.login_needed{border-color:var(--danger-line);background:var(--danger-bg);color:var(--danger)}
+@media(max-width:800px){.edit-grid{grid-template-columns:1fr}.comment-job-item{flex-direction:column;gap:var(--s-1)}}
+
+@media(min-width:801px){.rail{top:44px}}
+#deck-preview{width:min(51vh,100%);min-width:0;margin:auto}
+.art{width:100%;aspect-ratio:3/4;display:block;overflow:hidden}
+button.art{background:none;border:0;padding:0;cursor:zoom-in}
+.art svg,.art img{width:100%;height:100%;object-fit:contain;display:block}
+#confirm-summary{margin:18px 0;overflow-wrap:anywhere;max-height:36vh;overflow:auto}
+#confirm-summary p{white-space:pre-wrap;margin:8px 0}
+#warning{color:var(--accent);min-height:24px}
+#toast{z-index:100}
+.account-row,.comment-row,.history-row,.deck-content,.edit-grid label,.card-copy{min-width:0;overflow-wrap:anywhere}
+.history-row,.account-top,.comment-top{flex-wrap:wrap}
+.comment-row select{max-width:140px}
+#comment-search{min-width:0}
+button:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:540px){.tabs button{padding-inline:4px;font-size:13px}.tabs{gap:8px}.filters{flex-wrap:wrap}.section-heading{flex-wrap:wrap}.preview-stage button{flex-shrink:0}}
+
+
+ .case-top{display:flex;align-items:center;gap:14px;min-height:44px;padding:0 4vw;border-bottom:1px solid var(--line);font-size:13px;background:var(--surface);flex-wrap:wrap}
+ .case-top a:first-child{margin-right:auto}
+ .case-top a,.case-top button{font:inherit;color:inherit;background:none;border:none;padding:6px 0;cursor:pointer;text-decoration:none}
+ .case-top button[aria-pressed=true]{font-weight:700;box-shadow:inset 0 -2px currentColor}
+ #story{max-width:680px;margin:7vh auto;padding:0 24px;line-height:2}
+ #story h2{margin-top:24px;font-size:19px}
+ #story p{margin:14px 0}
+ [hidden]{display:none!important}
+ </style>
+<script defer src="../js/live-endpoints.js"></script>
+<script defer src="../js/case-publisher.js"></script>
 </head>
-<body class="sc-body">
-  <header class="sc-topbar">
-    <div class="sc-topbar__inner">
-      <a class="sc-back" href="../index.html#projects/publisher">← 返回核心项目</a>
-      <div class="sc-mode-switch" role="group" aria-label="视图切换">
-        <button type="button" class="sc-mode-btn" data-sc-mode="app" aria-pressed="true">工作台体验</button>
-        <button type="button" class="sc-mode-btn" data-sc-mode="review" aria-pressed="false">设计与复盘</button>
-      </div>
-      <div class="sc-live-slot" data-live-slot="publisher">
-        <span class="sc-badge">简历展示版 · 本地沙箱模拟</span>
-      </div>
-    </div>
-  </header>
-
-  <main class="sc-wrap">
-    <header class="sc-intro">
-      <div>
-        <p class="sc-kicker">CORE PROJECT 04 · 自研 MCP 多账号图文生产与人工终审工作台</p>
-        <h1 class="sc-title">自有发布台（own-publisher）</h1>
-        <p class="sc-sub">把“提取配色、无头 Edge 批量出 3:4 组图、差异化文案与峰值错峰排期”交给 26 工具 MCP 产线，把“逐页看图与核对计划编号”留作绝不可绕过的人工终审门禁。</p>
-      </div>
-    </header>
-
-    <!-- 视图一：工作台体验（默认激活） -->
-    <section class="sc-panel" data-sc-panel="app" aria-label="工作台交互体验">
-      <div class="sc-window">
-        <div class="sc-window__chrome">
-          <div class="sc-dots" aria-hidden="true"><span></span><span></span><span></span></div>
-          <span class="sc-window__title">own-publisher · 本地三栏审校工作台（简历展示沙箱）</span>
-          <span class="pub-chip pub-chip--ok">人工终审门禁：开启</span>
-        </div>
-
-        <div class="pub-shell">
-          <!-- 左栏：三模块导航 -->
-          <aside class="pub-rail" aria-label="工作台模块导航">
-            <div class="pub-brand">
-              <span class="pub-brand__mark" aria-hidden="true">✦</span>
-              <div class="pub-brand__text">
-                <strong>自有发布台</strong>
-                <small>MCP STUDIO</small>
-              </div>
-            </div>
-
-            <p class="pub-rail__label">工作空间</p>
-            <nav class="pub-nav" role="tablist" aria-label="工作台视图">
-              <button type="button" class="pub-nav__btn" role="tab" data-pub-tab="pipeline" aria-selected="true">
-                <span>创作与 MCP 产线</span>
-                <span class="pub-nav__badge pub-nav__badge--soft">4 步</span>
-              </button>
-              <button type="button" class="pub-nav__btn" role="tab" data-pub-tab="review" aria-selected="false">
-                <span>待确认终审</span>
-                <span class="pub-nav__badge" id="pub-pending-badge">2 篇</span>
-              </button>
-              <button type="button" class="pub-nav__btn" role="tab" data-pub-tab="guard" aria-selected="false">
-                <span>评论线索与防护</span>
-                <span class="pub-nav__badge pub-nav__badge--soft">只读</span>
-              </button>
-            </nav>
-
-            <div class="pub-rail__foot">
-              <div class="pub-status-line">
-                <span class="pub-dot" aria-hidden="true"></span>
-                <span>离线沙箱 · 不连真号</span>
-              </div>
-              <a class="pub-rail__link" href="../apps/publisher.html">打开 3:4 排版导出页 ↗</a>
-            </div>
-          </aside>
-
-          <!-- 主工作区 -->
-          <div class="pub-stage">
-            <div id="pub-toast" class="pub-toast" role="status" aria-live="polite" hidden></div>
-
-            <!-- 模块 1：创作与 MCP 产线 -->
-            <section class="pub-view" data-pub-view="pipeline" aria-label="创作与 MCP 产线">
-              <div class="pub-head">
-                <div>
-                  <p class="pub-eyebrow">PIPELINE / MCP TOOLS</p>
-                  <h2>创作与 MCP 产线</h2>
-                  <p>AI 助手通过高内聚 MCP 工具链完成读额度、提取配色、离线渲染 3:4 组图与错峰排期。</p>
-                </div>
-                <div class="pub-actions">
-                  <button type="button" class="pub-btn pub-btn--primary" id="pub-generate-plan">一键生成待确认计划 →</button>
-                </div>
-              </div>
-
-              <div class="pub-pipe-grid">
-                <div>
-                  <div class="pub-steps" id="pub-mcp-steps" role="group" aria-label="MCP 调用步骤">
-                    <button type="button" class="pub-step" data-mcp-step="studio_brief" aria-pressed="true">
-                      <div class="pub-step__top">
-                        <span class="pub-step__fn">1. studio_brief(days=7)</span>
-                        <span class="pub-chip pub-chip--ok">28 ms</span>
-                      </div>
-                      <p class="pub-step__desc">一次拉取已核验账号剩余额度、北京峰值空位与近期评论关注点，减少模型试探轮次。</p>
-                    </button>
-
-                    <button type="button" class="pub-step" data-mcp-step="ingest_html" aria-pressed="false">
-                      <div class="pub-step__top">
-                        <span class="pub-step__fn">2. ingest_html(work_bundle)</span>
-                        <span class="pub-chip pub-chip--ok">410 ms</span>
-                      </div>
-                      <p class="pub-step__desc">离线解析作品页面，自动提取主色调 palette、明暗封面判定与推荐封面页码。</p>
-                    </button>
-
-                    <button type="button" class="pub-step" data-mcp-step="compose_cards" aria-pressed="false">
-                      <div class="pub-step__top">
-                        <span class="pub-step__fn">3. compose_cards(style)</span>
-                        <span class="pub-chip pub-chip--ok">1.2 s</span>
-                      </div>
-                      <p class="pub-step__desc">单次启动无头 Edge 批量渲染全组 3:4 竖图，根据主色自适应高对比点缀色。</p>
-                    </button>
-
-                    <button type="button" class="pub-step" data-mcp-step="submit_matrix_draft" aria-pressed="false">
-                      <div class="pub-step__top">
-                        <span class="pub-step__fn">4. submit_matrix_draft(smart_peak)</span>
-                        <span class="pub-chip pub-chip--warn">仅入待确认区</span>
-                      </div>
-                      <p class="pub-step__desc">生成差异化多账号草稿与错峰时间槽，物理隔离发布权限，绝不静默提交。</p>
-                    </button>
-                  </div>
-
-                  <div class="pub-payload">
-                    <div class="pub-payload__title">
-                      <span id="pub-payload-label">MCP 返回摘要 · studio_brief</span>
-                      <span class="pub-chip pub-chip--mono">脱敏样本</span>
-                    </div>
-                    <pre id="pub-payload-code"></pre>
-                    <div class="pub-palette" id="pub-palette-bar" aria-label="提取视觉主色调" hidden>
-                      <span>提取主色 palette：</span>
-                      <span class="pub-swatch"><i style="background:#231ccb"></i>#231ccb</span>
-                      <span class="pub-swatch"><i style="background:#171574"></i>#171574</span>
-                      <span class="pub-swatch"><i style="background:#f6f6f3"></i>#f6f6f3</span>
-                      <span class="pub-swatch"><i style="background:#c44536"></i>#c44536</span>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- 右侧：实时 3:4 组图预览 -->
-                <div class="pub-preview-panel">
-                  <div class="pub-step__top">
-                    <strong style="font-size:0.88rem;color:var(--sc-ink-deep);">3:4 组图实时风格预览</strong>
-                    <span class="pub-chip pub-chip--mono" id="pub-style-tag">deck_3d</span>
-                  </div>
-
-                  <div class="pub-style-bar" role="group" aria-label="切换卡片版式风格">
-                    <button type="button" class="pub-style-btn" data-card-style="deck_3d" aria-pressed="true">deck_3d</button>
-                    <button type="button" class="pub-style-btn" data-card-style="mockup_mac" aria-pressed="false">mockup_mac</button>
-                    <button type="button" class="pub-style-btn" data-card-style="editorial_bold" aria-pressed="false">editorial_bold</button>
-                  </div>
-
-                  <div class="pub-card-stage" id="pub-pipe-stage" data-style="deck_3d" aria-live="polite">
-                    <div>
-                      <div class="pub-card-kicker" id="pub-pipe-kicker"></div>
-                      <div class="pub-card-h" id="pub-pipe-title"></div>
-                    </div>
-                    <div class="pub-card-mock">
-                      <h4 id="pub-pipe-box-title"></h4>
-                      <ul id="pub-pipe-bullets"></ul>
-                    </div>
-                    <div class="pub-card-foot">
-                      <span id="pub-pipe-foot-left"></span>
-                      <span id="pub-pipe-foot-right"></span>
-                    </div>
-                  </div>
-
-                  <div class="pub-pager">
-                    <button type="button" class="pub-btn pub-btn--sm" id="pub-pipe-prev">← 上一页</button>
-                    <span id="pub-pipe-page">第 1 / 3 页</span>
-                    <button type="button" class="pub-btn pub-btn--sm" id="pub-pipe-next">下一页 →</button>
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            <!-- 模块 2：待确认终审（核心亮点） -->
-            <section class="pub-view" data-pub-view="review" aria-label="待确认终审" hidden>
-              <div class="pub-head">
-                <div>
-                  <p class="pub-eyebrow">FINAL REVIEW GATE · 核心亮点</p>
-                  <h2>待确认终审与强制编号门禁</h2>
-                  <p>逐页核对 3:4 组图、微调标题或峰值时间槽；必须手动输入计划编号才解锁发布。</p>
-                </div>
-                <div class="pub-actions">
-                  <button type="button" class="pub-btn" id="pub-reschedule-btn">一键峰值重排</button>
-                  <button type="button" class="pub-btn" id="pub-reset-btn">重置演示状态</button>
-                </div>
-              </div>
-
-              <div class="pub-plan-bar">
-                <div class="pub-meta-row">
-                  <span class="pub-chip pub-chip--mono" id="pub-plan-id-chip">PLAN-2026-A1</span>
-                  <span class="pub-chip pub-chip--warn" id="pub-plan-state-chip">待人工终审 · 未提交</span>
-                  <span class="pub-chip" id="pub-slot-round-chip">排期方案：第 1 轮北京峰值</span>
-                </div>
-                <span style="font-size:0.78rem;color:var(--sc-muted);">多账号隔离 · 词表与防重复校验已通过</span>
-              </div>
-
-              <div class="pub-plan-list" id="pub-plan-list"></div>
-
-              <!-- 强制人工确认门禁 -->
-              <div class="pub-gate" aria-label="强制人工确认门禁">
-                <div class="pub-gate__head">
-                  <div>
-                    <h3>强制人工确认门禁 · publish_plan(plan_id, confirmation)</h3>
-                    <p>生成计划绝不自动发布。请在逐页核图后，手动输入当前计划编号以解锁「核对无误，确认开始发布」。</p>
-                  </div>
-                  <span class="pub-chip pub-chip--mono" id="pub-gate-status">已锁定</span>
-                </div>
-
-                <div class="pub-gate__row">
-                  <input
-                    type="text"
-                    id="pub-confirm-input"
-                    class="pub-gate__input"
-                    autocomplete="off"
-                    spellcheck="false"
-                    placeholder="请输入计划编号，例如 PLAN-2026-A1"
-                    aria-label="输入计划编号以确认发布"
-                  />
-                  <button type="button" class="pub-btn pub-btn--primary" id="pub-confirm-publish" disabled>
-                    核对无误，确认开始发布
-                  </button>
-                </div>
-
-                <p class="pub-gate__hint">
-                  当前待确认编号：<code id="pub-expected-code">PLAN-2026-A1</code>（严格匹配且所有标题 ≤20 字后按钮自动解锁；沙箱仅模拟提交队列，不连接任何外部平台）
-                </p>
-
-                <div id="pub-gate-warn" class="pub-gate-warn" role="alert" hidden></div>
-
-                <div id="pub-queue-result" class="pub-queue-result" hidden></div>
-              </div>
-            </section>
-
-            <!-- 模块 3：评论线索与防护状态 -->
-            <section class="pub-view" data-pub-view="guard" aria-label="评论线索与防护状态" hidden>
-              <div class="pub-head">
-                <div>
-                  <p class="pub-eyebrow">READ-ONLY LEADS &amp; SAFETY GUARDS</p>
-                  <h2>评论线索与工程防护状态</h2>
-                  <p>克制收敛评论只读边界，同时保持独立防重复库、上传证据探针与恢复保护守卫在线。</p>
-                </div>
-                <div class="pub-actions">
-                  <button type="button" class="pub-btn pub-btn--sm" id="pub-filter-all" aria-pressed="true">全部线索 (3)</button>
-                  <button type="button" class="pub-btn pub-btn--sm" id="pub-filter-lead" aria-pressed="false">仅高意向 (2)</button>
-                </div>
-              </div>
-
-              <div class="pub-guard-grid">
-                <div class="pub-panel">
-                  <h3 class="pub-panel__title">
-                    <span>脱敏评论线索（只读拉取）</span>
-                    <span class="pub-chip pub-chip--ok">单号每日 ≤ 2 次 · 间隔 ≥ 6h</span>
-                  </h3>
-                  <div class="pub-notice">
-                    <strong>克制边界：</strong>仅拉取已核验账号自己近期笔记的评论线索；已主动移除私信收件箱与自动回复，所有实际互动均由本人在原笔记手动完成。
-                  </div>
-                  <div id="pub-comment-list" style="display:grid;gap:10px;"></div>
-                </div>
-
-                <div class="pub-panel">
-                  <h3 class="pub-panel__title">
-                    <span>防重复与恢复保护守卫</span>
-                    <span class="pub-chip pub-chip--ok">3 项守卫运行中</span>
-                  </h3>
-
-                  <div class="pub-guard-card" data-guard-card="dedup">
-                    <h4>
-                      <span>独立防重复库（Dedup DB）</span>
-                      <span class="pub-chip pub-chip--ok" id="pub-guard-badge-dedup">物理隔离</span>
-                    </h4>
-                    <p>以规范化 <code>content_key</code>（标题、正文、话题与图片 SHA-256）比对主库及外置防重复记录，跨账号撞稿或旧备份恢复前即直接拦截。</p>
-                    <div class="pub-guard-drill">
-                      <button type="button" class="pub-btn pub-btn--sm" data-guard-drill="dedup">模拟撞稿入队 →</button>
-                    </div>
-                    <div class="pub-guard-out pub-guard-out--danger" id="pub-guard-out-dedup" role="status" hidden></div>
-                  </div>
-
-                  <div class="pub-guard-card" data-guard-card="evidence">
-                    <h4>
-                      <span>上传证据探针（Upload Evidence）</span>
-                      <span class="pub-chip pub-chip--warn" id="pub-guard-badge-evidence">遇异常转「待核对」</span>
-                    </h4>
-                    <p>仅接收创作者页框架上报的 64 位 SHA-256 哈希，并与可信上传域名请求体及分片清单双向核对；遇验证码或超时即转 <code>uncertain</code> 并锁重发。</p>
-                    <div class="pub-guard-drill">
-                      <button type="button" class="pub-btn pub-btn--sm" data-guard-drill="evidence">模拟上传遇验证码 →</button>
-                    </div>
-                    <div class="pub-guard-out pub-guard-out--warn" id="pub-guard-out-evidence" role="status" hidden></div>
-                  </div>
-
-                  <div class="pub-guard-card" data-guard-card="restore">
-                    <h4>
-                      <span>恢复保护守卫（Restore Guard）</span>
-                      <span class="pub-chip pub-chip--ok" id="pub-guard-badge-restore">恢复先验再放行</span>
-                    </h4>
-                    <p>外置 <code>restore-guard.sqlite3</code>（<code>synchronous=FULL</code>）在恢复前保留全部已提交指纹并写入代际锁标记，须逐账号核对线上状态后才解锁。</p>
-                    <div class="pub-guard-drill">
-                      <button type="button" class="pub-btn pub-btn--sm" data-guard-drill="restore">模拟恢复旧备份 →</button>
-                    </div>
-                    <div class="pub-guard-out pub-guard-out--warn" id="pub-guard-out-restore" role="status" hidden></div>
-                  </div>
-
-                  <div class="pub-notice" style="margin-top:4px;">
-                    想体验纯浏览器端自定义文案断行并导出 PNG？可打开独立 3:4 排版导出页。
-                    <div style="margin-top:8px;">
-                      <a class="pub-btn pub-btn--primary pub-btn--sm" href="../apps/publisher.html">打开纯前端 3:4 排版导出页 →</a>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </section>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 视图二：设计与复盘 -->
-    <section class="sc-panel" data-sc-panel="review" aria-label="工程设计与复盘" hidden>
-      <div class="pub-review-wrap">
-        <div style="margin-bottom:20px;">
-          <dl class="case-meta">
-            <div class="case-meta__item">
-              <dt>核心技术栈</dt>
-              <dd>Python 3.11 · FastAPI · 26 工具 MCP Server · 无头 Edge · SQLite</dd>
-            </div>
-            <div class="case-meta__item">
-              <dt>关键边界</dt>
-              <dd>生成计划绝不自动发 · 强制编号门禁 · Dedup / Evidence / Restore 三守卫</dd>
-            </div>
-            <div class="case-meta__item">
-              <dt>自动化测试</dt>
-              <dd>14 个离线测试模块 / 165 项 unittest 全部通过 + 无头 Edge 双视口验收</dd>
-            </div>
-          </dl>
-          <div class="case-actions">
-            <a class="case-btn" href="../apps/publisher.html">打开纯前端 3:4 排版导出页 →</a>
-            <a class="case-btn case-btn--ghost" href="../index.html#projects/publisher">回到作品页定位</a>
-          </div>
-        </div>
-
-        <section class="case-sec" id="problem">
-          <div class="case-sec__head">
-            <span class="case-sec__num">01</span>
-            <h2 class="case-sec__title">痛点与初心：为什么既嫌手动排版累，又不敢全自动发帖？</h2>
-          </div>
-          <p>在做内容创作与多账号图文分发时，痛点非常具体：</p>
-          <ul>
-            <li><strong>重复劳动极重</strong>：同一个 HTML 作品要适配不同角度的文案、切 3:4 竖图卡片、调封面配色与断行、按平台高峰时段错峰排期，还要定期查看已有笔记下的新评论。</li>
-            <li><strong>纯全自动黑盒风险太高</strong>：脚本一旦跑全自动发布，很容易出现文案事实错误、图片断行错位、多账号撞图重复发布，或者遇到平台验证时把同一条草稿发两遍。</li>
-          </ul>
-          <p>因此设计原则非常明确：<strong>把“生产准备”做到极致自动化（交给 MCP + AI），把“最终发出去”做成绝不可绕过的人工确认闸口。</strong></p>
-        </section>
-
-        <section class="case-sec" id="architecture">
-          <div class="case-sec__head">
-            <span class="case-sec__num">02</span>
-            <h2 class="case-sec__title">系统架构：高内聚 MCP 工具 + 单次无头 Edge 批量渲染</h2>
-          </div>
-          <div class="case-flow" aria-label="自有发布台工作流">AI 助手 (Codex / Claude Code)
-   │  通过 own-publisher MCP 协议调用
-   ├─► 1. studio_brief()        拉取已核验账号额度、峰值空位与评论关注点
-   ├─► 2. ingest_html()         离线解析作品页，提取主色调 palette 与推荐封面
-   ├─► 3. compose_cards()       单次无头 Edge 批量渲染 3:4 组图（支持自定义 HTML）
-   └─► 4. submit_matrix_draft() 生成差异化图文草稿 + smart_peak 智能错峰排期
-                                         │
-                        ┌────────────────┴────────────────┐
-                        ▼                                 ▼
-              本地工作台逐页看图审校              防重复库 + 词表校验
-              (可放大核对、调标题/排期)           (防止敏感词与撞稿)
-                        │
-                        ▼  必须人工明确核对计划 ID
-              publish_plan(plan_id, confirmation) → 独立浏览器队列执行</div>
-
-          <div class="case-grid">
-            <article class="case-card">
-              <h3>26 个高内聚 MCP 工具与分层封装</h3>
-              <p>不把底层零散接口直接丢给模型，而是按工作流分层暴露 26 个 MCP 工具：<code>studio_brief</code> 一次返回账号额度、峰值空位与评论关注点；<code>quick_matrix_draft</code> 是面向多账号的快捷高层封装（一次产 1–3 篇差异化风格草稿），与支持精细定制 1–50 篇的 <code>submit_matrix_draft</code> 共享同一待确认队列和人工编号门禁，均绝不静默提交。</p>
-            </article>
-            <article class="case-card">
-              <h3>单次无头 Edge 批量渲染</h3>
-              <p>导入 HTML 作品后自动提取主色 <code>palette</code> 与明暗特征，自适应高对比点缀色；内置 <code>deck_3d</code>、<code>mockup_mac</code>、<code>editorial_bold</code> 与沙箱自定义 HTML 模板，离线批量产出 3:4 组图，不依赖外部图床。</p>
-            </article>
-          </div>
-        </section>
-
-        <section class="case-sec" id="pitfalls">
-          <div class="case-sec__head">
-            <span class="case-sec__num">03</span>
-            <h2 class="case-sec__title">三大工程护栏：宁可慢半拍，绝不静默误发</h2>
-          </div>
-
-          <article class="case-pitfall">
-            <span class="case-pitfall__tag">工程护栏 01 · 强制编号确认</span>
-            <h3>把“草稿生成”与“执行发布”物理拆开，强制核对计划 ID 与预览版本</h3>
-            <p>架构上将 <code>submit_matrix_draft</code> / <code>quick_matrix_draft</code> 限定为只生成“待确认计划”；执行 <code>publish_plan</code> 必须传入与计划 ID 完全一致的确认参数，工作台提交时同步校验预览版本标识，拒绝弹窗打开后被修改的计划；同时强制检查标题 1–20 字上限与默认联系方式词表。</p>
-          </article>
-
-          <article class="case-pitfall">
-            <span class="case-pitfall__tag">工程护栏 02 · Dedup DB + Upload Evidence + Restore Guard</span>
-            <h3>遇到平台验证中断或恢复旧备份，如何靠指纹与证据探针杜绝重发？</h3>
-            <p><strong>防重复指纹（Dedup DB）</strong>以规范化 <code>content_key</code>（标题、正文、话题与每张图片 SHA-256）在主库及外置记录中比对运行中/已提交/待核对任务；<strong>上传证据探针（Upload Evidence）</strong>仅接收创作者页来源框架上报的 64 位 SHA-256 哈希，与可信上传域名请求体及分片清单双向核对，遇验证码或超时立即转 <code>uncertain（待核对）</code> 并锁重发；<strong>恢复守卫（Restore Guard）</strong>以独立外置 <code>restore-guard.sqlite3</code>（<code>synchronous=FULL</code>）在恢复旧备份前持久化保留历史指纹并写入代际锁标记，必须逐账号核对平台线上状态并人工确认后方解锁。</p>
-          </article>
-
-          <article class="case-pitfall">
-            <span class="case-pitfall__tag">工程护栏 03 · 主动做减法的克制</span>
-            <h3>砍掉私信自动回复，只保留频控下的只读评论线索</h3>
-            <p>迭代中发现自动同步与回复私信既推高维护成本，又容易触发平台风控；于是主动做减法，彻底移除私信收件箱，评论模块限定为只读取已核验账号自己近期笔记的评论线索并施加每日频控（单号每日 ≤2 次、间隔 ≥6 小时），实际回复全部交回本人在原笔记完成。</p>
-          </article>
-        </section>
-
-        <section class="case-sec" id="verification">
-          <div class="case-sec__head">
-            <span class="case-sec__num">04</span>
-            <h2 class="case-sec__title">14 个离线测试模块（165 项单测）与双视口验收</h2>
-          </div>
-          <ul>
-            <li><strong>全链路离线单测（165 项全通过）</strong>：本机仓库包含 14 个独立测试模块，覆盖发布队列、工作台接口、平台同步、上传证据、备份恢复、恢复守卫、离线就绪、排期计划、评论线索读取、内容产线与矩阵工作台，实跑 165 项 unittest 全部通过。</li>
-            <li><strong>安全隔离执行与真实无头 Edge 验收</strong>：测试全部在独立临时数据目录中以合成样本运行，并用真实无头 Edge 遍历 1440×900 与 390×844 双视口及深浅主题验证三栏交互与 3:4 组图布局，不触碰真实账号、不向外部平台提交数据。</li>
-          </ul>
-        </section>
-
-        <section class="case-sec" id="demo">
-          <div class="case-sec__head">
-            <span class="case-sec__num">05</span>
-            <h2 class="case-sec__title">简历展示边界说明</h2>
-          </div>
-          <div class="case-note">
-            <strong>两层体验区分：</strong>本页「工作台体验」标签用于以本地沙箱形式还原真实三栏工作台的 MCP 产线、强制编号门禁与三大护卫演练；下方链接的独立纯前端排版导出页提供自由编辑文案、观察 3:4 竖图断行并导出 PNG 的浏览器端能力。二者均不运行本地 MCP 服务，也不连接外部社交账号。
-          </div>
-          <div class="case-actions">
-            <a class="case-btn" href="../apps/publisher.html">打开纯前端 3:4 排版导出页 →</a>
-          </div>
-        </section>
-      </div>
-    </section>
-
-    <footer class="sc-foot">
-      <a href="./archive.html">← 上一项：张雪峰原话库</a>
-      <a href="./voice-flow-cn.html">下一项：Voice Flow CN →</a>
-    </footer>
-  </main>
-
-  <script defer src="../js/live-endpoints.js"></script>
-  <script defer src="../js/showcase-shell.js"></script>
-  <script defer src="../js/case-publisher.js"></script>
-</body>
-</html>
+<body>
+<div class="case-top"><a href="../index.html#projects/publisher">← 返回核心项目</a>
+ <a id="live" hidden target="_blank" rel="noopener">在线版 ↗</a>
+ <button id="experience" aria-pressed="true">软件界面</button><button id="about" aria-pressed="false">项目说明</button></div>
+ <article id="story" hidden><h1>多账号发图文之前，给自己留一道“冷静门”</h1>
+<p>同时打理几个内容账号时，最磨人的往往不是写稿，而是发布前的来回切换：这套 3:4 图文要配哪版标题、该落到哪个号、定在几点发出、之前有没有发重过。窗口一多，改到第三遍就容易串号，发错账号或漏改文案的代价往往比重新排版更大。</p>
+<h2>把竖图预览、文案与排期摊在同一张桌面</h2>
+<p>这个发布台把一套作品做成可逐页翻看的 3:4 图文卡：左边直接翻图核对节奏，右边同步微调发布账号、北京时间排期、标题正文与话题标签。改完先存成一张“待确认计划”，而不是立刻往外推——哪怕临时换号、改时间，也能在同一眼看清全部上下文。</p>
+<h2>最后一下点头，坚持留给人手</h2>
+<p>自动化负责省掉重复搬运，但不该替人背发错内容的锅。点击发布前，系统会先检查账号核验状态、定时间隔、额度上限与同号去重；全部放行后，还必须再看一遍摘要，亲手输入这张计划的编号才允许提交。万一遇到状态存疑的记录，也会标成“待核对”提醒先去查账，不盲目重发。</p>
+<p>当前页面为本机离线演示，所有账号、作品与评论均为虚构示例；导入的 HTML 仅在浏览器内提取纯文本用于 3:4 排版预览，刷新页面后自动重置，不会向任何外部平台发送数据。</p><a href="../apps/publisher.html">打开 3:4 排版导出页 →</a></article>
+ <div id="software">
+<aside class="rail">
+  <a class="brand" href="#view-publish"><span class="brand-symbol">✦</span><span><strong>自有发布台</strong><small>CONTENT STUDIO</small></span></a>
+  <p class="rail-label">工作空间</p>
+  <nav aria-label="工作台导航">
+    <a href="#view-publish"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></svg><span>创作与发布</span></a>
+    <a href="#view-comments"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 11a8 8 0 0 1-8 8H8l-5 3V11a8 8 0 0 1 8-8h1a8 8 0 0 1 8 8Z"/><path d="M8 9h8M8 13h5"/></svg><span>评论线索</span><span id="comments-badge" class="badge" hidden></span></a>
+    <a href="#view-accounts"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0Z"/></svg><span>账号</span></a>
+  </nav>
+  <div class="rail-bottom"><span class="online-dot"></span> 离线演示 <button id="theme-toggle" class="icon-button" aria-label="切换浅色或深色主题" title="切换主题">◐</button></div>
+</aside>
+<main class="main">
+  <section id="view-publish" class="view">
+    <header class="page-head"><div><p class="eyebrow">CREATE / PUBLISH</p><h1>创作与发布</h1><p class="subtitle">本页内置虚构账号与图文样本，仅作本地交互演练，刷新即重置，不会向外部平台发送。</p></div><div class="head-actions"><button class="button secondary" id="open-drawer">＋ 导入 HTML / 手动建稿</button><button class="button primary" id="copy-prompt">复制指令给 GPT <span>↗</span></button></div></header>
+    <div class="tabs" role="tablist" aria-label="创作与发布"><button data-tab="pending" role="tab" aria-selected="true">待确认发布 <span id="pending-count"></span></button><button data-tab="progress" role="tab" aria-selected="false">发布进度与记录</button><button data-tab="library" role="tab" aria-selected="false">HTML 作品库</button></div>
+    <section id="tab-pending"><div id="pending-list"></div></section>
+    <section id="tab-progress" hidden><div id="progress-list"></div><div class="section-heading"><div><p class="eyebrow">HISTORY</p><h2>发布记录</h2></div><div class="filters"><select id="history-account" aria-label="按账号筛选"><option value="">全部账号</option></select><select id="history-state" aria-label="按状态筛选"><option value="">全部状态</option><option value="submitted">已提交</option><option value="uncertain">待核对</option><option value="failed">未提交</option><option value="queued">待执行</option></select></div></div><div id="history-list"></div></section>
+    <section id="tab-library" hidden><div class="section-heading"><div><p class="eyebrow">YOUR WORKS</p><h2>HTML 作品库</h2><p class="subtitle">点按封面可逐页翻看 3:4 节奏；导入的 HTML 仅在本地提取纯文本重排，不执行脚本。</p></div></div><div id="deck-list" class="deck-grid"></div></section>
+  </section>
+  <section id="view-comments" class="view" hidden><header class="page-head"><div><p class="eyebrow">CONVERSATIONS</p><h1>评论线索</h1><p class="subtitle">筛选读者留下的高意向提问，记清来源笔记与账号，再回到原帖亲自回复。</p></div><button id="fetch-comments" class="button primary">载入示例评论</button></header><div id="safe-replies" class="reply-strip" hidden></div><div id="comment-accounts" class="pills"></div><div id="comment-job-status" class="comment-status" hidden></div><div class="filter-bar"><input id="comment-search" placeholder="搜评论内容、读者昵称或笔记标题" aria-label="搜索评论"><select id="comment-account" aria-label="账号"><option value="">全部账号</option></select><select id="comment-status" aria-label="状态"><option value="all">全部状态</option><option value="pending">待处理</option><option value="interested">有意向</option><option value="processed">已处理</option></select><label class="check"><input id="comment-leads" type="checkbox"> 仅看高意向</label></div><div id="comment-list"></div></section>
+  <section id="view-accounts" class="view" hidden><header class="page-head"><div><p class="eyebrow">YOUR ACCOUNTS</p><h1>账号</h1><p class="subtitle">管理各内容线的演示账号与核验状态；所有改动仅留在当前页面，无需真实登录。</p></div></header><div id="restore-banner" class="notice" hidden></div><div class="account-layout"><section><div class="section-heading"><div><h2>已登记账号</h2><p class="subtitle">单号演示额度 · 3 篇</p></div></div><div id="account-list"></div></section><section class="panel add-account"><h2>新增演示账号</h2><p class="subtitle">请填写虚构英文别名；添加后默认待核验，需手动点击核验才可排期发布。</p><form id="account-form"><label>账号别名<input name="alias" placeholder="例如 book_notes" required></label><label>定位备注（可选）<input name="label" placeholder="例如 读书与方法论"></label><button class="button primary" type="submit">添加演示账号</button></form></section></div></section></main>
+<dialog id="drawer"><div class="dialog-head"><div><p class="eyebrow">START HERE</p><h2>导入文稿或手动建稿</h2></div><button class="icon-button" data-close="drawer" aria-label="关闭">×</button></div><div class="drawer-tabs"><button data-drawer-tab="import" class="active">导入 HTML</button><button data-drawer-tab="manual">手动建单篇</button></div><div id="drawer-import"><label class="drop-zone" id="drop-zone"><input id="html-file" type="file" accept=".html,text/html" hidden><strong>选择本地 HTML 文件</strong><span>仅在浏览器内提取标题与段落重排成 3:4 卡片，不执行脚本，也不上传</span></label></div><form id="manual-form" hidden><label>配图（1–18 张）<input name="images" type="file" accept="image/png,image/jpeg,image/webp" multiple required></label><label>标题<input name="title" maxlength="20" placeholder="不超过 20 字" required></label><label>正文<textarea name="body" maxlength="1000" placeholder="补充图文说明、阅读要点或互动提问"></textarea></label><label>话题标签（逗号分隔）<input name="tags" placeholder="例如 读书笔记，城市漫步"></label><label>发布账号<select name="account" id="manual-account" required></select></label><button class="button primary" type="submit">生成待确认计划</button></form></dialog>
+<dialog id="confirm-dialog"><div class="dialog-head"><div><p class="eyebrow">FINAL REVIEW</p><h2>确认开始发布？</h2></div><button class="icon-button" data-close="confirm-dialog" aria-label="关闭">×</button></div><p>请逐项核对发布账号、配图顺序、正文文案与排期时间。当前为本地离线模拟，输入计划编号后仅写入下方记录，不会发往外部平台。</p><div id="confirm-summary"></div><label id="verify-label">输入计划编号以确认<input id="verify" autocomplete="off" placeholder="例如 P-39"></label><div id="warning" role="alert"></div><div class="dialog-actions"><button class="button secondary" data-close="confirm-dialog">返回检查</button><button class="button primary" id="confirm-publish" disabled>确认开始发布</button></div></dialog>
+<dialog id="deck-dialog" class="deck-dialog"><div class="dialog-head"><h2 id="deck-dialog-title">作品预览</h2><button class="icon-button" data-close="deck-dialog" aria-label="关闭">×</button></div><div class="preview-stage"><button id="deck-prev" class="icon-button" aria-label="上一页">←</button><div id="deck-preview"></div><button id="deck-next" class="icon-button" aria-label="下一页">→</button></div><p id="deck-page" class="preview-page"></p></dialog>
+<div id="toast" role="status" hidden></div></div>
+</body></html>

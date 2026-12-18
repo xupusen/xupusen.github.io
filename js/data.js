@@ -9,27 +9,14 @@ window.SITE_DATA = {
     name: "许璞森",
     latin: "Xu Pusen",
     role: "计算数学硕士在读 · AI 应用工程与产品实践",
-    tagline: "把真实痛点做成可验证、可溯源、人机边界清晰的 AI 系统与工具。",
+    tagline: "你好，我是许璞森。",
     siteUrl: "https://xupusen.github.io/",
     githubUrl: "https://github.com/xuy031045-maker",
     githubHandle: "@xuy031045-maker",
     aboutParagraphs: [
-      "我是河南师范大学计算数学硕士在读（2025 级），习惯用数学实证的严谨度做 AI 应用工程与产品落地。相比停留在概念原型，我更在意一件事能不能真跑起来、踩过的坑能不能沉淀成下次复用的方法。",
-      "在「核心项目」里，你可以点进五个独立交互网页，分别从个人系统架构、多模型调度编排、数据溯源合规、MCP 自动化工作台和桌面声学工程五个侧面认识我；在「科研」里，可以看到我在物理约束神经算子低秩微调上的受控实证。"
-    ],
-    principles: [
-      {
-        title: "真实痛点驱动，端到端做成",
-        desc: "从每天真实卡手的环节出发，一路做到长期自动化运行、桌面打包或离线测试闭环。"
-      },
-      {
-        title: "人机边界清晰，人保留终审权",
-        desc: "AI 负责提速、整理与准备，原文核对、知识改写与发布拍板始终留给人。"
-      },
-      {
-        title: "实证与可溯源，用结果说话",
-        desc: "重视原文出处、信度分层、统计口径与失效边界，每项主张都能点进对应网页核查。"
-      }
+      "我本科在嘉兴大学读数学与应用数学，现在在河南师范大学读计算数学，研二。平时除了写论文，我还喜欢给自己做点小工具。",
+      "写论文的时候，我常常记得在哪儿看过一句话，可真要用的时候，翻半天也找不到。后来我给自己搭了个知识库，叫「第二大脑」。现在随手往飞书里一发，过些日子还能顺着笔记找回原文。",
+      "还有些想法，说出来挺顺，一敲键盘就卡住了。我就做了个中文语音输入工具 Voice Flow CN。它把我说的原话和润色后的版本并排放着，哪句改得不像我了，一眼就能看出来。"
     ],
     capabilities: [
       { title: "个人 AI 系统", tools: "Markdown/Git · 飞书桥接 · 定时调度 · BM25 反向撞火花", href: "./cases/second-brain.html" },
@@ -38,10 +25,6 @@ window.SITE_DATA = {
       { title: "MCP 工作台", tools: "FastAPI · MCP Server · 无头 Edge · 人工终审门禁", href: "./cases/publisher.html" },
       { title: "桌面声学", tools: "PySide6 · sherpa-onnx · Silero VAD · KV-Cache 前缀保护", href: "./cases/voice-flow-cn.html" },
       { title: "计算数学", tools: "PyTorch · DeepONet · LoRA · 拟谱法 PDE 受控实证", href: "./cases/deeponet-lora.html" }
-    ],
-    nowItems: [
-      "2026 年 12 月 · 计算数学硕士在读，完成 PI-DeepONet 跨物性等预算低秩微调课题全稿修订（20 个目标工况，待投稿）。",
-      "持续迭代第二大脑（6 篇主题知识 + 16 篇验证武器）、总管技能与 23,858 条证据的张雪峰原话库，并整理高保真在线展示版。"
     ],
     links: [
       {
@@ -52,17 +35,9 @@ window.SITE_DATA = {
         external: true
       },
       {
-        label: "在线主页",
-        handle: "xupusen.github.io",
-        desc: "个人核心项目体验、科研与在线简历",
-        href: "https://xupusen.github.io/",
-        external: true,
-        copyValue: "https://xupusen.github.io/"
-      },
-      {
         label: "中文简历 PDF",
         handle: "resume-zh.pdf",
-        desc: "A4 单页精排中文版，项目直连专属网页",
+        desc: "一页中文简历，点项目名可以看详情",
         href: "./resume-zh.pdf",
         external: true
       },
@@ -86,119 +61,115 @@ window.SITE_DATA = {
 
   projectsPage: {
     folio: "核心项目　02 / 05",
-    headline: "五个侧面，点进去亲手试",
-    lede: "保持外层极简：每个项目都有独立的交互展示页，贴近本机真实软件或技能工作流形态，页内可随时切换「界面体验 / 设计复盘」。",
-    footnote: "所有在线页面均使用脱敏或自编样本在浏览器内运行，不连接私人账号、笔记库或外部大模型；并预留后期独立主机域名接入。",
+    headline: "我真在用的五件工具",
+    lede: "读论文、管多 Agent、找实习时，同一件麻烦撞上两三次，我就干脆自己写个顺手的工具。下面五张卡都连着可直接试玩的界面，点进去亲手按两下，比看十页 PPT 直观。",
+    footnote: "所有演示均使用脱敏或虚构样本，在浏览器本地运行，不连接我的私人账号、笔记库或外部模型。",
     coreCases: [
       {
         id: "second-brain",
         groupKey: "bridge",
-        mark: "01 · 个人 AI 系统",
+        mark: "01 · 跨模型个人笔记",
         name: "第二大脑",
-        summary: "用纯 Markdown + Git 建不绑定厂商的个人知识与经验底座（6 篇常青主题知识 + 16 篇验证武器 + 71 条留痕），串联飞书收发、每日早报筛选、BM25 反向撞火花与零 AI 六项体检。",
-        tags: ["跨客户端资产", "BM25 撞火花", "六项确定性体检"],
+        summary: "昨天踩平的坑，换个 AI 助手又得从头交代一遍。我用 Markdown 和 Git 搭了套不绑平台的笔记库，接上飞书收发和每日「撞火花」，让旧经验主动冒出来。",
+        tags: ["Markdown + Git", "飞书收发", "每日撞火花"],
         caseUrl: "./cases/second-brain.html",
-        actionLabel: "进入工作台与交互演示"
+        actionLabel: "看一条笔记怎么撞出火花"
       },
       {
         id: "chief-of-staff",
         groupKey: "chief-of-staff",
-        mark: "02 · Multi-Agent 编排技能",
+        mark: "02 · 多 Agent 调度",
         name: "总管技能",
-        summary: "单人指挥多 AI 助手的成本–质量调度系统：四档定级与五级能力路由（旗舰模型定样板、轻量主力批量执行），并用缓存保护、零-fork 独立质检与两轮熔断守住底线。",
-        tags: ["五级能力路由", "缓存保护", "零-fork 质检"],
+        summary: "同时使唤几个 AI 干活，最怕贵的模型打杂、便宜的模型乱写。我先让强模型立好样板，再派轻量助手按样板铺量，最后换个不带上下文的助手独立把关。",
+        tags: ["旗舰定样板", "分档省额度", "独立把关"],
         caseUrl: "./cases/chief-of-staff.html",
-        actionLabel: "进入交互调度控制台"
+        actionLabel: "试着给 AI 拆一次活"
       },
       {
         id: "archive",
         groupKey: "archive",
-        mark: "03 · 数据治理与可溯源检索",
+        mark: "03 · 可溯源原话检索",
         name: "张雪峰原话库",
-        summary: "将多源公开内容整理为 23,858 条归档证据、287 篇条件决策框架与 858 个实体词典的 SQLite FTS5 研究档案，双库隔离、五级信度分层并严守第三人称反拟人边界。",
-        tags: ["23,858 条证据", "五级信度", "桌面版 + Skill"],
+        summary: "刷到一句「千万别报某专业」，光看切片很容易被带偏。搜学校或专业，能顺着时间戳翻回当时他在回答什么分数、什么家境的考生，把建议放回前提里看。",
+        tags: ["按前提回溯", "五级信度", "反拟人检索"],
         caseUrl: "./cases/archive.html",
-        actionLabel: "进入研究台界面"
+        actionLabel: "顺着原话查回上下文"
       },
       {
         id: "publisher",
         groupKey: "publisher",
-        mark: "04 · MCP 自动化工作台",
+        mark: "04 · 多账号图文工作台",
         name: "自有发布台",
-        summary: "自研多账号图文工作台与 26 工具 MCP Server：离线提取主色并单次无头 Edge 批出 3:4 组图、错峰排期，并设不可绕过的人工确认门禁与防重复/恢复守卫。",
-        tags: ["26 个 MCP 工具", "人工确认门禁", "165 项离线单测"],
+        summary: "自己手动配图、排期太耗神，交给全自动脚本又怕静默发错图。我把出图和错峰排期交给本地工具，但在点下「发布」前设了道绕不过去的人工看图确认。",
+        tags: ["批量出图", "错峰排期", "人工终审门禁"],
         caseUrl: "./cases/publisher.html",
-        actionLabel: "进入审校工作台"
+        actionLabel: "进工作台审一篇待发稿"
       },
       {
-        id: "voice-flow-cn",
-        groupKey: "voice-flow-cn",
-        mark: "05 · Windows 桌面声学工程",
-        name: "Voice Flow CN",
-        summary: "开源 Windows 中文语音输入与排版工作台：本地离线与云端识别超时自动回退，KV-Cache 前缀保护与 ≤4 字直出旁路，原稿与润色稿并排透明对照。",
-        tags: ["sherpa-onnx", "延迟拆解", "66 项开源单测"],
-        caseUrl: "./cases/voice-flow-cn.html",
-        actionLabel: "进入声学试说台"
+        id: "jobpulse",
+        groupKey: "jobpulse",
+        mark: "05 · 本地求职情报中心",
+        name: "职脉 JobPulse",
+        summary: "找实习那阵，每天在几十个官网和表格间切到眼花，还总撞见混进来的「假实习」。我写了这套本地筛岗台：按简历算五维匹配分、起草招呼语，再把投递进展收进看板。",
+        tags: ["过滤假实习", "五维匹配分", "四列投递看板"],
+        caseUrl: "./cases/jobpulse.html",
+        actionLabel: "挑个岗位算算匹配分"
       }
     ]
   },
 
   researchPage: {
     highlight: {
-      kicker: "硕士课题研究 · 2026 年 12 月成稿（待投稿）",
-      title: "PI-DeepONet 跨物性等预算低秩微调中的 Branch–Trunk 参数分配规律",
-      summary: "偏微分方程黏度或扩散系数改变后，预训练神经算子直接外推会严重失准。我在严格相等的低秩（LoRA）参数预算下（约占两子网络线性层权重的 5%），跨 1D/2D 四类周期演化 PDE 共 20 个偏离源目标工况与 3 个独立源模型展开无标签物理约束实证，系统回答有限预算在 Branch 与 Trunk 间的分配规律。",
-      finding: "主实验 20 个偏离源工况显示单侧失效方向跨维反转：12 个一维工况中 11 个以仅更新 Trunk（α=0）误差最高，8 个二维工况全部以仅更新 Branch（α=1）误差最高。均衡分配（α=0.5）在 9/20 个工况获最低平均误差且从未最差，跨全部 20 工况最大相对误差增幅仅 16.64%（其余四档高达 28.67%–168.88%；二维双种子合并为 15.83%），四类方程平均误差较直接外推降低 64.2%–90.3%，并将低扩散二维 Allen–Cahn 自由能上升区间由 2,610 降至 1.0。",
+      kicker: "硕士课题 · 2026.12.18 修订 · 待投稿",
+      title: "PI-DeepONet 跨工况低秩微调的参数分配",
+      summary: "当偏微分方程的黏度或扩散系数改变，预训练神经算子往往难以直接外推。若把低秩微调（LoRA）限定在约 5% 的等参数预算内，该如何权衡初值编码（Branch）与时空基函数（Trunk）的参数占比？我在 4 类周期方程、共 20 个新工况下，对照了五档分配方案。",
+      finding: "按物理验证损失早停时，近似均分（α = 0.5）在 9/20 个工况下取得最低平均误差且从未垫底；相对各工况最优方案，其最坏情况的相对误差增幅仅为 16.64%，远低于其余四档的 28.67%–168.88%。相较源模型直接外推，四类方程的平均预测误差降低 64.2%–90.3%。",
       figureSrc: "./art/deeponet-hero.png",
-      figureAlt: "二维 Allen-Cahn 场重构对比及一维、二维单侧失效方向反转误差曲线",
-      figureCaption: "代表性精细场与误差演化可视化（待投稿硕士课题手稿）：均衡分配 α=0.5 在一维与二维截然相反的单侧失真方向上均贴近误差下沿；图中 1D 图例 α=1* 为整数秩对齐约束下实际占比 94.0% 的右端方案。",
+      figureAlt: "低扩散二维 Allen–Cahn 相场末态对比与水平截线界面交点演化图",
+      figureCaption: "低扩散二维 Allen–Cahn 相场（ν = 0.005）代表性算例：直接外推在 t = 0.20 即丢失水平截线上的小相区双交点，近似均分（α = 0.5）将这一失守时刻推迟至 t = 0.96（参考解全程保留），全时空相对误差由 51.1% 降至 17.0%。",
       detailUrl: "./cases/deeponet-lora.html",
-      detailLabel: "查看完整实验矩阵、架构图与统计边界"
+      detailLabel: "查看完整实验图表与适用边界"
     },
     publications: [
       {
         year: "2024.04",
-        role: "第三作者 · 中文期刊论文",
-        title: "《两个非单调点 PM 函数的非单调高度》",
-        venue: "《数学的实践与认识》，第 54 卷第 4 期",
-        note: "围绕分段单调（PM）函数迭代动力学中的非单调高度展开严格分析，奠定了对数学证明与边界条件的敏感度。"
+        role: "期刊论文",
+        title: "两个非单调点 PM 函数的非单调高度",
+        venue: "《数学的实践与认识》",
+        citation: "2024 年第 54 卷第 4 期，第 215–220 页",
+        url: "https://kns.cnki.net/kns8s/search?kw=%E4%B8%A4%E4%B8%AA%E9%9D%9E%E5%8D%95%E8%B0%83%E7%82%B9PM%E5%87%BD%E6%95%B0%E7%9A%84%E9%9D%9E%E5%8D%95%E8%B0%83%E9%AB%98%E5%BA%A6",
+        note: "将函数的输出反复代回自身（迭代）时，图像上由升转降或由降转升的转折点可能不断增多；「非单调高度」刻画的正是转折点数量不再增加所需的迭代步数。本文针对初始含两个转折点的分段单调（PM）函数，考察其在反复迭代下转折点数量从哪一步起趋于稳定。"
       }
     ]
   },
 
   journey: [
     {
-      roman: "i",
+      period: "2026.12",
+      place: "“华为杯”第二十三届中国研究生数学建模竞赛",
+      role: "全国二等奖 · 团队成员"
+    },
+    {
       period: "2025.09 — 至今",
       place: "河南师范大学",
-      role: "计算数学 · 硕士研究生（在读）",
-      detail: "主攻计算数学与科学机器学习，完成物理约束 DeepONet 等预算低秩微调受控实证课题；同步开展多模型 AI 系统、MCP 工具链与桌面软件工程实践。",
-      art: "./art/jr-henan.png",
-      artAlt: "北方校园拱窗图书馆、银杏飘叶与明月的单色钴蓝版画",
-      whyLabel: "数学背景如何帮助做 AI 工程？",
-      whyAnswer: "习惯先明确假设、统计口径和失效边界，再做对照实验验证——无论调神经算子还是设计多模型调度与信度分层，用的都是同一套实证方法。"
+      role: "计算数学 · 硕士研究生在读",
+      emblem: "henan"
     },
     {
-      roman: "ii",
+      period: "2024.04",
+      place: "《两个非单调点 PM 函数的非单调高度》",
+      role: "期刊论文 · 《数学的实践与认识》，2024 年第 54 卷第 4 期，第 215–220 页"
+    },
+    {
       period: "2023",
       place: "浙江省第十二届大学生统计调查方案设计大赛",
-      role: "“民生民意杯”本科组 · 省级一等奖（团队成员）",
-      detail: "围绕真实社会议题完成抽样设计、数据清洗、统计建模与报告撰写，锻炼了从原始数据到可解释结论的完整闭环能力。",
-      art: "./art/jr-paper.png",
-      artAlt: "翻开的数学期刊、曲线与奖章的单色钴蓝版画",
-      whyLabel: "这次竞赛留下了什么习惯？",
-      whyAnswer: "任何结论都要回到原始样本口径核对，宁可标注未决状态也不拍脑袋下结论。"
+      role: "省级一等奖 · “民生民意杯”本科组 · 团队成员"
     },
     {
-      roman: "iii",
       period: "2021.09 — 2025.06",
       place: "嘉兴大学",
       role: "数学与应用数学 · 本科",
-      detail: "系统完成数学分析、高等代数、概率统计与数值计算训练，并开始亲手把日常读论文、写稿与建模中的重复痛点做成实用工具。",
-      art: "./art/jr-jiaxing.png",
-      artAlt: "江南石拱桥、乌篷小舟与垂柳水波的单色钴蓝版画",
-      whyLabel: "为什么开始自己动手造工具？",
-      whyAnswer: "把真实打断思路的小麻烦亲手做成能立刻用上的软件，正反馈远大于纯纸面练习。"
+      emblem: "jiaxing"
     }
   ],
 
@@ -207,182 +178,203 @@ window.SITE_DATA = {
       name: "许璞森",
       alt: "Xu Pusen",
       role: "计算数学硕士在读 · AI 应用工程与产品实践",
-      intro: "具备计算数学功底与端到端 AI 工程能力，聚焦个人知识系统、多模型调度编排、MCP 工具链、可溯源检索与人机协同。",
-      headings: ["教育经历", "核心项目（含专属网页链接）", "科研与荣誉", "技术与工程栈"],
-      linkLabel: "进入体验 →",
+      intro: "习惯把科研、学习与求职中的高频卡点，用 Python 和 AI 做成顺手可靠、结果有据可查的工具。",
+      headings: ["教育经历", "核心项目", "科研与荣誉", "专业技能"],
+      linkLabel: "查看 →",
       schools: [
         { title: "河南师范大学", desc: "计算数学 · 硕士研究生（在读）", meta: "2025.09 — 至今" },
         { title: "嘉兴大学", desc: "数学与应用数学 · 本科", meta: "2021.09 — 2025.06" }
       ],
       apps: [
         {
-          title: "第二大脑（个人知识复利系统）",
-          meta: "Markdown/Git · 飞书自动化 · BM25",
-          desc: "用纯 Markdown + Git 构建跨客户端资产底座（沉淀 6 篇常青主题知识、16 篇验证武器与 71 条留痕），落地早报筛选、30 天断点回溯、BM25 反向撞火花（显式排除索引页）与零 AI 六项确定性体检。",
+          title: "第二大脑",
+          meta: "个人知识管理",
+          desc: "收藏的文章和解题心得常散落在聊天记录里，过后难找。接入飞书后，随手发去的资料会自动归类并提醒更新相关旧笔记，检索时还能从每条笔记直达原文出处。",
           href: "./cases/second-brain.html"
         },
         {
-          title: "总管技能（Chief-of-Staff）",
-          meta: "Multi-Agent · 分档省额 · 独立质检",
-          desc: "面向单人多 Agent 协作设计四档任务定级与五级能力梯度（旗舰定样板、轻量主力批量执行），落地 5 分钟缓存保护、步数预算上限、Straggler Cancel、阶段交接与零-fork 独立验收及两轮熔断。",
+          title: "总管技能",
+          meta: "多 AI 协作",
+          desc: "为避免大批量 AI 任务跑偏返工，设计了一套自动分工机制：先由高能力模型定好标准样例，再交轻量模型批量执行，最后由独立模型复查验收，兼顾产出质量与调用成本。",
           href: "./cases/chief-of-staff.html"
         },
         {
-          title: "张雪峰原话库（ZXF Knowledge Archive）",
-          meta: "Python · SQLite FTS5 · WebView2 · Skill",
-          desc: "构建可溯源档案（2026-12-18 公开库 23,858 条证据、1,463 份来源、287 篇条件框架与 858 个实体），实现双库隔离、五级信度、公开只读 fail-closed、反拟人四段式 Agent Skill 与 64 项单测。",
+          title: "张雪峰原话库",
+          meta: "升学与就业信息查询",
+          desc: "短视频切片常漏掉建议的适用前提。整理 23,858 条公开归档记录，支持按院校或专业检索，直接回看原话出处与前后对话，帮考生和家长判断建议是否适合自己。",
           href: "./cases/archive.html"
         },
         {
-          title: "自有发布台（own-publisher）",
-          meta: "Python · FastAPI · 26 MCP · 无头 Edge",
-          desc: "自研多账号图文工作台与 26 工具 MCP Server，支持主色提取、无头 Edge 批出 3:4 组图与错峰排期，强核验计划编号、配备独立防重复库、上传证据探针与恢复守卫，通过 14 模块 165 项离线单测。",
+          title: "自有发布台",
+          meta: "多账号图文发布",
+          desc: "面向多账号图文发布，把繁琐的逐张做图与排期收拢为一套流程：整理一次文稿即可批量出图并自动排期，发布前仍由本人核对账号与内容，确认后再发出。",
           href: "./cases/publisher.html"
         },
         {
-          title: "Voice Flow CN（开源）",
-          meta: "Python · PySide6 · sherpa-onnx · VAD",
-          desc: "开发 Windows 中文桌面声学工作台，打通本地离线与云端高精度识别自动回退、≤4 字直出旁路与底层防误切热键钩子，落地 KV-Cache 前缀保护（跨窗口延迟由 2.5–2.8s 回归 0.8–1.2s），配套 66 项 pytest 用例。",
-          href: "./cases/voice-flow-cn.html"
+          title: "职脉 JobPulse",
+          meta: "本地求职工具 · 在线演示",
+          desc: "免去校招逐家翻官网的繁琐，直连近 200 家企业官网与常用招聘渠道，稳定汇总 2,500+ 在招岗位（含 600+ 实习岗），支持按简历筛选、一键生成招呼语并导出投递记录。",
+          href: "./cases/jobpulse.html"
         }
       ],
       achievements: [
         {
-          title: "PI-DeepONet 跨物性等预算低秩微调参数分配研究",
-          meta: "硕士课题（待投稿）",
-          desc: "跨 1D/2D 四类周期 PDE 共 20 个偏离源工况与 3 独立源模型受控实证：5% 主预算下均衡分配 α=0.5 在 9/20 工况最优且从不最差，跨工况最大相对误差增幅仅 16.64%（其余 28.67%–168.88%），四类方程误差降 64.2%–90.3%，低扩散 2D Allen–Cahn 自由能上升区间由 2,610 降至 1.0。",
+          title: "物理参数变化下的 PI-DeepONet 低成本微调研究",
+          meta: "硕士课题",
+          desc: "通过 LoRA 仅微调约 5% 参数，在 4 类偏微分方程、20 个新工况下系统对比不同模块的参数分配策略。结果显示均衡分配在 9 个工况下误差最低且从未垫底；相较直接外推，各类方程平均误差降低 64%–90%，二维相场模拟的能量演化更稳定。",
           href: "./cases/deeponet-lora.html"
         },
         {
           title: "《两个非单调点 PM 函数的非单调高度》",
-          meta: "第三作者 · 期刊论文",
-          desc: "发表于《数学的实践与认识》，2024 年 4 月，第 54 卷第 4 期。"
+          meta: "期刊论文",
+          desc: "《数学的实践与认识》，2024 年第 54 卷第 4 期，第 215–220 页。"
+        },
+        {
+          title: "2026 年“华为杯”第二十三届中国研究生数学建模竞赛",
+          meta: "全国二等奖",
+          desc: "2026 年 12 月 · 团队成员"
         },
         {
           title: "浙江省第十二届大学生统计调查方案设计大赛",
           meta: "省级一等奖",
-          desc: "2023 年浙江省“民生民意杯”本科组，团队成员。"
+          desc: "2023 年 · 本科组 · 团队成员"
         }
       ],
       skills: [
-        { title: "AI 与 Agent 工程", tools: "Multi-Agent 调度、MCP Server、KV-Cache 保护、SQLite FTS5/BM25、sherpa-onnx" },
-        { title: "全栈与桌面开发", tools: "Python、FastAPI、SQLite、PySide6、WebView2、React/TypeScript、无头浏览器自动化" },
-        { title: "科学计算与方法", tools: "PyTorch、DeepONet、LoRA 低秩微调、拟谱法 PDE 数值实验、受控基准评估" }
+        { title: "AI 应用开发", tools: "大模型接口接入与提示词设计、多 AI 协同调度、文档检索与溯源、日常工作流自动化" },
+        { title: "软件与网页开发", tools: "Python、HTML / CSS / JavaScript、前后端网页开发、桌面实用工具开发、网页数据采集" },
+        { title: "建模与科学计算", tools: "PyTorch、深度学习模型轻量化微调、偏微分方程数值计算、数据分析与数学建模" }
       ]
     },
     en: {
       name: "Xu Pusen",
       alt: "许璞森",
-      role: "M.S. Student in Computational Mathematics · AI Application Engineering & Product Practice",
-      intro: "Combining computational mathematics rigor with end-to-end AI engineering across personal knowledge systems, multi-agent routing, MCP toolchains, traceable retrieval, and human-in-the-loop product design.",
-      headings: ["Education", "Selected Projects & Interactive Showcases", "Research & Honors", "Technical Stack"],
-      linkLabel: "Open →",
+      role: "M.S. Student in Computational Mathematics · Applied AI & Product Development",
+      intro: "I turn everyday friction in research, study, and job search into practical, source-traceable Python and AI tools.",
+      headings: ["Education", "Selected Projects", "Research & Awards", "Technical Skills"],
+      linkLabel: "View →",
       schools: [
         { title: "Henan Normal University", desc: "M.S. Student in Computational Mathematics", meta: "Sep 2025 – Present" },
         { title: "Jiaxing University", desc: "B.S. in Mathematics and Applied Mathematics", meta: "Sep 2021 – Jun 2025" }
       ],
       apps: [
         {
-          title: "Second Brain (Personal Knowledge System)",
-          meta: "Markdown/Git · Feishu · BM25",
-          desc: "Built a vendor-neutral Markdown + Git asset base (6 evergreen topic notes, 16 verified playbooks, 71 audit logs) with daily curation, 30-day video backfill, index-excluded BM25 cross-checks, and 6-rule deterministic linting.",
+          title: "Second Brain",
+          meta: "Personal Knowledge Management",
+          desc: "Built a Feishu-connected knowledge workflow that captures articles and study notes from chat, auto-sorts topics, flags older notes to update, and links every entry back to its source.",
           href: "./cases/second-brain.html"
         },
         {
-          title: "Chief-of-Staff Skill (Multi-Agent Routing)",
-          meta: "Multi-Agent · Cost Control · QA",
-          desc: "Designed 4-tier task sizing and 5-tier capability routing (frontier models for templates, lightweight workers for batched delivery) with 5-minute cache protection, circuit breakers, handoffs, and zero-fork independent QA.",
+          title: "Chief of Staff",
+          meta: "Multi-AI Workflow",
+          desc: "Designed a staged multi-AI workflow to cut rework and API costs: a stronger model sets the standard, lighter models run the batch, and an independent model verifies the results.",
           href: "./cases/chief-of-staff.html"
         },
         {
-          title: "ZXF Knowledge Archive",
-          meta: "Python · SQLite FTS5 · WebView2 · Skill",
-          desc: "Built a traceable archive (23,858 public evidence records, 1,463 sources, 287 decision frameworks, 858 entities) with dual-vault isolation, fail-closed read-only mode, 5-tier grading, desktop app, and 64 tests.",
+          title: "Zhang Xuefeng Archive",
+          meta: "Education & Career Archive",
+          desc: "Indexed 23,858 archived public records so students and parents can search by school or major, trace full surrounding exchanges, and check whether advice from short clips truly fits them.",
           href: "./cases/archive.html"
         },
         {
-          title: "Own Publisher (own-publisher)",
-          meta: "Python · FastAPI · 26 MCP · Edge",
-          desc: "Built a multi-account workbench and 26-tool MCP server with palette extraction, headless Edge 3:4 rendering, peak scheduling, ID-confirmed publishing gates, dedup/upload/restore guards, and 165 offline tests.",
+          title: "Own Publisher",
+          meta: "Multi-Account Publishing",
+          desc: "Created a multi-account publishing tool that turns one draft into formatted image sets and staggered schedules, with a mandatory manual check on account and visuals before anything goes live.",
           href: "./cases/publisher.html"
         },
         {
-          title: "Voice Flow CN (Open Source)",
-          meta: "Python · PySide6 · sherpa-onnx",
-          desc: "Built an open-source Windows dictation studio combining offline sherpa-onnx and cloud ASR fallback, KV-cache prefix protection (cutting cross-window latency from 2.5–2.8s to 0.8–1.2s), <=4-char bypass, and 66 pytest cases.",
-          href: "./cases/voice-flow-cn.html"
+          title: "JobPulse",
+          meta: "Local Job Search · Live Demo",
+          desc: "Developed a local job tracker aggregating 2,500+ openings (600+ internships) from nearly 200 company career sites and major boards, with resume-based filtering, one-click outreach drafts, and application exports.",
+          href: "./cases/jobpulse.html"
         }
       ],
       achievements: [
         {
-          title: "Allocating Low-Rank Parameters for Fine-Tuning PI-DeepONets",
-          meta: "M.S. Manuscript (Pre-Submission)",
-          desc: "Benchmarked five equal-budget LoRA splits across four 1D/2D periodic PDEs (20 target cases, 3 source models): balanced split (α=0.5) achieves lowest mean error in 9/20 cases with 16.64% max excess error (vs. 28.67%–168.88%), cuts mean errors by 64.2%–90.3%, and reduces 2D Allen–Cahn energy rises from 2,610 to 1.0.",
+          title: "Adapting PI-DeepONet to New Physical Parameters with LoRA",
+          meta: "Master's Research",
+          desc: "Compared ways to allocate a ~5% LoRA parameter budget across model components over 20 new cases spanning four PDE types. A balanced split ranked first in 9 of 20 cases and never last, cutting mean error by 64%–90% over direct extrapolation and stabilizing energy evolution in 2D phase-field simulations.",
           href: "./cases/deeponet-lora.html"
         },
         {
           title: "Nonmonotonicity Height of PM Functions with Two Non-Monotone Points",
-          meta: "Third Author",
-          desc: "Published in Mathematics in Practice and Theory, Vol. 54, No. 4, April 2024."
+          meta: "Journal Paper",
+          desc: "Mathematics in Practice and Theory, 54(4), 215–220 (2024)."
+        },
+        {
+          title: "23rd Huawei Cup China Graduate Mathematical Contest in Modeling",
+          meta: "National Second Prize",
+          desc: "December 2026 · Team member"
         },
         {
           title: "12th Zhejiang Provincial Statistical Survey Design Competition",
-          meta: "First Prize",
-          desc: "Provincial undergraduate team award, 2023."
+          meta: "Provincial First Prize",
+          desc: "2023 · Undergraduate division · Team member"
         }
       ],
       skills: [
-        { title: "AI & Agent Systems", tools: "Multi-Agent Routing, MCP Servers, KV-Cache Protection, SQLite FTS5/BM25, sherpa-onnx" },
-        { title: "Full-Stack & Desktop", tools: "Python, FastAPI, SQLite, PySide6, WebView2, React/TypeScript, Headless Browser Testing" },
-        { title: "Scientific ML", tools: "PyTorch, DeepONet, LoRA Fine-Tuning, Spectral PDE Benchmarks, Controlled Empirical Evaluation" }
+        { title: "Applied AI", tools: "LLM API integration, prompt design, multi-AI workflows, traceable search, and automation" },
+        { title: "Software & Web", tools: "Python, HTML/CSS/JS, full-stack web development, desktop tools, and web scraping" },
+        { title: "Scientific Computing", tools: "PyTorch, LoRA fine-tuning, PDE solvers, data analysis, and mathematical modeling" }
       ]
     }
   },
 
   assistant: {
-    intro: "这里是纯前端站内问答，只根据本页公开资料本地匹配作答，不调用外部模型，也不保存输入。",
-    starters: [
-      "核心项目里哪五个最值得先看？",
-      "总管技能是怎么省额和质检的？",
-      "第二大脑有哪些自动化链路？",
-      "自有发布台和原话库有什么亮点？",
-      "介绍一下 DeepONet 科研成果",
-      "怎么下载中英文单页简历？"
-    ],
+    intro: "你好，想先了解什么？可以点下面的问题，也可以直接输入项目名。",
+    starters: ["如何联系我", "简历在哪儿？", "先看哪个项目？", "第二大脑怎么用？", "你研究什么？"],
     qa: [
       {
-        keywords: ["推荐", "核心", "项目", "作品", "五个", "目录"],
-        answer: "「核心项目」收口为五个独立交互网页：① 第二大脑（跨模型个人知识与飞书自动化）；② 总管技能（Multi-Agent 五级能力路由与独立质检控制台）；③ 张雪峰原话库（23,858 条证据、双库隔离与五级信度研究台）；④ 自有发布台（26 个 MCP 工具与人工终审工作台）；⑤ Voice Flow CN（开源桌面声学试说台）。底部折叠栏还保留 7 项轻量工具（含自研职脉 JobPulse 底座演示）。"
+        keywords: ["联系", "邮箱", "邮件", "微信", "怎么找你", "电话", "手机号", "email", "e-mail", "wechat"],
+        answer: "谢谢你来找我！也欢迎先去我的 GitHub 看看。\n邮箱：待补充\n微信：待补充",
+        github: true
       },
       {
-        keywords: ["总管", "aaa", "调度", "省额", "缓存", "质检"],
-        answer: "总管技能面向单人多 Agent 协作：按任务定级（S/M/L/XL）与五级通用能力梯度（T1–T5），坚持旗舰模型定样板、轻量主力按样板量产，配套 5 分钟 Prompt Cache 保护、步数预算上限、Straggler Cancel 与零-fork 独立质检及两轮熔断。点进「总管技能」可交互模拟并自定义任务定级试算。"
+        keywords: ["简历", "pdf", "下载", "打印", "cv"],
+        answer: "在「认识我」里点中文或英文简历就能打开 PDF。想直接打印，可以去「在线简历」。"
       },
       {
-        keywords: ["第二大脑", "飞书", "撞火花", "武器库", "早报"],
-        answer: "第二大脑以纯 Markdown + Git 建不绑定厂商的个人知识与经验底座（已沉淀 6 篇常青主题知识、16 篇验证武器与 71 条审计日志），串联每日早报筛选、YouTube 30 天回溯、飞书私聊收发、每日 BM25 反向撞火花与零 AI 六项体检。点进「第二大脑」即可体验撞火花与知识库实时联动。"
+        keywords: ["第二大脑", "知识库", "笔记", "飞书"],
+        answer: "我把想留的资料发到飞书，再整理成能搜到的笔记。下次碰到类似的问题，可以翻出上次的做法和原文。"
       },
       {
-        keywords: ["发布台", "own-publisher", "mcp", "排期", "终审"],
-        answer: "自有发布台（own-publisher）是自研本地多账号图文工作台与 26 工具 MCP Server：AI 负责配色提取、无头 Edge 批出 3:4 组图和峰值排期，但发布前强制人工逐页看图与确认编号门禁，并配套独立防重复库、上传证据探针、恢复守卫与 14 模块 165 项离线单测。"
+        keywords: ["原话", "张雪峰", "出处"],
+        answer: "想知道张雪峰当时怎么说的，可以在原话库里搜学校或专业，再看出处和上下文。"
       },
       {
-        keywords: ["原话", "张雪峰", "反拟人", "信度", "时间戳"],
-        answer: "原话库 2026-12-18 本地公开库含 23,858 条归档证据、1,463 份来源、287 篇条件框架与 858 个实体，采用双库隔离、SQLite FTS5 毫秒级检索、公开只读 fail-closed 与五级信度分层，坚持第三人称反拟人研究视角。网页版使用自编合规示例，不含真人原话或音频。"
+        keywords: ["总管", "多模型", "协作", "多AI"],
+        answer: "我用「总管技能」给几个 AI 分工。比如先让一个做出样例，另一个照着做，最后再换一个独立检查。"
       },
       {
-        keywords: ["voice", "语音", "口述", "sherpa", "桌面"],
-        answer: "Voice Flow CN 是开源 Windows 桌面声学工作台（PySide6 + sherpa-onnx + Silero VAD，66 项 pytest 用例），支持本地离线与云端识别自动回退、KV-Cache 固定前缀保护（原机跨窗口延迟由 2.5–2.8s 回归 0.8–1.2s）、≤4 字直出旁路、毫秒级耗时拆解与原稿并排对照。"
+        keywords: ["发布", "图文", "排期"],
+        answer: "我用自有发布台给图文配色、排版，安排不同账号的发布时间。发出去之前，还得我点头。"
       },
       {
-        keywords: ["deeponet", "lora", "科研", "论文", "数学", "pde", "学历", "获奖"],
-        answer: "切到「科研」可看 PI-DeepONet + LoRA 硕士课题（4 类 PDE 共 20 个偏离源工况，5% 主预算下均衡分配 α=0.5 跨工况最大相对误差增幅仅 16.64%，四类方程平均误差降 64.2%–90.3%，低扩散二维 Allen–Cahn 自由能上升区间由 2,610 降至 1.0，待投稿）以及《数学的实践与认识》第三作者论文；切到「履历」可看硕士在读/本科与省级一等奖时间线。"
+        keywords: ["语音", "voice", "输入法"],
+        answer: "Voice Flow CN 是我做的 Windows 中文语音输入工具。说完一句话，可以对照原稿和润色稿，自己选用哪一版。在「核心项目」下方展开「其他 7 项实践工具」就能试试。"
       },
       {
-        keywords: ["简历", "pdf", "下载", "打印", "联系", "github"],
-        answer: "切到最后一栏「在线简历」可切换中英文、打印 A4 或下载单页精排中文/英文 PDF（项目直连专属展示页）；「认识我」里提供 GitHub 与主页链接。"
+        keywords: ["职脉", "找岗", "jobpulse", "05"],
+        answer: "职脉是我做的找岗工具。在「核心项目」里点第 05 项，就能看演示。"
+      },
+      {
+        keywords: ["研究生", "学校", "本科", "学历", "毕业", "你是谁"],
+        answer: "我是许璞森，本科在嘉兴大学学数学与应用数学，现在在河南师范大学读计算数学，研二。"
+      },
+      {
+        keywords: ["研究", "科研", "论文", "deeponet", "lora", "微调"],
+        answer: "我研究物理信息神经算子的低秩微调。比如流体黏度变了，只能调整少量参数时，把它们分给模型的哪一部分，预测会更准？"
+      },
+      {
+        keywords: ["github", "代码", "开源"],
+        answer: "可以去我的 GitHub 看看公开的代码。",
+        github: true
+      },
+      {
+        keywords: ["项目", "作品", "先看", "推荐"],
+        answer: "建议先看「第二大脑」，里面有我平时整理资料的办法。想试试从一句话查回出处，可以看「张雪峰原话库」。"
       }
     ],
-    fallback: "本页公开资料未涵盖该问题，可以试试问「五个核心项目」「总管技能」「第二大脑」「自有发布台」「原话库」「DeepONet 科研」或「简历 PDF」。"
+    fallback: "这题我还没写过答案。可以换个关键词试试，比如「语音」「科研」或「联系」。"
   }
 };

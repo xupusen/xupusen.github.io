@@ -1,858 +1,325 @@
-/**
- * 自有发布台（own-publisher）简历展示版交互逻辑
- * 纯前端本地沙箱模拟：不连接真实账号、不触发任何外部发布请求。
- */
-(function () {
-  "use strict";
-
-  var PLAN_ID = "PLAN-2026-A1";
-
-  var MCP_PAYLOADS = {
-    studio_brief: {
-      label: "MCP 返回摘要 · studio_brief(days=7)",
-      body: JSON.stringify({
-        verified_accounts: [
-          { alias: "studio-alpha", label: "工程架构号", quota_left: 2 },
-          { alias: "studio-beta", label: "AI 实践号", quota_left: 3 }
-        ],
-        next_peak_slots_bjt: ["今日 12:15", "今日 18:30", "今日 20:45", "明日 08:40"],
-        comment_focus: ["无头渲染稳定性", "人工终审门禁", "防重复设计"]
-      }, null, 2)
-    },
-    ingest_html: {
-      label: "MCP 返回摘要 · ingest_html(work_bundle)",
-      body: JSON.stringify({
-        deck_id: "DECK-RISO-03",
-        pages_rendered: 6,
-        is_dark_cover: false,
-        recommended_cover_pages: [1, 3],
-        palette: ["#231ccb", "#171574", "#f6f6f3", "#c44536"],
-        warnings: []
-      }, null, 2)
-    },
-    compose_cards: {
-      label: "MCP 返回摘要 · compose_cards(style)",
-      body: JSON.stringify({
-        renderer: "headless-edge-single-launch",
-        aspect_ratio: "3:4",
-        cards_generated: 3,
-        adaptive_contrast: "high-cobalt-paper",
-        style_presets: ["deck_3d", "mockup_mac", "editorial_bold"]
-      }, null, 2)
-    },
-    submit_matrix_draft: {
-      label: "MCP 返回摘要 · submit_matrix_draft(smart_peak)",
-      body: JSON.stringify({
-        plan_id: PLAN_ID,
-        status: "pending_human_confirmation",
-        posts_queued: 2,
-        schedule_strategy: "smart_peak",
-        auto_publish_blocked: true,
-        required_confirmation: PLAN_ID
-      }, null, 2)
-    }
-  };
-
-  var PIPELINE_SLIDES = [
-    {
-      kicker: "COVER · 01/03",
-      title: "我为什么不敢让 AI 全自动发帖？",
-      boxTitle: "核心设计原则",
-      bullets: [
-        "生产准备交给 MCP + 无头 Edge",
-        "自动提取作品主色与高对比点缀色",
-        "最终发布保留不可绕过的人工确认闸口"
-      ],
-      footLeft: "own-publisher · 3:4",
-      footRight: "01 / 03"
-    },
-    {
-      kicker: "PIPELINE · 02/03",
-      title: "4 个高内聚 MCP 工具串起产线",
-      boxTitle: "减少模型试探轮次",
-      bullets: [
-        "studio_brief：一次拉齐额度与峰值空位",
-        "ingest_html：离线解析视觉摘要与主色",
-        "compose_cards：单次无头渲染全组竖图"
-      ],
-      footLeft: "smart_peak 错峰排期",
-      footRight: "02 / 03"
-    },
-    {
-      kicker: "SAFETY GATE · 03/03",
-      title: "三大工程护栏守住线上底线",
-      boxTitle: "宁可慢半拍，绝不误发",
-      bullets: [
-        "核对计划编号一致才解锁发布按钮",
-        "独立防重复库 + 异常转「待核对」",
-        "砍掉私信自动回复，只留只读评论线索"
-      ],
-      footLeft: "14 模块 165 项离线单测护航",
-      footRight: "03 / 03"
-    }
-  ];
-
-  var PEAK_ROUNDS = [
-    {
-      label: "第 1 轮北京峰值",
-      slots: ["今日 18:30 (BJT)", "今日 20:45 (BJT)"]
-    },
-    {
-      label: "第 2 轮跨日峰值",
-      slots: ["明日 08:40 (BJT)", "明日 12:15 (BJT)"]
-    },
-    {
-      label: "第 3 轮午晚错峰",
-      slots: ["明日 12:30 (BJT)", "明日 21:00 (BJT)"]
-    }
-  ];
-
-  var INITIAL_PLANS = [
-    {
-      id: "item-1",
-      account: "studio-alpha（工程架构号）",
-      quota: "今日剩余额度 2/3",
-      style: "deck_3d",
-      title: "自研 MCP 图文工作台：人机终审怎么做",
-      body: "把配色提取、无头 Edge 批量渲染 3:4 组图和错峰排期交给 MCP 工具链，人在本地三栏工作台逐页看图，核对计划编号后才放行队列。",
-      tags: ["#MCP工作流", "#AI工程实践", "#内容工作台"],
-      slides: [
-        {
-          kicker: "POST A · 封面",
-          title: "自研 MCP 图文工作台",
-          boxTitle: "为什么做人机终审？",
-          bullets: ["自动准备素材与差异化文案", "本地逐页核图与字数校验", "输入计划编号后才解锁发布"],
-          footLeft: "studio-alpha",
-          footRight: "1 / 3"
-        },
-        {
-          kicker: "POST A · 架构",
-          title: "单次无头 Edge 渲染",
-          boxTitle: "离线稳定出图",
-          bullets: ["自动提取 HTML 作品主色", "3 套风格模板一键切换", "不依赖外部图床与网络"],
-          footLeft: "studio-alpha",
-          footRight: "2 / 3"
-        },
-        {
-          kicker: "POST A · 护栏",
-          title: "异常中断绝不盲目重发",
-          boxTitle: "上传证据与待核对",
-          bullets: ["独立防重复库物理隔离", "遇验证码自动转待核对", "14 模块 165 项离线单测验证"],
-          footLeft: "studio-alpha",
-          footRight: "3 / 3"
-        }
-      ],
-      page: 0
-    },
-    {
-      id: "item-2",
-      account: "studio-beta（AI 实践号）",
-      quota: "今日剩余额度 3/3",
-      style: "editorial_bold",
-      title: "多账号排期踩坑记：防重复与恢复守卫",
-      body: "自动化工具最怕半途遇验证把同一条内容发两遍。分享独立防重复库、恢复前自动安全快照以及主动砍掉私信自动回复的克制取舍。",
-      tags: ["#防重复设计", "#Agent工程", "#研发复盘"],
-      slides: [
-        {
-          kicker: "POST B · 封面",
-          title: "自动化发帖的 3 道安全阀",
-          boxTitle: "工程护栏清单",
-          bullets: ["草稿与执行物理拆分", "独立防重复内容指纹库", "恢复备份后强制逐号核对"],
-          footLeft: "studio-beta",
-          footRight: "1 / 3"
-        },
-        {
-          kicker: "POST B · 守卫",
-          title: "恢复保护守卫怎么做？",
-          boxTitle: "Restore Guard",
-          bullets: ["恢复旧备份前先建快照", "自动锁定全部发布通道", "人工核对线上状态再解锁"],
-          footLeft: "studio-beta",
-          footRight: "2 / 3"
-        },
-        {
-          kicker: "POST B · 克制",
-          title: "为什么砍掉私信自动回复",
-          boxTitle: "范围收敛即风控",
-          bullets: ["只读拉取本人笔记评论", "单号每日频控与冷却", "实际回复交回本人完成"],
-          footLeft: "studio-beta",
-          footRight: "3 / 3"
-        }
-      ],
-      page: 0
-    }
-  ];
-
-  var COMMENTS = [
-    {
-      id: "c1",
-      user: "访客 · 架构观察",
-      account: "studio-alpha",
-      note: "自研 MCP 图文工作台复盘",
-      time: "18 分钟前",
-      lead: true,
-      handled: false,
-      text: "单次启动无头 Edge 批量渲染 3:4 卡片这个思路很稳，请问异常超时后状态机怎么避免重复入队？"
-    },
-    {
-      id: "c2",
-      user: "访客 · 前端开发者",
-      account: "studio-beta",
-      note: "自动化发帖的 3 道安全阀",
-      time: "1 小时前",
-      lead: true,
-      handled: false,
-      text: "强制输入计划编号解锁发布非常戳痛点！你们离线测试是怎么做到不碰真实账号也能验完主链路的？"
-    },
-    {
-      id: "c3",
-      user: "访客 · 内容创作者",
-      account: "studio-alpha",
-      note: "自研 MCP 图文工作台复盘",
-      time: "3 小时前",
-      lead: false,
-      handled: true,
-      text: "收藏了，杂志大字报风格在手机竖屏上阅读很清晰。"
-    }
-  ];
-
-  var state = {
-    activeTab: "pipeline",
-    activeMcpStep: "studio_brief",
-    pipeStyle: "deck_3d",
-    pipePage: 0,
-    peakRound: 0,
-    planSubmitted: false,
-    leadOnly: false,
-    guardDrills: { dedup: false, evidence: false, restore: false },
-    plans: clonePlans(),
-    comments: COMMENTS.map(function (item) {
-      return Object.assign({}, item);
-    })
-  };
-
-  function clonePlans() {
-    return INITIAL_PLANS.map(function (p) {
-      return Object.assign({}, p, {
-        tags: p.tags.slice(),
-        slides: p.slides.map(function (s) {
-          return Object.assign({}, s, { bullets: s.bullets.slice() });
-        })
-      });
-    });
+'use strict';
+const $ = (s, root=document) => root.querySelector(s);
+const $$ = (s, root=document) => [...root.querySelectorAll(s)];
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let toastTimer;
+function toast(message) { const box=$('#toast'); box.textContent=message; box.hidden=false; clearTimeout(toastTimer); toastTimer=setTimeout(()=>box.hidden=true, 5000); }
+function accountName(a){return a.nickname || a.label || a.alias;}
+function statusName(s){return ({waiting:'待确认',paused:'已暂停',running:'进行中',completed:'已完成',cancelled:'已取消',queued:'待执行',submitted:'已提交',uncertain:'待核对',failed:'未提交',verifying:'等待验证',login_needed:'需要登录'})[s] || s;}
+function setView(){let name=location.hash.replace('#view-','');if(!['publish','comments','accounts'].includes(name))name='publish';$$('.view').forEach(el=>el.hidden=el.id!=='view-'+name);$$('.rail nav a').forEach(a=>{if(a.getAttribute('href')==='#view-'+name)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
+function setTab(name){$$('[data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===name)));['pending','progress','library'].forEach(n=>$('#tab-'+n).hidden=n!==name);}
+function tagsText(tags){return (tags||[]).join('，');}
+function tagsList(text){return text.split(/[,，\n]+/).map(t=>t.trim().replace(/^#/,'')).filter(Boolean);}
+function formatTime(s){return s?String(s).replace('T',' ').slice(0,16):'';}
+function isScheduleSoonOrExpired(s){if(!s)return false;const ms=Date.parse(String(s).replace(' ','T')+':00+08:00');return !Number.isNaN(ms)&&(ms-Date.now())<3600*1000;}
+function toInputTime(s){return s?String(s).trim().replace(' ','T').slice(0,16):'';}
+function beijingPreset(mode){
+  if(mode==='now')return '';
+  const nowMs=Date.now()+8*3600*1000;
+  const iso=ms=>new Date(ms).toISOString();
+  if(mode==='2h')return iso(nowMs+120*60*1000).slice(0,16);
+  const todayStr=iso(nowMs).slice(0,10), tomorrowStr=iso(nowMs+86400*1000).slice(0,10);
+  if(mode==='today21'){
+    const cand=`${todayStr}T21:15`;
+    return Date.parse(cand+':00+08:00')-Date.now()>70*60*1000?cand:`${tomorrowStr}T21:15`;
   }
+  if(mode==='tomorrow12')return `${tomorrowStr}T12:15`;
+  if(mode==='tomorrow18')return `${tomorrowStr}T18:30`;
+  return '';
+}
+function planCard(plan,item,task){
+ const p=task.post, key=item.batch, page=state.pages[key]||0, edit=plan.state==='waiting';
 
-  function showToast(message) {
-    var toast = document.getElementById("pub-toast");
-    if (!toast) return;
-    toast.textContent = message;
-    toast.hidden = false;
-    window.clearTimeout(toast._timer);
-    toast._timer = window.setTimeout(function () {
-      toast.hidden = true;
-    }, 3600);
+ const accOptions=state.accounts.map(a=>`<option value="${esc(a.alias)}" ${a.alias===task.alias?'selected':''}>${esc(accountName(a))} (${esc(a.alias)})</option>`).join('');
+ const modeLabel=plan.schedule_mode==='smart_peak'?'智能峰值':plan.schedule_mode==='burst'?'峰值迸发':p.schedule?'定时':'立即发布';
+ const expiredWarn=edit&&isScheduleSoonOrExpired(p.schedule)?'<span class="pill warn">排期已临近或过期</span>':'';
+ return `<article class="plan-card ${state.dirty.has(key)?'is-dirty':''}" data-batch="${esc(key)}" data-plan="${esc(plan.plan_id)}" data-alias="${esc(task.alias)}"><div class="card-image"><button class="art" data-cmd="zoom-image" aria-label="放大预览">${art(p.deck,page)}</button><div class="image-controls"><button data-cmd="image-prev" aria-label="上一张">←</button><span>${page+1} / ${p.images.length}</span><button data-cmd="image-next" aria-label="下一张">→</button></div></div><div class="card-copy"><div class="card-meta"><span class="pill">${esc(task.nickname||task.alias)}</span><span class="pill">${esc(formatTime(p.schedule)||'确认后立即发布')}</span><span class="pill">${esc(modeLabel)}</span>${expiredWarn}</div>${edit?`<div class="edit-grid"><label>发布账号<select data-field="account" aria-label="发布账号">${accOptions}</select></label><label>发布时间（北京时间）<input type="datetime-local" data-field="schedule" aria-label="发布时间" value="${esc(toInputTime(p.schedule))}"><div class="preset-row"><button type="button" class="chip-btn" data-cmd="sched-preset" data-mode="now">立即</button><button type="button" class="chip-btn" data-cmd="sched-preset" data-mode="2h">+2小时</button><button type="button" class="chip-btn" data-cmd="sched-preset" data-mode="today21">下次 21:15</button><button type="button" class="chip-btn" data-cmd="sched-preset" data-mode="tomorrow12">明 12:15</button><button type="button" class="chip-btn" data-cmd="sched-preset" data-mode="tomorrow18">明 18:30</button></div></label></div>`:''}<div class="copy-fields"><label>标题<input data-field="title" maxlength="20" value="${esc(p.title)}" ${edit?'':'disabled'}></label><label>正文<textarea data-field="body" maxlength="1000" ${edit?'':'disabled'}>${esc(p.body)}</textarea></label><label>话题标签（逗号分隔）<input data-field="tags" value="${esc(tagsText(p.tags))}" ${edit?'':'disabled'}></label></div><div class="validation">${edit?'确认前可随时调整账号、排期与文案；改动后请先保存，再进入发前核对。':'当前计划已暂停，继续提交前请先核对平台实际发布状态。'}</div>${edit?'<div class="copy-actions"><button class="button secondary" data-cmd="save-copy">保存修改</button><button class="button danger-text" data-cmd="remove-item">移除此篇</button></div>':''}</div></article>`;
+}
+function switchMode(show) {
+  $('#story').hidden = show;
+  $('#software').hidden = !show;
+  $('#experience').setAttribute('aria-pressed', show);
+  $('#about').setAttribute('aria-pressed', !show);
+  window.scrollTo(0,0);
+}
+$('#experience').onclick = () => switchMode(true);
+$('#about').onclick = () => switchMode(false);
+const service = window.LIVE_ENDPOINTS?.publisher?.liveUrl;
+if (/^https:\/\//i.test(service)) {
+  $('#live').href = window.LIVE_ENDPOINTS.publisher.liveUrl;
+  $('#live').hidden = false;
+}
+
+const state={
+  accounts:[
+    {alias:'notes',nickname:'纸上研究室',identity_verified:true},
+    {alias:'field',nickname:'周末散步社',identity_verified:true},
+    {alias:'draft',nickname:'灵感收集站',identity_verified:false}
+  ],
+  dirty:new Set(),pages:{},plans:[],serial:37
+};
+const decks=[
+  ['合上书再动笔的读书笔记法','读书笔记','以前看书总爱边读边抄金句，抄满半本却记不住几句。后来改成“合上书再写”：读完一章先凭记忆复述一个例子，隔天再对照补上页码和自己的反问，留下的才是真能用上的笔记。','先合上书，只写记住的例子','补回原书页码，顺手记下疑问','隔三天再回看，删掉空泛摘抄'],
+  ['周末傍晚走一趟老城河岸线','城市漫步','不想赶景点打卡的时候，我最喜欢下午五点从老车站出发，沿着树荫慢慢走到河边。不设终点，也不急着拍照，挑一张风刚好吹过的长椅坐二十分钟，一周的紧绷感就散了大半。','五点出老车站，避开正午暴晒','沿着梧桐树荫，慢走两公里路','在河边长椅上，看天色暗下来'],
+  ['书桌减法清单：腾出一半桌面','书桌整理','桌面越堆越满，人坐在电脑前反而越容易分心。周末花十五分钟做一次减法：一周没碰过的物件先收进抽屉，只留常用纸笔，再把充电线理顺藏到桌沿后，打开灯那一刻会安静很多。','收走一周之内，没碰过的杂物','手边只留一支，顺手的笔和本','把电源线归拢，视线立刻清爽'],
+  ['周日晚十分钟，复盘三个问题','每周复盘','长篇复盘模板很难坚持超过三周，现在我只留周日睡前十分钟回答这三个问题：什么值得留、什么该停下、明天第一件做什么。不求写得漂亮，能帮下周少一点内耗就够了。','这周哪件小事，做完心里踏实','哪块耗神事务，下周可以停掉','周一上午九点，先推进哪一步']
+].map(([title,tag,body,...pages],i)=>({title,tag,body,pages:[title,...pages],style:i}));
+// Demo history and pending drafts live only for this page session.
+const log=[
+  {alias:'notes',title:'一周读书摘录怎么回看最省力',status:'submitted',time:'昨天 20:10'},
+  {alias:'field',title:'雨后傍晚去看一次河岸日落',status:'uncertain',time:'昨天 18:30'},
+  {alias:'notes',title:'用了两年的书桌小物件清单',status:'failed',time:'周一 10:00'},
+  {alias:'field',title:'不绕路的午后手冲咖啡散步线',status:'queued',time:'明天 15:00'}
+];
+const accounts=alias=>state.accounts.find(a=>a.alias===alias);
+const used=alias=>log.filter(r=>r.alias===alias&&['submitted','queued','uncertain'].includes(r.status)).length;
+const display=alias=>esc(accountName(accounts(alias)))+' ('+esc(alias)+')';
+const options=()=>state.accounts.map(a=>`<option value="${esc(a.alias)}">${display(a.alias)}</option>`).join('');
+function art(deck,index){
+  if(deck.photos) return deck.photos[index].outerHTML;
+  const [bg,ink,accent]=[['#f6eddb','#202c50','#ec603e'],['#153e37','#f3f1cf','#e3eb81'],['#e4edff','#193572','#567ce6'],['#351e37','#fff5e9','#f7ad84']][deck.style];
+  const lines=Array.from(deck.pages[index]).slice(0,28).join('').match(/.{1,7}/gu)||[];
+  return `<svg viewBox="0 0 360 480" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(deck.pages[index])}" style="background:${bg};color:${ink}">
+    <g fill="currentColor" font-family="Microsoft YaHei,sans-serif">
+    <text x="24" y="36" font-size="12" letter-spacing="2">FIELD NOTES　/　${esc(deck.tag.slice(0,8))}</text>
+    <text x="334" y="36" text-anchor="end" font-size="14">0${index+1}</text>
+    <path d="M24 52H336 M24 436H336" stroke="currentColor"/>
+    ${lines.map((line,i)=>`<text x="22" y="${111+i*45}" font-size="40" font-weight="900">${esc(line)}</text>`).join('')}
+    <circle cx="${260-index*32}" cy="303" r="70" fill="${accent}"/>
+    <g transform="translate(44 318) rotate(${-11+index*4} 110 35)">
+    ${[0,1,2].map(i=>`<rect x="${i*10}" y="${i*24}" width="208" height="26" rx="10" stroke="currentColor" stroke-width="4" fill="${i===1?ink:bg}"/><path d="M38 ${i*24+13}h150" stroke="${i===1?bg:ink}" stroke-width="2"/>`).join('')}</g>
+    <text x="24" y="461" font-size="12" letter-spacing="2">STUDIO EDITION</text><text x="336" y="461" font-size="12" text-anchor="end">${index+1} / ${deck.pages.length}</text></g></svg>`;
+}
+function create(deck,alias,title=deck.title,body=deck.body,tags=[deck.tag]){
+  const id='P-'+(++state.serial);
+  state.plans.unshift({id,alias,post:{deck,title,body,tags,schedule:'',images:deck.pages}});
+}
+create(decks[1],'field');create(decks[0],'notes');
+function planMarkup(plan){
+  const {id,alias,post}=plan;
+  return `<section class="plan-group"><div class="plan-heading"><div><h2>待确认图文 · 1 篇</h2>
+    <span class="plan-id">计划 ${id} · 等待人工放行</span></div></div>
+    ${planCard({state:'waiting',plan_id:id},{batch:id},{post,alias,nickname:accountName(accounts(alias))})}
+    <div class="plan-actions"><button class="button primary" data-cmd="review-plan">核对无误，进入发前确认</button>
+    <button class="button secondary" data-cmd="cancel-plan">取消此计划</button></div></section>`;
+}
+function pending(){
+  $('#pending-count').textContent=state.plans.length;
+  const keep = new Map($$('.plan-group').map(g=>[$('.plan-card',g).dataset.plan,g]));
+  const list=$('#pending-list');
+  list.replaceChildren();
+  for(const plan of state.plans){
+    if(keep.has(plan.id))list.append(keep.get(plan.id));
+    else list.insertAdjacentHTML('beforeend',planMarkup(plan));
   }
-
-  function switchTab(tabName) {
-    state.activeTab = tabName;
-    document.querySelectorAll("[data-pub-tab]").forEach(function (btn) {
-      btn.setAttribute("aria-selected", String(btn.dataset.pubTab === tabName));
-    });
-    document.querySelectorAll("[data-pub-view]").forEach(function (view) {
-      view.hidden = view.dataset.pubView !== tabName;
-    });
+  if(!state.plans.length)list.innerHTML='<div class="empty">当前没有待确认的发布计划，可以从「HTML 作品库」挑选作品一键生成。</div>';
+}
+function historyList(){
+  const alias=$('#history-account').value, status=$('#history-state').value;
+  $('#history-list').innerHTML=log.filter(r=>(!alias||alias===r.alias)&&(!status||status===r.status)).map(r=>
+    `<div class="history-row"><div><strong>${esc(r.title)}</strong><p class="muted">${display(r.alias)} · ${r.time} ${r.id||''}</p></div><span class="pill">${statusName(r.status)}</span></div>`
+  ).join('')||'<p class="notice">当前筛选条件下没有对应的发布记录。</p>';
+}
+function library(){
+  $('#deck-list').innerHTML=decks.map((d,i)=>`<article class="deck-card" data-index="${i}">
+    <button class="art" data-cmd="preview" aria-label="预览 ${esc(d.title)}">${art(d,0)}</button>
+    <div class="deck-content"><strong>${esc(d.title)}</strong><p class="muted">${d.pages.length} 页 · 3:4 竖图 · 可翻页预览</p>
+    <select aria-label="作品发布账号">${options()}</select>
+    <div class="deck-actions"><button class="button primary" data-cmd="compose">生成待发计划</button>
+    <button class="button secondary" data-cmd="preview">翻页预览</button></div></div></article>`).join('');
+}
+let preview,index;
+function flip(delta){
+  index=(index+delta+preview.pages.length)%preview.pages.length;
+  $('#deck-preview').innerHTML=`<div class="art">${art(preview,index)}</div>`;
+  $('#deck-page').textContent=(index+1)+' / '+preview.pages.length;
+}
+function openDeck(deck,page=0){
+  preview=deck;index=page;flip(0);
+  $('#deck-dialog-title').textContent=deck.title;
+  $('#deck-dialog').showModal();
+}
+$('#deck-prev').onclick=()=>flip(-1);
+$('#deck-next').onclick=()=>flip(1);
+$('#deck-dialog').onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key))flip(e.key==='ArrowLeft'?-1:1);};
+function dirty(card){
+  state.dirty.add(card.dataset.plan);
+  card.classList.add('is-dirty');
+  $('.validation',card).textContent='内容有未保存的改动，请先点击“保存修改”，再进入发前确认。';
+}
+document.addEventListener('input',e=>{
+  if(e.target.matches('[data-field]'))dirty(e.target.closest('.plan-card'));
+});
+function issue({alias,post}){
+  if(!accounts(alias)?.identity_verified)return '拦截：该账号尚未完成身份核验，请先到「账号」页核验后再排期。';
+  if(post.deck?.photos?.some(img=>!img.naturalWidth))return '拦截：有配图未能正常加载，请检查本地图片文件是否损坏。';
+  if(!post.title.trim()||!post.body.trim())return '拦截：标题和正文不能为空，请补全后再继续。';
+  if(isScheduleSoonOrExpired(post.schedule))return '拦截：定时发布需至少提前 1 小时，以免排队来不及人工复核。';
+  if(log.some(r=>r.alias===alias&&r.status!=='failed'&&(r.deck===post.deck||r.title===post.title.trim())))return '重复拦截：这个账号已有同款作品或相同标题的记录，请先核对发布记录避免发重。';
+  if(used(alias)>=3)return '额度拦截：该演示账号已用满 3 篇模拟额度，可切换其他已核验账号继续体验。';
+  return '';
+}
+let reviewing;
+const verify=$('#verify'), confirmBtn=$('#confirm-publish');
+function check(){
+  const error=issue(reviewing)||(verify.value!==reviewing.id?'请亲手输入完全一致的计划编号 '+reviewing.id+' 以确认放行':'');
+  $('#warning').textContent=error;
+  confirmBtn.disabled=!!error;
+  return !error;
+}
+verify.oninput=check;
+confirmBtn.onclick=()=>{
+  if(!reviewing||!state.plans.includes(reviewing)||!check())return;
+  const {alias,id,post}=reviewing;
+  log.unshift({alias,id,deck:post.deck,title:post.title,status:post.schedule?'queued':'submitted',time:formatTime(post.schedule)||'刚刚 · 模拟提交'});
+  state.plans=state.plans.filter(x=>x!==reviewing);
+  reviewing=null;
+  $('#confirm-dialog').close();
+  $('#history-state').value='';$('#history-account').value='';
+  pending();historyList();drawAccounts();setTab('progress');
+  toast('已完成本地模拟提交，已写入下方发布记录，未向任何平台发送。');window.scrollTo(0,0);
+};
+document.addEventListener('click',e=>{
+  const button=e.target.closest('button');
+  if(!button)return;
+  const d=button.dataset;
+  if(d.close)return $('#'+d.close).close();
+  if(d.tab)return setTab(d.tab);
+  if(d.drawerTab){
+    $$('[data-drawer-tab]').forEach(el=>el.classList.toggle('active',el===button));
+    $('#drawer-import').hidden=d.drawerTab!=='import';
+    $('#manual-form').hidden=d.drawerTab!=='manual';
   }
-
-  function renderMcpPayload() {
-    var payload = MCP_PAYLOADS[state.activeMcpStep] || MCP_PAYLOADS.studio_brief;
-    var labelEl = document.getElementById("pub-payload-label");
-    var codeEl = document.getElementById("pub-payload-code");
-    var paletteBar = document.getElementById("pub-palette-bar");
-    if (labelEl) labelEl.textContent = payload.label;
-    if (codeEl) codeEl.textContent = payload.body;
-    if (paletteBar) {
-      paletteBar.hidden = !(state.activeMcpStep === "ingest_html" || state.activeMcpStep === "compose_cards");
-    }
-
-    document.querySelectorAll("[data-mcp-step]").forEach(function (btn) {
-      btn.setAttribute("aria-pressed", String(btn.dataset.mcpStep === state.activeMcpStep));
-    });
+  const deckCard=button.closest('.deck-card');
+  if(deckCard){
+    const deck=decks[deckCard.dataset.index], alias=$('select',deckCard).value;
+    if(d.cmd==='preview')return openDeck(deck);
+    if(state.plans.some(p=>p.alias===alias&&p.post.deck===deck))return toast('重复拦截：该账号的待确认列表里已有这份作品，无需重复生成。');
+    const error=issue({alias,post:deck});
+    if(error)return toast(error);
+    create(deck,alias);pending();setTab('pending');window.scrollTo(0,0);return;
   }
-
-  function renderPipelinePreview() {
-    var slide = PIPELINE_SLIDES[state.pipePage] || PIPELINE_SLIDES[0];
-    var stage = document.getElementById("pub-pipe-stage");
-    if (!stage) return;
-
-    stage.setAttribute("data-style", state.pipeStyle);
-    var styleTag = document.getElementById("pub-style-tag");
-    if (styleTag) styleTag.textContent = state.pipeStyle;
-
-    document.querySelectorAll("[data-card-style]").forEach(function (btn) {
-      btn.setAttribute("aria-pressed", String(btn.dataset.cardStyle === state.pipeStyle));
-    });
-
-    document.getElementById("pub-pipe-kicker").textContent = slide.kicker;
-    document.getElementById("pub-pipe-title").textContent = slide.title;
-    document.getElementById("pub-pipe-box-title").textContent = slide.boxTitle;
-    document.getElementById("pub-pipe-foot-left").textContent = slide.footLeft;
-    document.getElementById("pub-pipe-foot-right").textContent = slide.footRight;
-    document.getElementById("pub-pipe-page").textContent = "第 " + (state.pipePage + 1) + " / " + PIPELINE_SLIDES.length + " 页";
-
-    var list = document.getElementById("pub-pipe-bullets");
-    list.innerHTML = "";
-    slide.bullets.forEach(function (text) {
-      var li = document.createElement("li");
-      li.textContent = text;
-      list.appendChild(li);
-    });
-  }
-
-  function buildSlideStage(plan) {
-    var slide = plan.slides[plan.page] || plan.slides[0];
-    var wrap = document.createElement("div");
-    wrap.style.display = "grid";
-    wrap.style.gap = "8px";
-
-    var stage = document.createElement("div");
-    stage.className = "pub-card-stage";
-    stage.setAttribute("data-style", plan.style);
-
-    var top = document.createElement("div");
-    var kicker = document.createElement("div");
-    kicker.className = "pub-card-kicker";
-    kicker.textContent = slide.kicker;
-    var title = document.createElement("div");
-    title.className = "pub-card-h";
-    title.textContent = slide.title;
-    top.appendChild(kicker);
-    top.appendChild(title);
-
-    var mock = document.createElement("div");
-    mock.className = "pub-card-mock";
-    var boxTitle = document.createElement("h4");
-    boxTitle.textContent = slide.boxTitle;
-    var ul = document.createElement("ul");
-    slide.bullets.forEach(function (line) {
-      var li = document.createElement("li");
-      li.textContent = line;
-      ul.appendChild(li);
-    });
-    mock.appendChild(boxTitle);
-    mock.appendChild(ul);
-
-    var foot = document.createElement("div");
-    foot.className = "pub-card-foot";
-    var fLeft = document.createElement("span");
-    fLeft.textContent = slide.footLeft;
-    var fRight = document.createElement("span");
-    fRight.textContent = slide.footRight;
-    foot.appendChild(fLeft);
-    foot.appendChild(fRight);
-
-    stage.appendChild(top);
-    stage.appendChild(mock);
-    stage.appendChild(foot);
-
-    var pager = document.createElement("div");
-    pager.className = "pub-pager";
-
-    var prevBtn = document.createElement("button");
-    prevBtn.type = "button";
-    prevBtn.className = "pub-btn pub-btn--sm";
-    prevBtn.textContent = "←";
-    prevBtn.setAttribute("aria-label", "上一张卡片");
-    prevBtn.addEventListener("click", function () {
-      plan.page = (plan.page - 1 + plan.slides.length) % plan.slides.length;
-      renderPlans();
-    });
-
-    var pageLabel = document.createElement("span");
-    pageLabel.textContent = (plan.page + 1) + " / " + plan.slides.length;
-
-    var nextBtn = document.createElement("button");
-    nextBtn.type = "button";
-    nextBtn.className = "pub-btn pub-btn--sm";
-    nextBtn.textContent = "→";
-    nextBtn.setAttribute("aria-label", "下一张卡片");
-    nextBtn.addEventListener("click", function () {
-      plan.page = (plan.page + 1) % plan.slides.length;
-      renderPlans();
-    });
-
-    pager.appendChild(prevBtn);
-    pager.appendChild(pageLabel);
-    pager.appendChild(nextBtn);
-
-    wrap.appendChild(stage);
-    wrap.appendChild(pager);
-    return wrap;
-  }
-
-  function renderPlans() {
-    var container = document.getElementById("pub-plan-list");
-    if (!container) return;
-    container.innerHTML = "";
-
-    var round = PEAK_ROUNDS[state.peakRound] || PEAK_ROUNDS[0];
-    var roundChip = document.getElementById("pub-slot-round-chip");
-    if (roundChip) roundChip.textContent = "排期方案：" + round.label;
-
-    var stateChip = document.getElementById("pub-plan-state-chip");
-    if (stateChip) {
-      if (state.planSubmitted) {
-        stateChip.className = "pub-chip pub-chip--ok";
-        stateChip.textContent = "已通过人工终审 · 沙箱入队";
-      } else {
-        stateChip.className = "pub-chip pub-chip--warn";
-        stateChip.textContent = "待人工终审 · 未提交";
-      }
+  const group=button.closest('.plan-group');
+  if(!group)return;
+  const card=$('.plan-card',group),id=card.dataset.plan,plan=state.plans.find(p=>p.id===id);
+  const field=name=>$('[data-field="'+name+'"]',card);
+  const deck=plan.post.deck,page=state.pages[id]||0;
+  switch(d.cmd){
+    case 'zoom-image':return openDeck(deck,page);
+    case 'image-prev':case 'image-next':{
+      const n=deck.pages.length;
+      const i=state.pages[id]=(page+n+(d.cmd==='image-prev'?-1:1))%n;
+      $('.art',card).innerHTML=art(deck,i);
+      $('.image-controls span',card).textContent=(i+1)+' / '+n;return;
     }
-
-    var badge = document.getElementById("pub-pending-badge");
-    if (badge) {
-      badge.textContent = state.planSubmitted ? "已入队" : state.plans.length + " 篇";
+    case 'sched-preset':field('schedule').value=beijingPreset(d.mode);dirty(card);return;
+    case 'save-copy':{
+      const alias=field('account').value;
+      const post={...plan.post,title:field('title').value.trim(),body:field('body').value.trim(),schedule:field('schedule').value,tags:tagsList(field('tags').value)};
+      const error=issue({alias,post});
+      if(error)return toast(error);
+      plan.alias=alias;plan.post=post;state.dirty.delete(id);group.outerHTML=planMarkup(plan);return toast('修改已暂存在本页，可以点击下方按钮进入发前确认。');
     }
-
-    state.plans.forEach(function (plan, idx) {
-      var card = document.createElement("article");
-      card.className = "pub-plan-card";
-
-      var previewCol = buildSlideStage(plan);
-
-      var fields = document.createElement("div");
-      fields.className = "pub-plan-fields";
-
-      var meta = document.createElement("div");
-      meta.className = "pub-meta-row";
-
-      var accChip = document.createElement("span");
-      accChip.className = "pub-chip";
-      accChip.textContent = plan.account;
-
-      var slotChip = document.createElement("span");
-      slotChip.className = "pub-chip pub-chip--mono";
-      slotChip.textContent = round.slots[idx] || round.slots[0];
-
-      var styleChip = document.createElement("span");
-      styleChip.className = "pub-chip pub-chip--mono";
-      styleChip.textContent = plan.style;
-
-      var quotaChip = document.createElement("span");
-      quotaChip.className = "pub-chip pub-chip--ok";
-      quotaChip.textContent = plan.quota;
-
-      meta.appendChild(accChip);
-      meta.appendChild(slotChip);
-      meta.appendChild(styleChip);
-      meta.appendChild(quotaChip);
-
-      var titleField = document.createElement("div");
-      titleField.className = "pub-field";
-      var label = document.createElement("label");
-      var labelText = document.createElement("span");
-      labelText.textContent = "笔记标题（审校可微调）";
-      var counter = document.createElement("span");
-      counter.textContent = plan.title.length + " / 20 字";
-      counter.style.color = plan.title.length > 20 ? "#a3241c" : "var(--sc-muted)";
-      label.appendChild(labelText);
-      label.appendChild(counter);
-
-      var input = document.createElement("input");
-      input.type = "text";
-      input.className = "pub-input";
-      input.maxLength = 28;
-      input.value = plan.title;
-      input.disabled = state.planSubmitted;
-      input.setAttribute("aria-label", "修改第 " + (idx + 1) + " 篇标题");
-      input.addEventListener("input", function () {
-        plan.title = input.value;
-        counter.textContent = plan.title.length + " / 20 字";
-        counter.style.color = plan.title.length > 20 || plan.title.trim().length === 0 ? "#a3241c" : "var(--sc-muted)";
-        if (plan.slides[0]) {
-          plan.slides[0].title = plan.title.trim() || "（未命名封面标题）";
-        }
-        if (plan.page === 0) {
-          var coverHeading = previewCol.querySelector(".pub-card-h");
-          if (coverHeading) coverHeading.textContent = plan.slides[0].title;
-        }
-        updateGateState();
-      });
-
-      titleField.appendChild(label);
-      titleField.appendChild(input);
-
-      var copy = document.createElement("p");
-      copy.className = "pub-copy-box";
-      copy.textContent = plan.body;
-
-      var tags = document.createElement("div");
-      tags.className = "pub-tags";
-      plan.tags.forEach(function (t) {
-        var chip = document.createElement("span");
-        chip.className = "pub-chip";
-        chip.textContent = t;
-        tags.appendChild(chip);
-      });
-
-      var checkChip = document.createElement("span");
-      checkChip.className = "pub-chip pub-chip--ok";
-      checkChip.textContent = "词表与防重复校验通过";
-      tags.appendChild(checkChip);
-
-      fields.appendChild(meta);
-      fields.appendChild(titleField);
-      fields.appendChild(copy);
-      fields.appendChild(tags);
-
-      card.appendChild(previewCol);
-      card.appendChild(fields);
-      container.appendChild(card);
-    });
-  }
-
-  function findTitleViolation() {
-    for (var i = 0; i < state.plans.length; i++) {
-      var len = state.plans[i].title.trim().length;
-      if (len === 0) {
-        return "第 " + (i + 1) + " 篇标题为空，请补充后再确认发布。";
-      }
-      if (state.plans[i].title.length > 20) {
-        return "第 " + (i + 1) + " 篇标题超出 20 字平台上限（当前 " + state.plans[i].title.length + " 字），请精简后再确认。";
-      }
-    }
-    return "";
-  }
-
-  function updateGateState() {
-    var input = document.getElementById("pub-confirm-input");
-    var publishBtn = document.getElementById("pub-confirm-publish");
-    var statusChip = document.getElementById("pub-gate-status");
-    var warnEl = document.getElementById("pub-gate-warn");
-    if (!input || !publishBtn || !statusChip) return;
-
-    var violation = findTitleViolation();
-    if (warnEl) {
-      if (violation && !state.planSubmitted) {
-        warnEl.textContent = "门禁阻断：" + violation;
-        warnEl.hidden = false;
-      } else {
-        warnEl.hidden = true;
-      }
-    }
-
-    var matched = input.value.trim() === PLAN_ID;
-    if (state.planSubmitted) {
-      publishBtn.disabled = true;
-      input.disabled = true;
-      statusChip.className = "pub-chip pub-chip--ok pub-chip--mono";
-      statusChip.textContent = "已放行（沙箱）";
-      return;
-    }
-
-    input.disabled = false;
-    if (violation) {
-      publishBtn.disabled = true;
-      statusChip.className = "pub-chip pub-chip--danger pub-chip--mono";
-      statusChip.textContent = "标题超限 · 门禁阻断";
-      return;
-    }
-
-    publishBtn.disabled = !matched;
-    if (matched) {
-      statusChip.className = "pub-chip pub-chip--ok pub-chip--mono";
-      statusChip.textContent = "编号核对一致 · 已解锁";
-    } else {
-      statusChip.className = "pub-chip pub-chip--warn pub-chip--mono";
-      statusChip.textContent = "等待人工核对编号";
+    case 'remove-item':case 'cancel-plan':
+      state.plans=state.plans.filter(x=>x!==plan);state.dirty.delete(id);pending();return toast('已将该演示计划移出待发队列。');
+    case 'review-plan':{
+      if(state.dirty.has(id))return toast('你刚改过文案或排期，请先点“保存修改”，再进入发前确认。');
+      const {alias,post}=plan;
+      reviewing=plan;
+      $('#confirm-summary').innerHTML=`<strong>计划 ${id} · ${display(alias)}</strong>
+        <p>${formatTime(post.schedule)||'立即模拟提交'} · ${deck.pages.length} 张</p><b>${esc(post.title)}</b>
+        <p>${esc(post.body)}</p><p>${esc(tagsText(post.tags))}</p>`;
+      verify.value='';check();$('#confirm-dialog').showModal();verify.focus();return;
     }
   }
+});
 
-  function renderGuardDrills() {
-    var specs = {
-      dedup: {
-        activeBadge: "已拦截撞稿",
-        idleBadge: "物理隔离",
-        activeClass: "pub-chip pub-chip--danger",
-        idleClass: "pub-chip pub-chip--ok",
-        btnActive: "重置撞稿演练",
-        btnIdle: "模拟撞稿入队 →",
-        msg: "BLOCKED | content_key 命中既有指纹 sha256:9f2a…7e1c（同标题 + 同封面图哈希），拒绝重复入队；即使恢复旧数据库备份，独立防重复记录仍生效。"
-      },
-      evidence: {
-        activeBadge: "uncertain · 锁重发",
-        idleBadge: "遇异常转「待核对」",
-        activeClass: "pub-chip pub-chip--danger",
-        idleClass: "pub-chip pub-chip--warn",
-        btnActive: "模拟人工核对解锁",
-        btnIdle: "模拟上传遇验证码 →",
-        msg: "STATE=uncertain | 创作者页框架中断（未收到 CompleteMultipartUploadResult 确认），已自动锁定重发按钮，须前往平台后台核对后再放行。"
-      },
-      restore: {
-        activeBadge: "通道锁定 · 待核对",
-        idleBadge: "恢复先验再放行",
-        activeClass: "pub-chip pub-chip--warn",
-        idleClass: "pub-chip pub-chip--ok",
-        btnActive: "模拟逐号核对解锁",
-        btnIdle: "模拟恢复旧备份 →",
-        msg: "LOCKED | restore-guard.sqlite3 已保留历史指纹并写入代际标记 gen=4f8c…12a9；全部账号发布通道已锁定，须逐账号核对平台线上作品后解除。"
-      }
-    };
-
-    Object.keys(specs).forEach(function (key) {
-      var on = !!state.guardDrills[key];
-      var sp = specs[key];
-      var badge = document.getElementById("pub-guard-badge-" + key);
-      var out = document.getElementById("pub-guard-out-" + key);
-      var btn = document.querySelector('[data-guard-drill="' + key + '"]');
-      if (badge) {
-        badge.textContent = on ? sp.activeBadge : sp.idleBadge;
-        badge.className = on ? sp.activeClass : sp.idleClass;
-      }
-      if (btn) {
-        btn.textContent = on ? sp.btnActive : sp.btnIdle;
-        btn.setAttribute("aria-pressed", String(on));
-      }
-      if (out) {
-        out.textContent = sp.msg;
-        out.hidden = !on;
-      }
-    });
+function drawAccounts(){
+  $('#account-list').innerHTML=state.accounts.map((a,i)=>`<article class="account-row">
+    <div class="account-top"><div class="account-name"><span class="avatar">${esc(accountName(a)[0])}</span>${display(a.alias)}</div>
+    <span class="pill">${a.identity_verified?'已核验':'待核验'}</span></div>
+    <div class="meter"><span style="width:${used(a.alias)*100/3}%"></span></div>
+    <div class="muted">已占用 ${used(a.alias)} / 3 篇</div>
+    <div class="account-actions"><button class="button secondary" data-account="${i}">${a.identity_verified?'退出演示账号':'模拟核验身份'}</button></div></article>`).join('');
+  for(const el of $$('#history-account,#comment-account,#manual-account,.deck-card select,[data-field=account]')){
+    const value=el.value;
+    el.innerHTML=(['history-account','comment-account'].includes(el.id)?'<option value="">全部账号</option>':'')+options();
+    if(value)el.value=value;
   }
-
-  function renderComments() {
-    var list = document.getElementById("pub-comment-list");
-    if (!list) return;
-    list.innerHTML = "";
-
-    var allBtn = document.getElementById("pub-filter-all");
-    var leadBtn = document.getElementById("pub-filter-lead");
-    if (allBtn) allBtn.setAttribute("aria-pressed", String(!state.leadOnly));
-    if (leadBtn) leadBtn.setAttribute("aria-pressed", String(state.leadOnly));
-
-    var visible = state.comments.filter(function (item) {
-      return !state.leadOnly || item.lead;
-    });
-
-    visible.forEach(function (item) {
-      var row = document.createElement("article");
-      row.className = "pub-comment-item" + (item.lead ? " pub-comment-item--lead" : "");
-
-      var top = document.createElement("div");
-      top.className = "pub-comment-top";
-
-      var left = document.createElement("div");
-      left.style.display = "flex";
-      left.style.gap = "6px";
-      left.style.flexWrap = "wrap";
-      left.style.alignItems = "center";
-
-      var user = document.createElement("strong");
-      user.textContent = item.user;
-      var acc = document.createElement("span");
-      acc.className = "pub-chip pub-chip--mono";
-      acc.textContent = item.account;
-      left.appendChild(user);
-      left.appendChild(acc);
-
-      if (item.lead) {
-        var leadChip = document.createElement("span");
-        leadChip.className = "pub-chip pub-chip--warn";
-        leadChip.textContent = "高意向线索";
-        left.appendChild(leadChip);
-      }
-
-      var time = document.createElement("span");
-      time.style.color = "var(--sc-muted)";
-      time.textContent = item.time;
-
-      top.appendChild(left);
-      top.appendChild(time);
-
-      var body = document.createElement("p");
-      body.className = "pub-comment-body";
-      body.textContent = item.text;
-
-      var foot = document.createElement("div");
-      foot.className = "pub-comment-top";
-
-      var note = document.createElement("span");
-      note.style.color = "var(--sc-muted)";
-      note.textContent = "来源笔记：" + item.note;
-
-      var actionBtn = document.createElement("button");
-      actionBtn.type = "button";
-      actionBtn.className = "pub-btn pub-btn--sm";
-      actionBtn.textContent = item.handled ? "已标记跟进 ✓" : "标记已在原笔记回复";
-      actionBtn.addEventListener("click", function () {
-        item.handled = !item.handled;
-        renderComments();
-        showToast(item.handled
-          ? "已本地标记为已跟进（实际回复请由本人在原笔记完成）。"
-          : "已恢复为待处理状态。");
-      });
-
-      foot.appendChild(note);
-      foot.appendChild(actionBtn);
-
-      row.appendChild(top);
-      row.appendChild(body);
-      row.appendChild(foot);
-      list.appendChild(row);
-    });
+}
+$('#account-list').onclick=e=>{
+  const i=e.target.dataset.account;
+  if(i===undefined)return;
+  const a=state.accounts[i];
+  a.identity_verified=!a.identity_verified;drawAccounts();
+  toast(a.identity_verified?'已模拟完成身份核验，该账号现在可以排期发布。':'该演示账号已退出核验，发往此账号的计划将被安全守卫拦截。');
+};
+$('#account-form').onsubmit=e=>{
+  e.preventDefault();
+  const f=e.target.elements,alias=f.alias.value.trim();
+  if(!/^[a-zA-Z0-9_-]{1,18}$/.test(alias)||accounts(alias))return toast('请填写 1–18 位不重复的英文、数字、短横线或下划线别名。');
+  state.accounts.push({alias,label:f.label.value.trim().slice(0,20),identity_verified:false});
+  e.target.reset();drawAccounts();toast('演示账号已添加，默认处于待核验状态，请点击下方按钮模拟核验。');
+};
+const comments=[
+  ['notes','小禾','请问“合上书再写”用的纸质本是 A5 还是 B5 呀？想抄作业。','一周读书摘录怎么回看最省力',true],
+  ['field','木子','这条河岸线太舒服了，下周末还约傍晚散步吗？想一起走一段。','雨后傍晚去看一次河岸日落',true],
+  ['notes','山茶','同感，手写一遍确实比手机截屏记得牢太多。','一周读书摘录怎么回看最省力',false]
+].map(([alias,name,text,title,lead])=>({alias,name,text,title,lead,status:'pending'}));
+function drawComments(){
+  const q=$('#comment-search').value.trim(),alias=$('#comment-account').value,status=$('#comment-status').value;
+  $('#comments-badge').hidden=false;
+  $('#comments-badge').textContent=comments.filter(c=>c.status==='pending').length;
+  $('#comment-list').innerHTML=comments.map((c,i)=>{
+    if((alias&&alias!==c.alias)||(status!=='all'&&status!==c.status)||(!c.lead&&$('#comment-leads').checked)||![c.name,c.text,c.title].join(' ').includes(q))return '';
+    return `<article class="comment-row"><div class="comment-top"><strong>${c.name} ${c.lead?'· 高意向':''}</strong>
+      <select aria-label="处理状态" data-comment="${i}">${Object.entries({pending:'待处理',interested:'有意向',processed:'已处理'}).map(([v,label])=>`<option value="${v}" ${c.status===v?'selected':''}>${label}</option>`).join('')}</select></div>
+      <p>${c.text}</p><small class="muted">${display(c.alias)} · ${c.title}</small></article>`;
+  }).join('')||'<p class="notice">当前筛选条件下没有匹配的读者评论。</p>';
+}
+$('#comment-list').onchange=e=>{comments[e.target.dataset.comment].status=e.target.value;drawComments();};
+$('.filter-bar').oninput=drawComments;
+$('#fetch-comments').onclick=()=>{
+  if(comments.length===3)comments.unshift({alias:'field',name:'小满',text:'求一份路线里的三家店名顺序，这周六刚好想去逛逛。',title:'不绕路的午后手冲咖啡散步线',lead:true,status:'pending'});
+  $('.filter-bar input').value='';$('#comment-leads').checked=false;$('#comment-status').value='all';$('#comment-account').value='';
+  drawComments();toast('已载入全部示例评论，并重置筛选条件。');
+};
+$('#history-account').onchange=$('#history-state').onchange=historyList;
+$('#open-drawer').onclick=()=>$('#drawer').showModal();
+$('#html-file').onchange=async e=>{
+  const file=e.target.files[0];
+  if(!file)return;
+  e.target.value='';
+  if(file.size>1000000){$('#drawer').close();return toast('文件超过 1 MB，请精简后再导入本页预览。');}
+  const template=document.createElement('template');
+  template.innerHTML=await file.text();
+  const pages=$$('h1,h2,h3,p,li',template.content).map(x=>x.textContent.trim()).filter(Boolean).slice(0,18);
+  $('#drawer').close();
+  if(!pages.length)return toast('未在文件中提取到标题、段落或列表文字，请换一份静态 HTML 试试。');
+  decks.unshift({title:pages[0].slice(0,20),tag:'本页导入',body:pages.join('\n').slice(0,1000),pages,style:0});
+  library();setTab('library');toast('已按段落重排为 3:4 卡片（每页展示前 28 字，最多 18 页），点封面即可翻页。');
+};
+$('#manual-form').onsubmit=e=>{
+  e.preventDefault();
+  const f=e.target.elements,files=[...f.images.files];
+  if(!files.length||files.length>18||files.some(x=>!['image/png','image/jpeg','image/webp'].includes(x.type))){
+    $('#drawer').close();return toast('请选择 1 到 18 张 PNG、JPEG 或 WebP 格式的本地图片。');
   }
-
-  function bindEvents() {
-    document.querySelectorAll("[data-pub-tab]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        switchTab(btn.dataset.pubTab);
-      });
-    });
-
-    document.querySelectorAll("[data-mcp-step]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        state.activeMcpStep = btn.dataset.mcpStep;
-        renderMcpPayload();
-      });
-    });
-
-    document.querySelectorAll("[data-card-style]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        state.pipeStyle = btn.dataset.cardStyle;
-        if (state.plans[0]) {
-          state.plans[0].style = state.pipeStyle;
-        }
-        renderPipelinePreview();
-        renderPlans();
-      });
-    });
-
-    var prevBtn = document.getElementById("pub-pipe-prev");
-    var nextBtn = document.getElementById("pub-pipe-next");
-    if (prevBtn) {
-      prevBtn.addEventListener("click", function () {
-        state.pipePage = (state.pipePage - 1 + PIPELINE_SLIDES.length) % PIPELINE_SLIDES.length;
-        renderPipelinePreview();
-      });
-    }
-    if (nextBtn) {
-      nextBtn.addEventListener("click", function () {
-        state.pipePage = (state.pipePage + 1) % PIPELINE_SLIDES.length;
-        renderPipelinePreview();
-      });
-    }
-
-    var genBtn = document.getElementById("pub-generate-plan");
-    if (genBtn) {
-      genBtn.addEventListener("click", function () {
-        state.planSubmitted = false;
-        state.plans = clonePlans();
-        state.plans[0].style = state.pipeStyle;
-        var input = document.getElementById("pub-confirm-input");
-        if (input) input.value = "";
-        var result = document.getElementById("pub-queue-result");
-        if (result) result.hidden = true;
-        renderPlans();
-        updateGateState();
-        switchTab("review");
-        showToast("MCP 产线已生成待确认计划 " + PLAN_ID + "（使用 " + state.pipeStyle + " 版式），请逐页核对并输入编号解锁发布。");
-      });
-    }
-
-    var rescheduleBtn = document.getElementById("pub-reschedule-btn");
-    if (rescheduleBtn) {
-      rescheduleBtn.addEventListener("click", function () {
-        if (state.planSubmitted) {
-          showToast("当前计划已模拟入队，点击「重置演示状态」可重新演练排期与门禁。");
-          return;
-        }
-        state.peakRound = (state.peakRound + 1) % PEAK_ROUNDS.length;
-        renderPlans();
-        showToast("已按未来北京峰值空位重算错峰时间：" + PEAK_ROUNDS[state.peakRound].slots.join(" / "));
-      });
-    }
-
-    var resetBtn = document.getElementById("pub-reset-btn");
-    if (resetBtn) {
-      resetBtn.addEventListener("click", function () {
-        state.planSubmitted = false;
-        state.peakRound = 0;
-        state.plans = clonePlans();
-        state.plans[0].style = state.pipeStyle;
-        var input = document.getElementById("pub-confirm-input");
-        if (input) input.value = "";
-        var result = document.getElementById("pub-queue-result");
-        if (result) result.hidden = true;
-        renderPlans();
-        updateGateState();
-        showToast("已重置待确认终审沙箱状态。");
-      });
-    }
-
-    var confirmInput = document.getElementById("pub-confirm-input");
-    if (confirmInput) {
-      confirmInput.addEventListener("input", updateGateState);
-    }
-
-    var publishBtn = document.getElementById("pub-confirm-publish");
-    if (publishBtn) {
-      publishBtn.addEventListener("click", function () {
-        if (state.planSubmitted) return;
-        state.planSubmitted = true;
-        var round = PEAK_ROUNDS[state.peakRound] || PEAK_ROUNDS[0];
-        var result = document.getElementById("pub-queue-result");
-        if (result) {
-          result.innerHTML =
-            "<strong>✓ 人工终审校验通过（沙箱模拟）</strong>" +
-            "<span>已调用 publish_plan(" + PLAN_ID + ", confirmation=" + PLAN_ID + ")，2 篇草稿已进入独立浏览器队列：" +
-            "studio-alpha（" + round.slots[0] + "）、studio-beta（" + round.slots[1] + "）。</span>" +
-            "<span>说明：简历展示版仅在浏览器内演示门禁流转，不会向任何外部平台提交数据。</span>";
-          result.hidden = false;
-        }
-        renderPlans();
-        updateGateState();
-        showToast("编号核对通过，已模拟加入独立浏览器队列。");
-      });
-    }
-
-    var filterAll = document.getElementById("pub-filter-all");
-    var filterLead = document.getElementById("pub-filter-lead");
-    if (filterAll) {
-      filterAll.addEventListener("click", function () {
-        state.leadOnly = false;
-        renderComments();
-      });
-    }
-    if (filterLead) {
-      filterLead.addEventListener("click", function () {
-        state.leadOnly = true;
-        renderComments();
-      });
-    }
-
-    document.querySelectorAll("[data-guard-drill]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        var key = btn.getAttribute("data-guard-drill");
-        if (Object.prototype.hasOwnProperty.call(state.guardDrills, key)) {
-          state.guardDrills[key] = !state.guardDrills[key];
-          renderGuardDrills();
-        }
-      });
-    });
-  }
-
-  function init() {
-    renderMcpPayload();
-    renderPipelinePreview();
-    renderPlans();
-    updateGateState();
-    renderComments();
-    renderGuardDrills();
-    bindEvents();
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
-  } else {
-    init();
-  }
-})();
+  const photos=files.map(file=>{
+    const img=new Image();img.alt='本页选择的图片';img.setAttribute('src',URL.createObjectURL(file));return img;
+  });
+  create({photos,pages:photos},f.account.value,f.title.value.trim(),f.body.value.trim(),tagsList(f.tags.value));
+  e.target.reset();$('#drawer').close();pending();setTab('pending');
+};
+$('#copy-prompt').onclick=async()=>{
+  try{
+    await navigator.clipboard.writeText('请帮我把下面这段素材整理成适合 3:4 图文发布的静态 HTML：每页放一个 h2 或 p 标签，每页控制在 28 字以内，整体不超过 18 页，只输出干净的文字结构，不要脚本或外链。');
+    toast('3:4 图文排版指令已复制到剪贴板。');
+  }catch{toast('当前浏览器未开启剪贴板写入权限，请允许后再试。');}
+};
+$('#theme-toggle').onclick=()=>{
+  const root=document.documentElement;
+  root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';
+};
+window.addEventListener('hashchange',()=>{setView();window.scrollTo(0,0);});
+setView();pending();library();drawAccounts();historyList();drawComments();

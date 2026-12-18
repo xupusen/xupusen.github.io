@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>总管技能 · 交互调度台与复盘 · 许璞森</title>
-  <meta name="description" content="总管技能（Chief-of-Staff）：按任务难度定级、强模型定样板与轻量模型量产、缓存保护、防卡死熔断与零-fork 独立质检的交互式控制台。" />
+  <title>总管技能 · 分工调度台与设计复盘 · 许璞森</title>
+  <meta name="description" content="同时使唤几个 AI 干活，最怕各改各的、风格打架，烧完额度还得重来。我让总管先立样板再派活，再换个不知情的 AI 从头挑错，只把真需要拍板的事交回给我。" />
   <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
   <link rel="stylesheet" href="../css/fonts.css" />
   <link rel="stylesheet" href="../css/case-detail.css" />
@@ -241,7 +241,7 @@
       border-radius: 8px;
       padding: 8px 7px;
       background: #f8f8fc;
-      opacity: 0.48;
+      opacity: 0.72;
       transition: opacity 0.15s ease, border-color 0.15s ease, background 0.15s ease;
       min-width: 0;
     }
@@ -372,89 +372,7 @@
       white-space: nowrap;
     }
 
-    /* 3. 成本–质量对比卡片 */
-    .cos-compare {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-    }
-
-    .cos-cmp-card {
-      border: 1px solid var(--sc-border);
-      border-radius: 10px;
-      padding: 13px 15px;
-      background: #fff;
-      min-width: 0;
-    }
-
-    .cos-cmp-card--baseline {
-      background: #fcfcfd;
-      border-style: dashed;
-    }
-
-    .cos-cmp-card--tiered {
-      background: linear-gradient(180deg, rgba(35, 28, 203, 0.045) 0%, #ffffff 100%);
-      border: 1.5px solid var(--sc-ink);
-    }
-
-    .cos-cmp-card__head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    .cos-cmp-card__title {
-      margin: 0;
-      font: 700 0.9rem/1.3 var(--sc-sans);
-      color: var(--sc-ink-deep);
-    }
-
-    .cos-cmp-tag {
-      font: 700 0.72rem/1.2 var(--sc-mono);
-      padding: 2px 8px;
-      border-radius: 999px;
-    }
-
-    .cos-cmp-tag--warn {
-      background: rgba(200, 55, 45, 0.1);
-      color: #b42318;
-    }
-
-    .cos-cmp-tag--good {
-      background: rgba(14, 122, 95, 0.12);
-      color: #0e7a5f;
-    }
-
-    .cos-cmp-list {
-      margin: 0;
-      padding-left: 1.15em;
-      font-size: 0.83rem;
-      line-height: 1.58;
-      color: var(--sc-ink-deep);
-    }
-
-    .cos-cmp-list li {
-      margin-bottom: 5px;
-    }
-
-    .cos-cmp-list li:last-child {
-      margin-bottom: 0;
-    }
-
-    .cos-redline {
-      margin-top: 10px;
-      padding: 8px 10px;
-      border-radius: 6px;
-      background: rgba(180, 83, 9, 0.07);
-      border-left: 3px solid #b45309;
-      font-size: 0.79rem;
-      line-height: 1.5;
-      color: #7c3a06;
-    }
-
-    /* 4. 工程护栏状态条 */
+    /* 3. 验收清单 */
     .cos-guardrails {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -511,7 +429,7 @@
       color: var(--sc-muted);
     }
 
-    /* 5. 零-fork 独立质检与熔断演练区 */
+    /* 4. 返工演练 */
     .cos-drill {
       border: 1.5px solid var(--sc-ink);
       border-radius: 11px;
@@ -773,7 +691,6 @@
 
     @media (max-width: 640px) {
       .cos-scenarios,
-      .cos-compare,
       .cos-guardrails {
         grid-template-columns: minmax(0, 1fr);
       }
@@ -806,193 +723,174 @@
         text-align: center;
       }
     }
+
+    html { scroll-behavior: auto; }
+    body.sc-body { background: #fefefe; }
+    .sc-topbar { background: #fefefef5; }
+    .sc-intro { margin: 14px 0 32px; }
+    .sc-kicker { font: 700 14px/1.6 var(--sc-sans); color: var(--sc-ink); }
+    .sc-title { margin: 10px 0; font-size: clamp(27px, 4vw, 48px); letter-spacing: -.035em; }
+    .sc-sub { font-size: clamp(15px, 1.5vw, 17px); max-width: 42em; }
+    .path-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+    .path-head h2 { margin: 0; font-size: 18px; }
+    .path-head span { font-size: 13px; color: var(--sc-muted); }
+    .path { display: grid; grid-template-columns: repeat(4,1fr); margin: 14px 0 44px; }
+    .path button {
+      font: inherit;
+      color: var(--sc-ink);
+      background: #fefefe;
+      cursor: pointer;
+      position: relative;
+      text-align: left;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: start;
+      gap: 8px;
+    }
+    .path b { font-size: 19px; }
+    .path small { font: 14px/1.7 var(--sc-sans); color: var(--sc-ink-deep); }
+    .path button:is(:hover,:focus-visible) { background: #efefff; }
+    .sc-window, [tabindex="-1"] { scroll-margin-top: 84px; }
+    .read-more { margin: 30px auto; display: block; color: white; background: var(--sc-ink); border: 0; padding: 12px 22px; font: 600 15px var(--sc-sans); border-radius: 24px; cursor: pointer; }
+    .notes { max-width: 850px; margin: auto; }
+    .notes h1 { margin: 16px 0 32px; }
+    .notes article { border-top: 1px solid var(--sc-border); padding: 24px 0; display: grid; grid-template-columns: 48px 1fr; }
+    .notes article > span { color: var(--sc-ink); font: 600 17px/1.8 var(--sc-mono); }
+    .notes h2 { font: 700 clamp(19px, 2.4vw, 23px)/1.5 var(--sc-serif); margin: 0; color: var(--sc-ink); }
+    .notes p { margin: 12px 0 0; line-height: 1.9; }
+    @media (max-width: 820px) {
+      .sc-intro { margin: 4px 0 22px; }
+      .path { grid-template-columns: 1fr; margin: 10px 0 26px; }
+      .path button { display: grid; grid-template-columns: 36px 1fr; gap: 2px 10px; padding: 10px 12px; }
+      .path small { grid-column: 2; line-height: 1.55; }
+      .path b { font-size: 16px; }
+      .path-head h2 { font-size: 16px; }
+      .notes article { grid-template-columns: 32px 1fr; padding: 16px 0; }
+      .sc-mode-btn { padding-inline: 9px; }
+      .sc-live-slot .sc-badge { display: none; }
+      .sc-live-slot:not(:has(.sc-live-link)) { display: none; }
+    }
+
+    .path {
+      background: radial-gradient(#231ccb22 1px, transparent 1px) 0 0 / 10px 10px, #f5f5fc;
+      padding: 22px;
+      gap: 30px;
+      border-block: 1px solid var(--sc-ink);
+    }
+    .path button { border: 1px solid; box-shadow: 3px 3px var(--sc-ink); }
+    .path em { background: var(--sc-ink); color: white; font: 700 15px/32px var(--sc-mono); width: 32px; text-align: center; border-radius: 50%; }
+    .path button:not(:last-child)::after { content: '→'; position: absolute; right: -29px; top: calc(50% - 15px); font: 22px/30px var(--sc-mono); width: 26px; text-align: center; }
+    .cos-app section { scroll-margin-top: 84px; }
+    .cos-app section:focus { outline: none; }
+    .cos-app section:focus-visible { outline: 2px solid var(--sc-ink); outline-offset: 4px; }
+    @media (max-width: 820px) {
+      .path { padding: 12px; gap: 20px; }
+      .path em { grid-row: 1/3; align-self: center; }
+      .path button:not(:last-child)::after { content: '↓'; top: calc(100% + 1px); left: 15px; font-size: 16px; line-height: 21px; }
+      .cos-scenarios { grid-template-columns: 1fr 1fr; }
+      .cos-sc-btn__desc { display: none; }
+    }
   </style>
 </head>
 <body class="sc-body">
   <header class="sc-topbar">
     <div class="sc-topbar__inner">
-      <a class="sc-back" href="../index.html#projects/chief-of-staff">← 返回核心项目</a>
+      <a class="sc-back" href="../index.html#projects/chief-of-staff">← 核心项目</a>
       <div class="sc-mode-switch" role="group" aria-label="切换视图">
-        <button type="button" class="sc-mode-btn" data-sc-mode="app" aria-pressed="true">技能控制台</button>
+        <button type="button" class="sc-mode-btn" data-sc-mode="app" aria-pressed="true">流程与体验</button>
         <button type="button" class="sc-mode-btn" data-sc-mode="review" aria-pressed="false">设计与复盘</button>
       </div>
       <div class="sc-live-slot" data-live-slot="chief-of-staff">
-        <span class="sc-badge">简历展示版 · 交互模拟</span>
+        <span class="sc-badge">模拟调度 · 不计费</span>
       </div>
     </div>
   </header>
 
   <main class="sc-wrap">
-    <header class="sc-intro">
-      <div>
-        <p class="sc-kicker">CORE PROJECT 02 · Multi-Agent 编排与成本工程</p>
-        <h1 class="sc-title">总管技能（Chief-of-Staff）</h1>
-        <p class="sc-sub">单人指挥多个 AI 助手时的成本–质量调度中枢：按任务定级、强模型定样板、轻量模型批量执行，并用独立质检与熔断守住交付质量。</p>
-      </div>
-    </header>
-
     <section class="sc-panel" data-sc-panel="app">
+      <header class="sc-intro">
+        <div>
+          <p class="sc-kicker">项目 02　/　总管技能</p>
+          <h1 class="sc-title">几个 AI 分工，谁来把关？</h1>
+          <p class="sc-sub">一个人同时指挥几个 AI，最怕各改各的、风格打架，烧完额度还得重来。我让总管先掂量活有多大、立好样板再派活，干完换个不知情的 AI 从头挑错——我只管在关键节点拍板。</p>
+        </div>
+      </header>
+      <section aria-label="使用流程">
+        <div class="path-head"><h2>从接活到交差</h2><span>点哪一步，下面直接试 ↓</span></div>
+        <div class="path">
+          <button type="button" data-step="scope">
+            <em>01</em>
+            <b>先掂量活有多大</b>
+            <small>调个按钮间距直接改完。要重做整站，先拆出任务书，等我点头再动工。</small>
+          </button>
+          <button type="button" data-step="assign">
+            <em>02</em>
+            <b>先立样板再派活</b>
+            <small>擅长设计的模型先把第一页做好，其余重复活照样板铺开，省钱也少返工。</small>
+          </button>
+          <button type="button" data-step="check">
+            <em>03</em>
+            <b>换个 AI 独立挑错</b>
+            <small>新拉一个没看过前面聊天的 AI，只拿我的原要求去实测成品，不跟着凑合。</small>
+          </button>
+          <button type="button" data-step="fix">
+            <em>04</em>
+            <b>连修两次不好就停</b>
+            <small>查出毛病只退回出错那一块。同一个坑连修两轮还在，立刻停下来问我。</small>
+          </button>
+        </div>
+      </section>
+
       <div class="sc-window">
         <div class="sc-window__chrome">
           <div class="sc-dots" aria-hidden="true"><span></span><span></span><span></span></div>
-          <span class="sc-window__title">Chief-of-Staff · 多模型能力梯度调度控制台</span>
-          <span>通用五级路由 · 交互模拟</span>
+          <span class="sc-window__title">总管技能 · 模拟分工演练（不调用付费模型）</span>
+          <span>调度控制台</span>
         </div>
         <div class="sc-window__body" id="chiefConsoleRoot">
-          <p>交互调度台初始化中……</p>
+          <p>正在载入调度示例……</p>
         </div>
       </div>
+      <button class="read-more" type="button" data-read>读设计与复盘 →</button>
     </section>
 
-    <section class="sc-panel" data-sc-panel="review" hidden>
-      <div class="case-main" style="padding: 12px 0 0;">
-        <section class="case-sec" id="why">
-          <div class="case-sec__head">
-            <span class="case-sec__num">01</span>
-            <h2 class="case-sec__title">为什么需要总管技能：成本与返工的工程两难</h2>
+    <section class="sc-panel notes" data-sc-panel="review" hidden>
+      <p class="sc-kicker">项目 02　/　总管技能</p>
+      <h1 class="sc-title">设计与复盘</h1>
+        <article id="why">
+          <span>01</span>
+          <div>
+            <h2>为什么不让几个 AI 各做一页，直接并行？</h2>
+            <p>刚开始试着同时派几个 AI 一起改版时，我也图省事：丢一句「做得清爽点」，一人分一页同时开跑。结果拼到一块儿才傻眼——A 用的标题字号比 B 大一圈，C 的按钮圆角和 D 压根不是一家人，最后花在统一风格上的时间，比自己一页页写还多。</p>
+            <p>后来我立了一条死规矩：先立样板，再铺开。先请擅长设计和判断的高阶模型把第一页打磨透，把版式、字号、间距和检查标准一起钉死，再交给更轻量的模型照样板批量改剩下几页；凡是牵涉多个页面的公共决定，统一收回到总管手里，省得各唱各的调。</p>
           </div>
-          <p>单人同时调度多个 AI 编程与研究助手时，最常见的两个极端都会迅速失控：</p>
-          <div class="case-grid">
-            <article class="case-card">
-              <h3>极端一：全员继承高阶模型（额度黑洞）</h3>
-              <p>主会话直接把高阶模型配档原样继承给每个子 Agent，连批量格式化、固定脚本核验、按样板抄写子页都吃满高价推理与长思考，额度与等待时间同时飙升。</p>
-            </article>
-            <article class="case-card">
-              <h3>极端二：全员压到轻量模型（返工黑洞）</h3>
-              <p>让轻量模型直接做大仓库规划、高模糊度交互设计或跨模块重构，表面单次便宜，实际极易走偏、漏边界，连续返工后总消耗反而高于一次定调。</p>
-            </article>
+        </article>
+        <article id="tiers">
+          <span>02</span>
+          <div>
+            <h2>活分四档，人分五级，精力花在刀刃上</h2>
+            <p>不是什么活都值得大动干戈。调个按钮间距（S 档），写派发书的功夫自己早改完测好了；做一个完整页面（M 档），写清要求交给执行助手，干完换另一个 AI 验收；多页联动改版（L 档），必须先让我点头确认分工和样板再动工；跨天的大迁移（XL 档），则切成每段都能单独验收、出了岔子随时能退回旧版的小阶段。</p>
+            <p>模型能力我也按用处划了五级：T1 专跑固定脚本，T2 照样板做批量活，T3 做常规判断和挑错，T4 负责定样板和终审把关，T5 平时按兵不动，只有遇到反复修不好的怪毛病才请出来单独查根因。这套五级划分是按我实际干活的手感分的档位，具体花多少还是以真实账单为准，不编“省了百分之多少”的虚数。</p>
           </div>
-          <p>总管技能（Chief-of-Staff）把“听需求、定级、配模型、设门禁、派执行、独立验收”收口到唯一主控接口：用户只跟总管对话，总管按<strong>最小过线档位</strong>调度不同梯度的模型，用确定性的工程护栏换取稳定的交付质量。</p>
-        </section>
-
-        <section class="case-sec" id="tiers">
-          <div class="case-sec__head">
-            <span class="case-sec__num">02</span>
-            <h2 class="case-sec__title">四档任务定级与五级模型梯度（T1–T5）</h2>
+        </article>
+        <article id="laws">
+          <span>03</span>
+          <div>
+            <h2>换个 AI 挑错，为什么比自己复查靠谱？</h2>
+            <p>同一个 AI 刚写完代码，脑子里满是刚才的推导过程，让它自己查错，很容易顺着旧思路滑过去。做这套作品集里的原话库时就踩过一回：搜索框每敲一个键就整块重画，中文拼音还没来得及选字，输入焦点就被打断了。只看最终筛出来的结果根本看不出毛病，非得像真用户一样从敲拼音开始试才露馅。</p>
+            <p>所以我干脆让验收助手和开发过程彻底隔开：不喂给它前面七嘴八舌的聊天记录，只递四样硬东西——我的原要求、确认过的方案、具体改了什么、以及测试结果。查出毛病必须写明复现步骤，定点退回原助手修；万一同一个问题连修两轮还在，立刻叫停自动重试，把根因和几个备选方案摆到我面前拍板，绝不放任它原地死循环。</p>
           </div>
-          <p>先给任务定级，再给每条执行轨道配模型；能不开子 Agent 的坚决不开，能打包合并的坚决不 1 项开 1 个线程。</p>
-          <div class="case-table-wrap">
-            <table class="case-table">
-              <thead>
-                <tr>
-                  <th>任务档位</th>
-                  <th>判定标准</th>
-                  <th>门禁与执行流程</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><strong>S 档</strong></td>
-                  <td>问答、查资料、单文件小改</td>
-                  <td>免任务书、不开子 Agent，直接执行并自跑验证后交付。</td>
-                </tr>
-                <tr>
-                  <td><strong>M 档</strong></td>
-                  <td>单条有分量工作流（1 个模块 / 报告 / 页面）</td>
-                  <td>亮 ≤12 行任务书即开工 → 1 执行者 → 1 名零-fork 独立质检（常规 T3）。</td>
-                </tr>
-                <tr>
-                  <td><strong>L 档</strong></td>
-                  <td>≥2 条可并行工作流，或高风险改动</td>
-                  <td>亮任务书<strong>等用户确认</strong> → 逐轨配档（T4 定样板 + T2 批量并行）→ 分层质检 → 定向返工。</td>
-                </tr>
-                <tr>
-                  <td><strong>XL 档</strong></td>
-                  <td>跨天仓库级工程 / 单点极难架构攻坚</td>
-                  <td>拆成可独立交付的 L 档阶段，每阶段写 ≤25 行交接单开新会话接力，保缓存防衰减。</td>
-                </tr>
-              </tbody>
-            </table>
+        </article>
+        <article id="boundary">
+          <span>04</span>
+          <div>
+            <h2>一个助手卡住了，怎么不拖垮整盘棋？</h2>
+            <p>多线并行最怕两条失控：一是派活像传销一样层层转包，二是某一条查资料的支线死活卡住，把大家全拖在原地。我的规则很简单：只有总管能派活，干活的助手严禁自己再去招助手；查资料的任务一律设步数上限，哪一路卡死了就先停哪一路，其他已经跑出来的成果照常保留。</p>
+            <p>另一个实用习惯是，总管自己尽量稳在同一个模型上，少来回切，省得每次都要把背景从头读一遍；真要跨天继续，也不靠一条超长对话硬撑，而是写一份精简交接单——列出已拍板的决定、改过的文件和下一步做什么——开新对话接力。这一页的调度台全部在浏览器里本地模拟，方便你亲手点一遍分工和停机逻辑，不会调用任何付费接口。</p>
           </div>
-
-          <p>五级模型能力梯度遵循<strong>“旗舰推理定调、轻量主力批量执行、工具档承接脚本”</strong>（常规云端定价中轻量档单价约为旗舰档的一半，且高思考深度会显著放大耗时，日常默认从标准高推理档起步）：</p>
-          <div class="case-table-wrap">
-            <table class="case-table">
-              <thead>
-                <tr>
-                  <th>梯度</th>
-                  <th>通用能力分层（实测平台参考档）</th>
-                  <th>定位</th>
-                  <th>典型角色与任务</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><code>T1</code></td>
-                  <td>极速工具档（例：Flash / Haiku / 4H Low-Med）</td>
-                  <td>极速批处理</td>
-                  <td>批量格式转换、固定校验脚本执行、模板填充、简单网页抓取</td>
-                </tr>
-                <tr>
-                  <td><code>T2</code></td>
-                  <td>轻量主力档（例：4H High / 高性价比编程档）</td>
-                  <td>日常执行主力</td>
-                  <td>边界清晰的单模块编码、多源核验、<strong>定好样板后的批量子页/图表</strong></td>
-                </tr>
-                <tr>
-                  <td><code>T3</code></td>
-                  <td>中阶推理档（例：4N Med / 中档推理模型）</td>
-                  <td>轻智核验</td>
-                  <td>总管纯调度收口、M 档独立质检、L 档中间关口与返工增量复验</td>
-                </tr>
-                <tr>
-                  <td><code>T4</code></td>
-                  <td>旗舰主控档（例：4N High / Pro / Opus 级）</td>
-                  <td>核心主控</td>
-                  <td>总管默认、大仓库拆单规划、首版设计系统与样板定调、L 档终审质检</td>
-                </tr>
-                <tr>
-                  <td><code>T5</code></td>
-                  <td>深度推理档（例：4N XHigh · 严控单点）</td>
-                  <td>严控单点诊断</td>
-                  <td>连续 2 轮失败后的根因诊断、极高难架构拍板（严禁常驻或批量派发）</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <section class="case-sec" id="laws">
-          <div class="case-sec__head">
-            <span class="case-sec__num">03</span>
-            <h2 class="case-sec__title">三条实测工程铁律、真实落地案例与防失控护栏</h2>
-          </div>
-
-          <article class="case-pitfall">
-            <span class="case-pitfall__tag">铁律 01 · 先定样板，再降档量产</span>
-            <h3>1 名旗舰主控锁定设计系统与合同，其余同类项按 3~4 项打包给轻量主力</h3>
-            <p>面对多页面重构或成批图表生产，最忌让轻量模型各自摸索风格。正确做法是先由 1 名 T4 旗舰主控做出首版样板、样式变量与校验脚本并过检，再把剩余同类页面按 3~4 项打包交给 T2 轻量主力照样板并行量产，固定脚本核验交由 T1 批处理，兼顾一致性与成本。</p>
-          </article>
-
-          <article class="case-pitfall">
-            <span class="case-pitfall__tag">铁律 02 · 轻量模型能力红线</span>
-            <h3>只派“路径明确、样板已定、有确定验证命令”的活，绝不跨红线省小钱</h3>
-            <p>严禁让轻量模型承担大仓库架构拆解、高模糊度自由创意设计或跨模块耦合重构。一旦脱离明确契约，轻量模型容易在隐含约束上走偏；同时在派发书中硬性写明“子 Agent 禁止再派生子 Agent”，避免出现失控的递归派单树。</p>
-          </article>
-
-          <article class="case-pitfall">
-            <span class="case-pitfall__tag">铁律 03 · 5 分钟缓存保护与阶段交接替代中途压缩</span>
-            <h3>多 Agent 时主控禁切动态路由；长任务靠精简交接单开新会话，不靠中途压缩</h3>
-            <p>在多 Agent 并行场景下，主协调者若混用动态切模型路由会频繁清空 Prompt Cache；因此主线程固定稳定档位，搭配 <strong>8–12 步调研预算上限</strong> 与 <strong>Straggler Cancel（单轨卡死果断取消，避免拖超 5 分钟把主线程缓存等过期）</strong>。跨大阶段迭代时，不把单一会话拖到超长再中途压缩（既清缓存又丢代码细节），而是写一份 ≤25 行的阶段交接单（目标 + 已拍板决定 + 精确产物清单）开新会话接力。</p>
-          </article>
-
-          <article class="case-pitfall">
-            <span class="case-pitfall__tag">质检机制 · 零-fork 最小证据包与真实落地闭环</span>
-            <h3>如何避免零-fork 独立质检“信息不足误报”，并真实拦截 P0/P1 缺陷？</h3>
-            <p>M / L 档交付必过新开、零-fork 的独立质检：为了防止隔离会话因缺失背景而误报，总管严格按<strong>最小证据包（用户原话 + 确认任务书 + 精确 git diff + 实跑检查输出）</strong>投喂质检员，不塞臃肿历史聊天、不改代码、不放宽断言。例如在本作品集多子页重构中，通过该机制结合双视口真机检查，真实拦截了原话库检索重建 DOM 打断中文 IME、长样例短句旁路逻辑矛盾与跨页编号错标等 P0 缺陷，并定向返工、降档增量复验；若同一根因连败 2 轮，则立即熔断升级 T5 单点诊断或携 2~3 套方案交人拍板。</p>
-          </article>
-        </section>
-
-        <section class="case-sec" id="boundary">
-          <div class="case-sec__head">
-            <span class="case-sec__num">04</span>
-            <h2 class="case-sec__title">适用边界与简历展示说明</h2>
-          </div>
-          <div class="case-note">
-            <strong>透明边界声明：</strong>总管技能运行于本机多 Agent 工作流与规则体系中；本页「技能控制台」为纯前端交互式调度模拟器，用于向面试官直观演示四档定级、T1–T5 路由、护栏状态与独立质检熔断逻辑，不连接外部付费 API，也不编造未经核实的“节省 xx% 账单”数字。
-          </div>
-        </section>
-      </div>
+        </article>
+      <button class="read-more" type="button" data-return>回到调度台 ↑</button>
     </section>
 
     <footer class="sc-foot">

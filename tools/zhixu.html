@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>∑ 知序 · 调参数，看离散映射轨迹</title>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+    <style>
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          15px/1.65 "Segoe UI",
+          "Microsoft YaHei",
+          sans-serif;
+      }
+      header,
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header {
+        padding: 12px max(4%, (100% - 1280px)/2);
+        border-bottom: 1px solid var(--line);
+        flex-wrap: nowrap;
+      }
+      header strong {
+        font-size: 19px;
+      }
+      header a {
+        margin-left: auto;
+        color: inherit;
+        text-decoration: none;
+        white-space: nowrap;
+        font-size: 13px;
+      }
+      header a:hover {
+        text-decoration: underline;
+      }
+      main {
+        width: min(92%, 1280px);
+        margin: 30px auto 60px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0 0 14px;
+      }
+      h2 {
+        font-size: 19px;
+      }
+      small {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      button,
+      select,
+      input,
+      textarea {
+        color: inherit;
+        font: inherit;
+        border: 1px solid var(--line);
+        background: var(--paper);
+        border-radius: 6px;
+        padding: 8px 13px;
+        max-width: 100%;
+      }
+      button,
+      select,
+      summary,
+      input[type="range"] {
+        cursor: pointer;
+      }
+      button:hover,
+      select:hover {
+        border-color: var(--accent);
+      }
+      button.on,
+      button.primary {
+        background: var(--accent);
+        color: var(--paper);
+        border-color: var(--accent);
+      }
+      textarea {
+        resize: vertical;
+        width: 100%;
+      }
+      input[type="range"] {
+        width: 100%;
+        padding: 0;
+        accent-color: var(--accent);
+        margin: 8px 0;
+      }
+      svg {
+        display: block;
+        width: 100%;
+      }
+      @media (max-width: 720px) {
+        header {
+          gap: 6px;
+          font-size: 12px;
+        }
+        header strong {
+          font-size: 15px;
+        }
+        header a {
+          font-size: 12px;
+        }
+        main {
+          margin-top: 18px;
+        }
+        .row {
+          gap: 7px;
+        }
+        body {
+          font-size: 14px;
+        }
+        button,
+        select {
+          padding: 8px 10px;
+        }
+      }
+
+      :root {
+        --bg: #f5f7fa;
+        --paper: white;
+        --ink: #172c49;
+        --muted: #52647c;
+        --accent: #285aca;
+        --line: #dbe2ed;
+      }
+      header {
+        background: white;
+      }
+      header strong {
+        color: var(--accent);
+      }
+      main {
+        display: grid;
+        grid-template-columns: 185px 1fr 300px;
+        gap: 24px;
+      }
+      article,
+      aside {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 22px;
+      }
+      nav button {
+        display: block;
+        width: 100%;
+        text-align: left;
+        margin: 5px 0;
+        border: 0;
+        background: none;
+      }
+      nav {
+        padding-top: 20px;
+      }
+      nav h2 {
+        margin: 22px 0;
+      }
+      nav small {
+        letter-spacing: 2px;
+      }
+      h1 {
+        font-size: 25px;
+        line-height: 1.3;
+      }
+      #formula {
+        background: #eef4ff;
+        color: #1947a6;
+        border-left: 3px solid;
+        font: italic 22px Georgia;
+        padding: 16px;
+      }
+      #plot {
+        margin: 16px 0;
+        background:
+          linear-gradient(#edf2fa 1px, transparent 1px),
+          linear-gradient(90deg, #edf2fa 1px, transparent 1px);
+        background-size: 18px 18px;
+      }
+      label {
+        display: block;
+        margin: 12px 0;
+      }
+      output {
+        float: right;
+        font: bold 17px Consolas;
+        color: var(--accent);
+      }
+      aside {
+        background: repeating-linear-gradient(white 0 29px, #e8eef7 29px 30px);
+        line-height: 30px;
+      }
+      textarea {
+        line-height: 30px;
+        padding: 0;
+        background: #ffffff80;
+        border: 0;
+        border-left: 2px solid var(--line);
+        padding-left: 10px;
+        margin: 12px 0;
+      }
+      aside button {
+        width: 100%;
+      }
+      #value {
+        font: bold 18px Consolas;
+        color: #00776f;
+      }
+      @media (max-width: 1010px) {
+        main {
+          grid-template-columns: 1fr;
+        }
+        nav {
+          padding: 0;
+        }
+        nav h2,
+        nav small {
+          display: none;
+        }
+        nav button {
+          width: 25%;
+          display: inline-block;
+          text-align: center;
+          padding: 8px 0;
+        }
+        main {
+          gap: 10px;
+        }
+        article,
+        aside {
+          padding: 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong>∑ 知序</strong><span>调参数 · 看迭代轨迹</span
+      ><a href="../index.html#projects">← 返回核心项目</a>
+    </header>
+
+    <main>
+      <nav>
+        <small>实验笔记本　/　01</small>
+        <h2>离散动力系统</h2>
+        <div id="tree">
+          <button>问题</button><button>线性化</button
+          ><button class="on">数值轨迹</button><button>实验笔记</button>
+        </div>
+      </nav>
+      <article>
+        <small>互动研究台　/　Logistic 映射</small>
+        <h1 id="heading"></h1>
+        <p id="formula">xₙ₊₁ = r xₙ (1 − xₙ)</p>
+        <p id="explain"></p>
+        <div class="row">
+          <b id="value"></b><small>蓝线为迭代轨迹，青色虚线为非零不动点 x*</small>
+        </div>
+        <svg
+          id="plot"
+          viewBox="0 0 600 230"
+          role="img"
+          aria-label="迭代次数与状态值折线图"
+        ></svg>
+        <label
+          >增长率 r（试着拉过 3.0） <output id="rateVal"></output
+          ><input
+            id="rate"
+            type="range"
+            min="1.1"
+            max="4"
+            step=".01"
+            value="3.2"
+        /></label>
+        <label
+          >初始值 x₀ <output id="seedVal"></output
+          ><input
+            id="seed"
+            type="range"
+            min=".01"
+            max=".99"
+            step=".01"
+            value=".18"
+        /></label>
+        <label
+          >迭代步数 n <output id="stepsVal"></output
+          ><input id="steps" type="range" min="5" max="80" value="32"
+        /></label>
+        <div class="row">
+          <button data-r="2.6">2.6 收敛</button
+          ><button data-r="3.2">3.2 二周期</button
+          ><button data-r="3.9">3.9 混沌振荡</button>
+        </div>
+      </article>
+      <aside>
+        <h2>推导草稿</h2>
+        <small>局部线性稳定性　/　随滑块实时更新</small>
+        <p>令 f(x) = x，解出两个不动点：0 与 x* = 1 − 1/r。代入导数 f′(x) = r(1 − 2x)，在 x* 处得到乘子：</p>
+        <b id="slope"></b>
+        <p id="judge"></p>
+        <label
+          >随手记观察<textarea id="draft" rows="6">
+保持 x₀ = 0.18 不动，把 r 从 2.6 慢慢拉到 3.2：越过 3.0 后，点不再贴回虚线，而是劈成上下两档来回跳。拉到 3.9 时微调 0.01 初值，几十步后轨迹便彻底分叉。</textarea>
+        </label>
+        <button id="out" class="primary">↓ 导出完整实验笔记 .md</button
+        ><small>参数、判据与每步数值会一并落表（草稿仅留本页）</small>
+      </aside>
+    </main>
+
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      function download(text) {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(
+          new Blob([text], { type: "text/markdown;charset=utf-8" }),
+        );
+        a.download = "∑ 知序.md";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      }
+
+      const chapters = [
+        [
+          "不动点什么时候撑不住？",
+          "取初值 x₀ ∈ (0, 1)。r 还小时，轨迹会乖乖落回青色虚线；试着把增长率 r 缓缓推过 3.0，看这条平衡线怎么突然失效。",
+        ],
+        [
+          "一阶展开看乘子",
+          "在非零不动点 x* 附近做线性化，扰动满足 eₙ₊₁ ≈ (2 − r)eₙ。只要 |2 − r| < 1，小偏离就会越缩越小；一旦越界，误差每步都被放大。",
+        ],
+        [
+          "一步接一步，轨迹往哪跑？",
+          "把上一步算出的 xₙ 塞回公式右边，就能得到下一步 xₙ₊₁。拖下面滑块或点预设档位，直观感受从平稳收敛、二周期到混沌的切换。",
+        ],
+        [
+          "把现象落到纸面上",
+          "右边草稿栏已经替你盯着乘子 f′(x*)。顺手记下参数与现象，再导出 Markdown——有限步模拟能给直觉线索，严格结论还得靠证明。",
+        ],
+      ];
+      const buttons = Array.from($("tree").children);
+      buttons.forEach(
+        (b, i) =>
+          (b.onclick = () => {
+            buttons.forEach((x) => x.classList.toggle("on", x === b));
+            $("heading").textContent = chapters[i][0];
+            $("explain").textContent = chapters[i][1];
+            if (i === 3) $("draft").focus();
+          }),
+      );
+      buttons[2].click();
+      let series, params;
+      function run() {
+        const [r, x, n] = ["rate", "seed", "steps"].map((k) => {
+          const v = $(k).value;
+          $(k + "Val").value = v;
+          return +v;
+        });
+        params = "r = " + r + ", x₀ = " + x + ", n = " + n;
+        series = [x];
+        for (let i = 0; i < n; i++)
+          series.push(r * series[i] * (1 - series[i]));
+        const y = (v) => 200 - 180 * v;
+        const line = series.map((v, i) => [36 + (i * 540) / n, y(v)]);
+        const fixed = y(1 - 1 / r);
+        $("plot").innerHTML =
+          '<g font-size="19" fill="#52647c"><text x="6" y="26">1</text><text x="6" y="202">0</text><text x="32" y="225">0</text><text x="560" y="225">' +
+          n +
+          '</text></g><path stroke="#148279" stroke-dasharray="6 5" stroke-width="2" d="M36 ' +
+          fixed +
+          'h540"/><polyline stroke="#285aca" fill="none" stroke-width="2" points="' +
+          line.join(" ") +
+          '"/>' +
+          line
+            .map(
+              ([a, b]) =>
+                '<circle fill="#285aca" r="3" cx="' + a + '" cy="' + b + '"/>',
+            )
+            .join("");
+        $("value").textContent = "x(" + n + ") = " + series[n].toFixed(6);
+        $("slope").textContent = "f′(x*) = 2 − r = " + (2 - r).toFixed(2);
+        $("judge").textContent =
+          r < 3
+            ? "|f′(x*)| < 1，小扰动会被吸回虚线，非零不动点局部渐近稳定。"
+            : r === 3
+              ? "正好踩在分岔临界点 f′(x*) = −1，线性判据失效，需看高阶项。"
+              : "|f′(x*)| > 1，小扰动会被逐步放大，非零不动点失稳，轨迹走向分岔。";
+        document
+          .querySelectorAll("[data-r]")
+          .forEach((b) => b.classList.toggle("on", +b.dataset.r === r));
+      }
+      document.querySelectorAll("input").forEach((el) => (el.oninput = run));
+      document.querySelectorAll("[data-r]").forEach(
+        (b) =>
+          (b.onclick = () => {
+            $("rate").value = b.dataset.r;
+            run();
+          }),
+      );
+      $("out").onclick = () =>
+        download(
+          "# Logistic 映射\n\n" +
+            $("formula").textContent +
+            "\n\n" +
+            params +
+            "\n\n" +
+            $("slope").textContent +
+            " · " +
+            $("judge").textContent +
+            "\n\n" +
+            $("draft").value +
+            "\n\n| n | x |\n|---|---|\n" +
+            series.map((v, i) => "| " + i + " | " + v + " |").join("\n"),
+        );
+      run();
+    </script>
+  </body>
+</html>

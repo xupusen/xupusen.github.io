@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FreePaper · 读原文，顺手记批注</title>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+    <style>
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          15px/1.65 "Segoe UI",
+          "Microsoft YaHei",
+          sans-serif;
+      }
+      header,
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header {
+        padding: 12px max(4%, (100% - 1280px)/2);
+        border-bottom: 1px solid var(--line);
+        flex-wrap: nowrap;
+      }
+      header strong {
+        font-size: 19px;
+      }
+      header a {
+        margin-left: auto;
+        color: inherit;
+        text-decoration: none;
+        white-space: nowrap;
+        font-size: 13px;
+      }
+      header a:hover {
+        text-decoration: underline;
+      }
+      main {
+        width: min(92%, 1280px);
+        margin: 30px auto 60px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0 0 14px;
+      }
+      h2 {
+        font-size: 19px;
+      }
+      small {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      button,
+      select,
+      input,
+      textarea {
+        color: inherit;
+        font: inherit;
+        border: 1px solid var(--line);
+        background: var(--paper);
+        border-radius: 6px;
+        padding: 8px 13px;
+        max-width: 100%;
+      }
+      button,
+      select,
+      summary,
+      input[type="range"] {
+        cursor: pointer;
+      }
+      button:hover,
+      select:hover {
+        border-color: var(--accent);
+      }
+      button.on,
+      button.primary {
+        background: var(--accent);
+        color: var(--paper);
+        border-color: var(--accent);
+      }
+      textarea {
+        resize: vertical;
+        width: 100%;
+      }
+      input[type="range"] {
+        width: 100%;
+        padding: 0;
+        accent-color: var(--accent);
+        margin: 8px 0;
+      }
+      svg {
+        display: block;
+        width: 100%;
+      }
+      @media (max-width: 720px) {
+        header {
+          gap: 6px;
+          font-size: 12px;
+        }
+        header strong {
+          font-size: 15px;
+        }
+        header a {
+          font-size: 12px;
+        }
+        main {
+          margin-top: 18px;
+        }
+        .row {
+          gap: 7px;
+        }
+        body {
+          font-size: 14px;
+        }
+        button,
+        select {
+          padding: 8px 10px;
+        }
+      }
+
+      :root {
+        --bg: #e4e6e5;
+        --paper: #fffef8;
+        --ink: #292f33;
+        --muted: #616965;
+        --accent: #355e57;
+        --line: #cccfc7;
+      }
+      header {
+        background: #282e33;
+        color: white;
+      }
+      header strong {
+        font: bold 22px Georgia;
+      }
+      main {
+        display: grid;
+        grid-template-columns: 1fr 335px;
+        gap: 20px;
+      }
+      nav {
+        grid-column: 1/-1;
+      }
+      nav button {
+        margin-left: auto;
+      }
+      article,
+      aside {
+        background: var(--paper);
+        box-shadow: 0 3px 14px #19242210;
+      }
+      article {
+        padding: 4% 5%;
+      }
+      h1 {
+        font: bold clamp(28px, 3vw, 43px)/1.12 Georgia;
+        margin: 18px 0 28px;
+      }
+      section,
+      .columns {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 26px;
+        padding: 18px;
+        border-top: 1px solid var(--line);
+      }
+      .columns {
+        padding-block: 8px;
+        background: #eeefe9;
+        color: var(--muted);
+        font: 13px monospace;
+      }
+      section {
+        cursor: text;
+        line-height: 1.95;
+      }
+      section.active {
+        background: #f8f3de;
+        box-shadow: inset 3px 0 #bb8e36;
+      }
+      section p {
+        font: 18px/1.6 Georgia;
+        margin: 0;
+      }
+      sup {
+        color: #896216;
+        margin-right: 6px;
+      }
+      aside {
+        padding: 22px;
+        background: #f7f8f6;
+        overflow-wrap: anywhere;
+      }
+      blockquote {
+        margin: 15px 0;
+        padding: 12px;
+        background: #ebece6;
+        font: 16px/1.55 Georgia;
+      }
+      #notes p {
+        white-space: pre-wrap;
+        border-bottom: 1px solid var(--line);
+        padding: 12px 0;
+      }
+      #tabs {
+        margin-bottom: 22px;
+      }
+      #save {
+        width: 100%;
+        margin-bottom: 22px;
+      }
+      @media (max-width: 900px) {
+        main {
+          display: block;
+        }
+        nav {
+          margin-bottom: 12px;
+        }
+        aside {
+          margin-top: 12px;
+        }
+        section {
+          grid-template-columns: 1fr;
+          gap: 10px;
+          padding: 14px;
+        }
+        .columns {
+          display: none;
+        }
+        nav small {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong>FreePaper</strong><span>中英对照 · 随手批注</span
+      ><a href="../index.html#projects">← 返回核心项目</a>
+    </header>
+
+    <main>
+      <nav class="row">
+        <select aria-label="切换示例" id="paper">
+          <option>01　梯度下降的步长怎么选</option>
+          <option>02　梯形求积的误差从哪来</option></select
+        ><small>自编短文示例 · 点段落或划选英文句即可批注，记录仅留本页</small
+        ><button id="out">↓ 导出精读笔记 .md</button>
+      </nav>
+      <article>
+        <small>READING COPY　 /　 NUMERICAL METHODS</small>
+        <h1 id="title"></h1>
+        <div class="columns"><span>ORIGINAL TEXT</span>中文精读</div>
+        <div id="body"></div>
+      </article>
+      <button
+        id="annotate"
+        class="primary"
+        style="position: fixed; bottom: 24px; right: 5%"
+        hidden
+      >
+        批注选中句子
+      </button>
+      <aside id="drawer">
+        <div class="row" id="tabs">
+          <button class="on">批注</button><button>译文</button
+          ><button>问答</button>
+        </div>
+        <small id="part"></small>
+        <blockquote id="quote"></blockquote>
+        <div id="editor">
+          <textarea
+            rows="3"
+            id="memo"
+            aria-label="批注"
+            placeholder="卡壳的地方、突然想通的直觉，或想对照哪条定理，随手写两笔……"
+          ></textarea
+          ><button class="primary" id="save">记下这条批注</button>
+          <div class="row">
+            <b id="count"></b
+            ><select id="filter" aria-label="筛选批注">
+              <option>看全文</option>
+              <option>只看本段</option>
+            </select>
+          </div>
+          <div id="notes"></div>
+        </div>
+        <div id="extra"></div>
+      </aside>
+    </main>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      function download(text) {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(
+          new Blob([text], { type: "text/markdown;charset=utf-8" }),
+        );
+        a.download = "FreePaper.md";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      }
+
+      const papers = [
+        [
+          "Choosing a Step Size for Gradient Descent",
+          [
+            "Consider the quadratic function f(x) = x² / 2. Starting from a nonzero point, we take a step against the gradient at each iteration.",
+            "先拿最干净的二次函数 f(x) = x² / 2 当试验田。只要起点不在零点，每一步都顺着梯度的反方向挪一格，往谷底走。",
+            "为什么一上来总拿 f(x) = x² / 2 开刀？",
+            "因为它的导数恰好就是 x 本身，代数上一点杂质都没有，能一眼看穿步长与收敛的关系——写数值方法教材时，这几乎是固定起手式。",
+          ],
+          [
+            "With a constant step size h, the update becomes xₙ₊₁ = (1 − h)xₙ. The magnitude of the multiplier determines convergence.",
+            "把步长固定成 h，更新式一下缩成 xₙ₊₁ = (1 − h)xₙ。后面能不能老老实实收回到零，全看前面那个公比 (1 − h) 的绝对值够不够小。",
+            "步长 h 的安全区间怎么算？",
+            "让公比满足 |1 − h| < 1，解出来就是 0 < h < 2。一旦超过 2，步子迈得太猛，每走一步反而离谷底更远。",
+          ],
+          [
+            "For 1 < h < 2, the iterates alternate in sign but still approach zero. At h = 2 the oscillations no longer decay.",
+            "步长落在 1 到 2 之间时，迭代点会在零点左右来回跳着逼近，像钟摆慢慢停下来；一旦踩到 h = 2，就在正负两端等幅来回弹，再也不收敛了。",
+            "那正好取 h = 1 会怎样？",
+            "公比直接归零，一脚踩进最小值点 x = 0。不过这相当于已经知道精确曲率（牛顿步长），真实问题里哪有这么巧。",
+          ],
+        ],
+        [
+          "Approximating an Integral with Trapezoids",
+          [
+            "We split the unit interval into n equal parts and sample the function at every endpoint.",
+            "先把 [0, 1] 均匀切成 n 小段，在每个分点上量一次函数值，相当于沿曲线打下一排木桩。",
+            "切出 n 段，一共要算几个点的函数值？",
+            "相邻两段共用中间端点，所以总共是 n + 1 个点。写网格循环的时候最容易差一，留个心眼。",
+          ],
+          [
+            "On each part, a straight line connects the samples. Its integral equals the width times the average endpoint value.",
+            "每相邻两根木桩之间拉一条直线，围出的梯形面积就是段宽乘以两端高度的平均值——把曲线局部当成直的来算。",
+            "拼成复合梯形公式后，内部点的权重为什么是端点的两倍？",
+            "左右两个梯形各借用它一次，半份加半份正好凑成整份；头尾两个端点只被算了一次，所以前面多挂个 1/2。",
+          ],
+          [
+            "For f(x) = x², every chord lies above the curve in the interior. The estimate exceeds the integral by 1 / (6n²).",
+            "遇到开口向上的下凸函数 f(x) = x²，每段弦都悬在曲线上方，所以算出来一定偏大，而且多出来的误差刚好是 1 / (6n²)。",
+            "把分段数 n 翻倍，精度能提多少？",
+            "误差和 n² 成反比，段数翻一倍，误差直接砍成原来的四分之一——这就是常说的二阶收敛。",
+          ],
+        ],
+      ];
+      const seedNotes = [
+        [
+          {
+            index: 1,
+            quote: "f(x) = x² / 2",
+            text: "测算法先拿最省心的二次函数开刀，导数就是 x，省得在代数细节里绕晕。",
+          },
+          {
+            index: 2,
+            quote: "magnitude of the multiplier",
+            text: "这不就是等比数列的公比嘛，|1 − h| < 1 直接划出 0 < h < 2 的收敛红线，很直观。",
+          },
+        ],
+        [
+          {
+            index: 1,
+            quote: "sample the function at every endpoint",
+            text: "n 个小区间对应 n + 1 个分点，写网格数组时别顺手少算一个端点。",
+          },
+          {
+            index: 3,
+            quote: "exceeds the integral by 1 / (6n²)",
+            text: "下凸函数的弦总在弧上方，梯形法会系统性高估；把网格加密一倍，误差立刻掉成四分之一。",
+          },
+        ],
+      ];
+      let paper, index, notes, drafts;
+      function tab(i) {
+        Array.from($("tabs").children).forEach((b, j) =>
+          b.classList.toggle("on", i === j),
+        );
+        $("editor").hidden = i !== 0;
+        $("extra").innerHTML = [
+          "",
+          paper[index][1],
+          "<details open><summary>" +
+            paper[index][2] +
+            "</summary><p style='margin-top:8px'>" +
+            paper[index][3] +
+            "</p></details>",
+        ][i];
+      }
+      Array.from($("tabs").children).forEach(
+        (b, i) => (b.onclick = () => tab(i)),
+      );
+      function list() {
+        $("notes").replaceChildren();
+        const shown = notes.filter(
+          (n) => !$("filter").selectedIndex || n.index === index,
+        );
+        $("count").textContent = "批注 · " + shown.length + " 条";
+        if (!shown.length) {
+          const empty = document.createElement("small");
+          empty.style.display = "block";
+          empty.style.marginTop = "12px";
+          empty.textContent = "这一段还没留批注，划句英文或在上面随手写两笔试试。";
+          $("notes").append(empty);
+          return;
+        }
+        for (const n of shown) {
+          const p = document.createElement("p");
+          p.textContent = "§" + n.index + "　“" + n.quote + "”\n" + n.text;
+          $("notes").append(p);
+        }
+      }
+      function focusPart(i, quote) {
+        index = i;
+        document
+          .querySelectorAll("section")
+          .forEach((s, j) => s.classList.toggle("active", j + 1 === i));
+        $("part").textContent = "第 " + i + " 段 · 选句或整段均可批注";
+        $("quote").textContent = quote || drafts[i]?.quote || paper[i][0];
+        $("memo").value = drafts[i]?.text || "";
+        tab(0);
+        list();
+        if (quote) {
+          $("memo").focus();
+        }
+      }
+      const books = papers.map((_, id) => ({
+        notes: seedNotes[id].map((item) => ({ ...item })),
+        drafts: {},
+      }));
+      function openPaper() {
+        const id = $("paper").selectedIndex;
+        paper = papers[id];
+        ({ notes, drafts } = books[id]);
+        $("title").textContent = paper[0];
+        $("body").replaceChildren();
+        paper.slice(1).forEach(([en, cn], j) => {
+          const s = document.createElement("section");
+          s.tabIndex = 0;
+          s.innerHTML =
+            "<p><sup>0" + (j + 1) + "</sup>" + en + "</p><div>" + cn + "</div>";
+          s.onclick = (event) => {
+            if (event.pointerType === "touch" && !getSelection().isCollapsed)
+              return;
+            const sel = getSelection();
+            focusPart(
+              j + 1,
+              s.contains(sel.anchorNode) ? sel.toString().trim() : "",
+            );
+            if (matchMedia("(max-width:900px)").matches)
+              $("drawer").scrollIntoView();
+          };
+          s.onkeydown = (e) => {
+            if (e.key === "Enter") s.click();
+          };
+          $("body").append(s);
+        });
+        focusPart(1);
+      }
+      // 手机上长按和拖动选区手柄不会稳定触发段落的 click。
+      let selection;
+      document.addEventListener("selectionchange", () => {
+        const range = getSelection();
+        const part = Array.from($("body").children).findIndex(
+          (el) => el.contains(range.anchorNode) && el.contains(range.focusNode),
+        );
+        const quote = range.toString().trim();
+        $("annotate").hidden = part < 0 || !quote;
+        if (!$("annotate").hidden) selection = { part, quote };
+      });
+      $("annotate").onpointerdown = (event) => event.preventDefault();
+      $("annotate").onclick = () => {
+        focusPart(selection.part + 1, selection.quote);
+        $("annotate").hidden = true;
+        $("drawer").scrollIntoView({ block: "nearest" });
+      };
+      $("memo").oninput = () =>
+        (drafts[index] = {
+          text: $("memo").value,
+          quote: $("quote").textContent,
+        });
+      $("save").onclick = () => {
+        if (!$("memo").value.trim()) {
+          $("memo").focus();
+          return;
+        }
+        notes.unshift({
+          index,
+          quote: $("quote").textContent,
+          text: $("memo").value.trim(),
+        });
+        delete drafts[index];
+        $("memo").value = "";
+        list();
+      };
+      $("out").onclick = () =>
+        download(
+          "# " +
+            paper[0] +
+            "\n\n" +
+            paper
+              .slice(1)
+              .map(
+                ([en, cn], j) =>
+                  "## §" +
+                  (j + 1) +
+                  "\n" +
+                  en +
+                  "\n\n" +
+                  cn +
+                  "\n\n" +
+                  notes
+                    .filter((n) => n.index === j + 1)
+                    .map((n) => "> " + n.quote + "\n\n" + n.text)
+                    .join("\n\n"),
+              )
+              .join("\n\n"),
+        );
+      $("filter").onchange = list;
+      $("paper").onchange = openPaper;
+      openPaper();
+    </script>
+  </body>
+</html>

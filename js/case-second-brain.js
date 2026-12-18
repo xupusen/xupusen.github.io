@@ -1,11 +1,4 @@
-/**
- * 第二大脑 · 简历展示版高保真工作台脚本
- * 提供三标签页切换：
- * 1) 飞书互动与自动化流（挂载 SecondBrainDemo）
- * 2) 知识库与索引视图（仿真 Obsidian 双栏目录树 + 双链跳转预览）
- * 3) 每日反向撞火花（脱敏新旧知识比对 + 交互决策状态）
- * 全程纯前端脱敏模拟，不连接任何个人笔记库、飞书账号或外部接口。
- */
+// 飞书收件、每日早报、撞火花和笔记搜索共用本地示例，不连接个人账号。
 (function () {
   "use strict";
 
@@ -25,19 +18,19 @@
     {
       id: "knowledge",
       label: "主题知识库",
-      badge: "按主题沉淀",
+      badge: "按主题归拢",
       notes: [
         {
           id: "topic-index",
           title: "主题索引.md",
           kind: "索引页",
-          updated: "周日 21:05 · 自动更新",
+          updated: "周日 21:05 · 自动刷新",
           clients: ["Claude Code", "Codex", "Antigravity"],
-          summary: "跨模型统一入口：所有接入同一知识库目录的 AI 助手先查本索引，命中关键词后再按需读取单篇笔记，避免整库灌入上下文。",
-          callout: "设计约定：索引页只保留 1 行定位摘要与双链，在每日 BM25 比对脚本中显式排除，防止“吸铁石效应”挤占正文笔记。",
+          summary: "每次查资料先扫这张目录里的关键词，再点进对应笔记。哪怕换个 AI 助手来干活，照着目录也能一秒找到地方。",
+          callout: "晚上自动比对时会刻意跳过这张目录，只拿正文笔记去碰，避免目录把正文挤掉。",
           table: [
-            { topic: "视频检索与引文溯源", keywords: "上下文窗口、时间戳、字幕切片、防断章取义", targetId: "video-retrieval", targetLabel: "视频检索与上下文核查" },
-            { topic: "多端资产同步与版本留痕", keywords: "Markdown、Git 自动提交、跨客户端复用", targetId: "open-markdown", targetLabel: "开放 Markdown 底座规范" }
+            { topic: "视频检索与出处核对", keywords: "上下文窗口、时间戳、字幕切片、防断章取义", targetId: "video-retrieval", targetLabel: "视频检索与上下文核查" },
+            { topic: "纯文本存档与版本记录", keywords: "Markdown、Git 自动提交、换助手接着用", targetId: "open-markdown", targetLabel: "本地 Markdown 笔记规范" }
           ],
           links: ["video-retrieval", "open-markdown", "arsenal-index"]
         },
@@ -45,22 +38,22 @@
           id: "video-retrieval",
           title: "视频检索与上下文核查.md",
           kind: "主题笔记",
-          updated: "本周整理 · 含 3 条出处",
+          updated: "本周整理",
           clients: ["Claude Code", "Antigravity"],
-          summary: "针对口播视频原话检索的工程笔记：记录如何在“精准命中原话”与“保留提问语境”之间取得平衡。",
+          summary: "搜视频里的原话时，结果卡片到底该露多少字，才不至于把前提看丢？",
           sections: [
             {
-              heading: "核心结论",
+              heading: "最初的做法",
               bullets: [
-                "仅展示单句命中结果极易丢失提问前提与限定条件，结果卡片应默认支持展开前后 2 句上下文。",
-                "每条引文必须绑定原视频时间点与发布日期，避免把过期政策或反讽片段当成现行结论。"
+                "为了版面紧凑，搜索结果只截最贴近关键词的那两三句回答。",
+                "卡片底部只附一行视频标题。"
               ]
             },
             {
               heading: "出处与关联",
               bullets: [
-                "来源 01：飞书日报精选《长视频字幕检索的上下文窗口设计》（已入库）。",
-                "关联规范：参见 [[开放 Markdown 底座规范]] 与 [[武器索引]] 中的检索误召回排查法。"
+                "来源 01：飞书早报精选《长视频字幕检索的上下文窗口设计》（已入库）。",
+                "延伸阅读：参见 [[本地 Markdown 笔记规范]]，以及 [[武器索引]] 里的索引页误召回排查法。"
               ]
             }
           ],
@@ -68,25 +61,25 @@
         },
         {
           id: "open-markdown",
-          title: "开放 Markdown 底座规范.md",
+          title: "本地 Markdown 笔记规范.md",
           kind: "主题笔记",
           updated: "本月复核 · 稳定版",
           clients: ["Claude Code", "Codex", "Antigravity"],
-          summary: "定义不绑定单一 AI 厂商的本地知识组织方式：收件箱只增不改、主题笔记附出处、经验沉淀须经本人确认。",
+          summary: "不把笔记锁死在任何一家 AI 平台里：收件箱只留原件、主题页附出处、踩坑经验经我确认才收录。",
           sections: [
             {
-              heading: "分层目录职责",
+              heading: "三层目录各管各的",
               bullets: [
-                "收件箱：保存飞书转发原件、早报精选卡片与视频字幕摘要，只增不改，保证溯源不失真。",
-                "主题知识库：每周按来源去重合并，保留结论、适用边界与原文引用。",
-                "经验武器库：仅收录经过真实项目验证的排障与工程方法，供所有助手按需复用。"
+                "收件箱：存飞书转来的原件、早报精选卡和视频字幕摘要，只增不改，随时能回查原话。",
+                "主题知识库：每周按来源去重归拢，写清结论、适用条件和原文出处。",
+                "经验武器库：只收真在项目里验证过的排障和工程做法，换哪个助手来都能直接翻。"
               ]
             },
             {
-              heading: "版本与边界",
+              heading: "版本与权限边界",
               bullets: [
-                "每晚 23:30 自动检查本地变更并执行 Git 提交，保留完整修改历史以便回滚。",
-                "普通闲聊不会自动写入长期资产；群聊机器人身份在规则层被硬性禁止读写私人经验。"
+                "每晚 23:30 自动检查本地改动并做一次 Git 提交，改坏了随时能回滚。",
+                "平时随口闲聊不会自动写进长期笔记；群聊机器人也在规则层被拦在外面，不能碰私人经验。"
               ]
             }
           ],
@@ -97,20 +90,20 @@
     {
       id: "arsenal",
       label: "经验武器库",
-      badge: "先查索引再读单篇",
+      badge: "先查目录再看单篇",
       notes: [
         {
           id: "arsenal-index",
           title: "武器索引.md",
           kind: "索引页",
-          updated: "经确认沉淀 · 3 篇示例",
+          updated: "经本人确认 · 3 篇示例",
           clients: ["Claude Code", "Codex", "Antigravity"],
-          summary: "复盘排障与跨工具工程经验总表。换到新模型或新项目时，助手先扫描本表定位症状，再精准打开对应单篇，不靠翻旧聊天记录。",
-          callout: "沉淀门禁：必须由本人明确要求或确认后才写入单篇并更新索引；体检脚本会检查索引行数上限与断链。",
+          summary: "这是我攒下来的排障目录。再遇到眼熟的毛病，先在这儿对症状，再点进对应笔记照着查。",
+          callout: "只有我自己点过头的做法才会放进来。点最右边的笔记名，直接看排查步骤。",
           table: [
-            { topic: "移动端画布动效缺失", keywords: "窄屏、390px、Canvas 条件判断、光束消失", targetId: "weapon-canvas", targetLabel: "移动端画布光束渲染排查" },
-            { topic: "BM25 索引页霸榜误召回", keywords: "关键词密度、候选挤占、排除清单", targetId: "weapon-bm25", targetLabel: "BM25 索引页误召回排除法" },
-            { topic: "飞书桥接重启失败", keywords: "Windows 计划任务、日志排他锁、旧进程残留", targetId: "weapon-lock", targetLabel: "飞书桥接日志排他锁排障" }
+            { topic: "手机上画布光束不见了", keywords: "窄屏、390px、Canvas 宽度判断、光束消失", targetId: "weapon-canvas", targetLabel: "移动端画布光束渲染排查" },
+            { topic: "搜什么都排第一的目录页", keywords: "BM25、关键词密度、候选挤占、排除清单", targetId: "weapon-bm25", targetLabel: "BM25 索引页误召回排除法" },
+            { topic: "飞书收件重启报错", keywords: "Windows 计划任务、日志排他锁、旧进程没退出", targetId: "weapon-lock", targetLabel: "飞书桥接日志排他锁排障" }
           ],
           links: ["weapon-canvas", "weapon-bm25", "weapon-lock", "topic-index"]
         },
@@ -120,20 +113,20 @@
           kind: "经验武器",
           updated: "已验证 · 复用 2 次",
           clients: ["Claude Code", "Codex", "Antigravity"],
-          summary: "记录某次前端页面在桌面正常、手机窄屏下装饰光束完全消失的定位步骤与回归清单。",
+          summary: "记录一次前端页面在电脑上台灯亮得好好的、切到手机窄屏光束却凭空消失的排查经过和回归清单。",
           sections: [
             {
               heading: "现象与根因",
               bullets: [
-                "桌面端正常渲染，但 390px 移动端视口下画布光束不显示。",
-                "排查绘制入口发现存在硬编码的宽度阈值（仅宽度 > 420px 时执行绘制），导致窄屏直接跳过。"
+                "电脑端光束正常，一缩到 390px 手机视口，画布里的光束就彻底不画了。",
+                "翻到绘制入口才发现，代码里写死了一道宽度门槛（仅宽度 > 420px 才绘制），窄屏直接跳过了。"
               ]
             },
             {
-              heading: "验证步骤",
+              heading: "怎么修、怎么验",
               bullets: [
-                "改为按容器实际宽度自适应缩放绘制参数，移除硬截断条件。",
-                "在 360px / 390px / 430px 三档视口逐项核对点击热区与横向溢出，确认无裁切后再提交。"
+                "拿掉硬截断，改成按容器实际宽度自适应缩放绘制参数。",
+                "在 360px / 390px / 430px 三档手机宽度下挨个测点击热区和横向溢出，确认没裁切再提交。"
               ]
             }
           ],
@@ -145,20 +138,20 @@
           kind: "经验武器",
           updated: "已验证 · 含单元测试",
           clients: ["Claude Code", "Codex"],
-          summary: "解决每日“反向撞火花”脚本把汇总索引页反复排在 Top-1、挤占真正知识正文的问题。",
+          summary: "解决每晚「撞火花」脚本老把目录汇总页排在第一、把真正写着做法的单篇笔记挤下去的问题。",
           sections: [
             {
-              heading: "根因拆解",
+              heading: "为什么会这样",
               bullets: [
-                "索引页天然汇集了全库高频关键词，词频统计下极易成为“高召回吸铁石”。",
-                "结果导致真正写有排障细节和条件约束的单篇笔记被挤出候选列表。"
+                "目录页天生把全库高频关键词攒在了一起，按词频算分（BM25）时太容易抢到最高分。",
+                "结果真正写着排障细节和前提条件的单篇笔记，反倒被挤出了候选列表。"
               ]
             },
             {
-              heading: "修复方案",
+              heading: "怎么修、怎么防",
               bullets: [
-                "在候选加载阶段显式排除索引页与模板页，仅对正文笔记与单篇武器建立检索语料。",
-                "补充自动化单测覆盖排除规则，并在每周体检脚本中加入索引页行数上限告警。"
+                "加载候选文档时明确跳过目录页和模板页，只让正文笔记和单篇武器参与比对。",
+                "补上单元测试锁住排除规则，再在每周体检里给目录页加上行数上限提醒。"
               ]
             }
           ],
@@ -168,22 +161,22 @@
           id: "weapon-lock",
           title: "飞书桥接日志排他锁排障.md",
           kind: "经验武器",
-          updated: "已验证 · 待吸收新补充",
+          updated: "已验证 · 有新补充待看",
           clients: ["Codex", "Antigravity"],
-          summary: "Windows 计划任务重启飞书私聊收件桥接进程时，因旧进程未退出持有日志排他锁导致的启动失败排障手册。",
+          summary: "Windows 计划任务重启飞书私聊收件程序时，旧进程还死死拽着日志文件不放，导致新进程一启动就报错的排查笔记。",
           sections: [
             {
-              heading: "排障清单",
+              heading: "先查这两处",
               bullets: [
-                "先检查上游 CLI 升级后配置文件是否仍指向已失效的旧版执行入口。",
-                "查看桥接日志时间戳是否停滞，确认是否存在残留进程占用同一日志文件句柄。"
+                "上游命令行工具升级后，启动配置是不是还指着已经失效的旧入口。",
+                "翻一眼日志最后更新时间是不是停住了，顺手查查有没有旧进程还占着同一个日志句柄。"
               ]
             },
             {
-              heading: "标准恢复步骤",
+              heading: "怎么恢复",
               bullets: [
-                "停止残留桥接进程释放排他锁，再手动触发一次健康检查并发送测试私聊核验回执。",
-                "更多改进见「每日反向撞火花」页签中的最新补充建议。"
+                "先停掉残留进程把文件锁放开，再跑一遍健康检查，最后给机器人发条测试私聊看能不能秒回。",
+                "更顺手的重启前检查，已经放到「撞火花」里等你确认补充。"
               ]
             }
           ],
@@ -194,28 +187,28 @@
     {
       id: "inbox",
       label: "收件箱（只增不改）",
-      badge: "原始溯源",
+      badge: "保留原件",
       notes: [
         {
           id: "inbox-card-01",
           title: "早报精选 · 上下文窗口与引文锚点.md",
           kind: "收件资料卡",
-          updated: "今日 08:42 · 人工点选入库",
+          updated: "今日 08:42 · 手动点选入库",
           clients: ["飞书机器人"],
-          summary: "由每日 08:30 早报推送，经飞书卡片点击「入库」后自动生成的只读资料卡，等待 21:30 撞火花与周日主题合并。",
+          summary: "今天 08:30 早报推来后，我在飞书卡片上点了一下「入库」自动存下的只读资料卡，等着 21:30 撞火花和周日归拢。",
           sections: [
             {
               heading: "卡片摘录",
               bullets: [
-                "来源类型：技术博客早报精选 Top 3（已去重）。",
-                "关键要点：口播类内容检索在命中句前 15 秒往往包含提问限定条件，建议返回滑窗片段并附时间锚点。"
+                "来源：技术博客早报精选 Top 3（已去重）。",
+                "核心发现：口播视频里，命中句往前 15 秒往往藏着提问的限定条件；检索结果最好带上前后文，并附时间锚点。"
               ]
             },
             {
-              heading: "后续流向",
+              heading: "接下来流去哪儿",
               bullets: [
-                "21:30 由反向撞火花脚本自动与 [[视频检索与上下文核查]] 比对，生成冲突/补充建议卡片。",
-                "本卡片保持只读存档，作为主题笔记的原始引用依据。"
+                "21:30 撞火花脚本会拿它去碰 [[视频检索与上下文核查]]，把说法冲突或可补充的地方做成比对卡。",
+                "这张资料卡本身只读留底，以后主题笔记的每条结论都能顺藤摸瓜回到这里。"
               ]
             }
           ],
@@ -231,37 +224,37 @@
   const SPARK_ITEMS = [
     {
       id: "spark-conflict",
-      kind: "冲突证据",
+      kind: "说法冲突",
       kindTone: "conflict",
-      time: "今日 21:30 · BM25 命中分 0.87",
-      title: "口播检索单句返回策略与新实测证据冲突",
-      sourceCard: "今日视频精选字幕摘录 · 检索评测样本 #04",
+      time: "今晚 21:30 · 示例",
+      title: "只截一句回答，会漏掉什么前提？",
+      sourceCard: "视频精选 · 字幕片段",
       targetNoteId: "video-retrieval",
       targetNoteTitle: "视频检索与上下文核查.md",
-      reason: "新入库评测指出：纯单句 Top-3 召回在 38% 的样本中遗漏了前置提问条件，直接导致回答断章取义。",
-      oldLabel: "原有笔记片段",
-      oldText: "检索结果默认仅返回得分最高的 3 条单句文本，以减少卡片高度、提升首屏信息密度。",
-      newLabel: "建议修订片段",
-      newText: "检索结果默认返回命中句 + 前后各 2 句滑窗上下文，并附原视频时间锚点与发布年份；首屏可通过折叠按钮收起全文。",
-      commitNote: "已将修订写入《视频检索与上下文核查.md》并记录来源；将在今晚 23:30 Git 自动提交中留痕。",
-      deferNote: "已标记「暂不修改」：保留原笔记不变，新证据继续停留在收件箱资料卡中备查。"
+      reason: "原视频里，提问的人一开头就限定了报考地区。要是结果卡片只摘那一句回答，很容易让人误以为这条建议放哪儿都通用。",
+      oldLabel: "旧笔记怎么写",
+      oldText: "为了版面紧凑，搜索结果只截最贴近关键词的那两三句回答。",
+      newLabel: "建议改成",
+      newText: "保留提问背景并支持展开前后文；卡片上标明发布年份和原片时间点，方便一键跳回去核对。",
+      commitNote: "已把提问背景与原片出处要求写进笔记。",
+      deferNote: "原资料先留在收件箱里，什么时候想改都来得及。"
     },
     {
       id: "spark-supplement",
-      kind: "补充方法",
+      kind: "方法补充",
       kindTone: "supplement",
-      time: "今日 21:30 · BM25 命中分 0.81",
-      title: "飞书桥接重启排障可补充“优雅退出等待”防锁步骤",
-      sourceCard: "今日飞书私聊归档 · 排障复盘备忘 #12",
+      time: "今晚 21:30 · 示例",
+      title: "飞书突然失联，重启前先多查哪一步？",
+      sourceCard: "飞书私聊 · 重启记录",
       targetNoteId: "weapon-lock",
       targetNoteTitle: "飞书桥接日志排他锁排障.md",
-      reason: "今天复现的重启记录显示，在强制拉起新实例前增加 3 秒句柄释放检测，可避免绝大部分日志排他锁冲突。",
-      oldLabel: "现有武器步骤",
-      oldText: "遇到启动报错后，人工检查残留进程并手动结束，再重新触发计划任务与私聊回执测试。",
-      newLabel: "拟补充防呆步骤",
-      newText: "在重启脚本前置“按进程特征检查残留实例 → 发送退出信号并等待句柄释放（最多 3 秒）→ 确认解锁后再启动”，并保留原有手动排障兜底。",
-      commitNote: "已补充至《飞书桥接日志排他锁排障.md》并同步更新《武器索引.md》摘要；跨端助手下次可直接命中。",
-      deferNote: "已标记「暂不修改」：原武器库条目保持只读不变，待下次实测后再决定是否合并。"
+      reason: "旧进程还没退干净，日志文件就被它一直锁着，新进程硬起也写不进去。先确认旧进程退场，能少绕一圈弯路。",
+      oldLabel: "旧笔记怎么写",
+      oldText: "启动报错后，再手动排查旧进程、关掉重来。",
+      newLabel: "建议补充",
+      newText: "重启前先停旧进程、确认日志文件已经解锁再拉起；最后顺手发一条私聊，验一下回执通不通。",
+      commitNote: "已把重启前释放文件锁和私聊验活补进排障清单。",
+      deferNote: "先维持原来的排障步骤，这条建议留着备用。"
     }
   ];
 
@@ -391,7 +384,7 @@
       });
 
       if (!visibleCount) {
-        html = '<p class="sb-empty">未匹配到示例笔记，清空筛选词可查看全部目录与正文。</p>';
+        html = '<p class="sb-empty">没翻到匹配的示例笔记，清空搜索词就能回到全部目录。</p>';
       }
       return html;
     }
@@ -401,7 +394,7 @@
       const groupLabel = NOTE_GROUP_MAP.get(note.id) || "知识库";
       const appliedSparks = getAppliedSparksForNote(note.id);
       const effectiveUpdated = appliedSparks.length
-        ? "刚刚 · 经反向撞火花确认更新"
+        ? "刚刚确认更新"
         : note.updated;
 
       let bodyHtml = '<p class="sb-note__summary">' + renderRichText(note.summary) + "</p>";
@@ -411,7 +404,7 @@
           bodyHtml +=
             '<div class="sb-spark-merged" role="status">' +
               '<div class="sb-spark-merged__head">' +
-                '<span class="sb-spark-merged__tag">NEW · 撞火花已合并</span>' +
+                '<span class="sb-spark-merged__tag">刚合并进笔记</span>' +
                 '<span class="sb-spark-merged__src">来源：' + esc(sp.sourceCard) + "</span>" +
               "</div>" +
               "<p>" + esc(sp.newText) + "</p>" +
@@ -425,7 +418,7 @@
 
       if (note.table && note.table.length) {
         bodyHtml +=
-          '<div class="sb-index-wrap"><table class="sb-index-table"><thead><tr><th>场景 / 主题</th><th>检索关键词</th><th>按需读取单篇</th></tr></thead><tbody>';
+          '<div class="sb-index-wrap"><table class="sb-index-table"><thead><tr><th>场景 / 主题</th><th>检索关键词</th><th>打开笔记</th></tr></thead><tbody>';
         note.table.forEach((row) => {
           bodyHtml +=
             "<tr><td><strong>" +
@@ -452,7 +445,7 @@
       }
 
       if (note.links && note.links.length) {
-        bodyHtml += '<div class="sb-backlinks"><span class="sb-backlinks__label">双向链接跳转：</span>';
+        bodyHtml += '<div class="sb-backlinks"><span class="sb-backlinks__label">相关笔记：</span>';
         note.links.forEach((targetId) => {
           const target = NOTE_MAP.get(targetId);
           if (!target) return;
@@ -485,7 +478,7 @@
         esc(note.kind) +
         "</span> · <span>" +
         esc(effectiveUpdated) +
-        "</span> · <span>脱敏联动示例</span></p></div>" +
+        "</span> · <span>示例笔记</span></p></div>" +
         '<div class="sb-note__clients" aria-label="可读取客户端">' +
         clientsHtml +
         "</div></header>" +
@@ -502,13 +495,13 @@
 
     container.innerHTML =
       '<div class="sb-pane-head">' +
-      '<div><h2 class="sb-pane-title">开放 Markdown 知识库与经验武器库索引</h2>' +
-      '<p class="sb-pane-desc">仿真 Obsidian 双栏视图（支持标题、索引关键词与正文要点全文检索）：点击任意目录项或 <code>[[双链]]</code> 即可跳转预览，且实时同步「每日反向撞火花」的确认修订。</p></div>' +
-      '<span class="sb-pane-pill">纯 Markdown + Git</span></div>' +
+      '<div><h2 class="sb-pane-title">翻一翻示例知识库</h2>' +
+      '<p class="sb-pane-desc">试着搜「420」，把手机上台灯不亮的原因一把找出来；点笔记名看正文，刚在「撞火花」确认的修改也能立刻搜到。</p></div>' +
+      '<span class="sb-pane-pill">示例库</span></div>' +
       '<div class="sb-vault">' +
       '<aside class="sb-vault__side" aria-label="脱敏知识库目录树">' +
-      '<label class="sb-search-label" for="sbVaultFilter">按关键词筛选目录与正文</label>' +
-      '<input id="sbVaultFilter" class="sb-search-input" type="search" placeholder="如：BM25、420、排他锁、上下文…" autocomplete="off" />' +
+      '<label class="sb-search-label" for="sbVaultFilter">搜标题或正文关键词</label>' +
+      '<input id="sbVaultFilter" class="sb-search-input" type="search" placeholder="试试：420、BM25、排他锁、上下文…" autocomplete="off" />' +
       '<div class="sb-tree-scroll" data-vault-tree></div>' +
       "</aside>" +
       '<article class="sb-vault__doc" data-vault-preview aria-live="polite"></article>' +
@@ -527,6 +520,7 @@
       if (selectBtn) {
         activeNoteId = selectBtn.dataset.vaultSelect;
         update();
+        if (window.innerWidth <= 820) container.querySelector("[data-vault-preview]").scrollIntoView();
         return;
       }
       const jumpBtn = e.target.closest("[data-vault-jump]");
@@ -537,7 +531,7 @@
           update();
           const previewEl = container.querySelector("[data-vault-preview]");
           if (previewEl && window.innerWidth <= 820) {
-            previewEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            previewEl.scrollIntoView();
           }
         }
       }
@@ -578,10 +572,10 @@
         const st = decisions[item.id];
         const statusText =
           st === "applied"
-            ? "已确认更新（已同步至知识库）"
+            ? "已更新"
             : st === "deferred"
-              ? "已标记暂不修改"
-              : "待人工拍板";
+              ? "暂不修改"
+              : "等你拍板";
         const statusClass =
           st === "applied"
             ? "sb-spark-status--applied"
@@ -591,13 +585,13 @@
 
         const feedbackHtml =
           st === "applied"
-            ? '<div class="sb-spark-result sb-spark-result--applied"><strong>已同步写入知识库视图：</strong>' +
+            ? '<div class="sb-spark-result sb-spark-result--applied"><strong>示例笔记已更新：</strong>' +
               esc(item.commitNote) +
               ' <button type="button" class="sb-wikilink" data-spark-open-note="' +
               esc(item.targetNoteId) +
-              '">立即查看修订结果 →</button></div>'
+              '">去笔记里看变化 →</button></div>'
             : st === "deferred"
-              ? '<div class="sb-spark-result sb-spark-result--deferred"><strong>保持原状：</strong>' +
+              ? '<div class="sb-spark-result sb-spark-result--deferred"><strong>先不动旧笔记：</strong>' +
                 esc(item.deferNote) +
                 "</div>"
               : "";
@@ -658,7 +652,7 @@
           (st !== "pending"
             ? '<button type="button" class="sb-act-btn sb-act-btn--ghost" data-spark-choice="pending" data-spark-id="' +
               esc(item.id) +
-              '">重置</button>'
+              '">撤回重置</button>'
             : "") +
           "</div>" +
           feedbackHtml +
@@ -668,10 +662,10 @@
 
       container.innerHTML =
         '<div class="sb-pane-head">' +
-        '<div><h2 class="sb-pane-title">每日 21:30 反向撞火花（新旧知识比对）</h2>' +
-        '<p class="sb-pane-desc">系统自动用 BM25 检索当天新收资料与已有笔记，专门挑出「冲突证据」与「补充方法」；点击「确认更新笔记」后将实时同步至「知识库与索引视图」，重置即回滚。</p></div>' +
+        '<div><h2 class="sb-pane-title">撞火花 · 哪些旧笔记该更新了？</h2>' +
+        '<p class="sb-pane-desc">把今天新收的资料和旧笔记并排摆开。点「确认更新笔记」，再切去「搜笔记」就能看见改动落进去了；点撤回随时还原。</p></div>' +
         '<div class="sb-spark-summary" aria-live="polite">' +
-        "<span>待决策 <b>" +
+        "<span>待拍板 <b>" +
         pending +
         "</b></span>" +
         "<span>已更新 <b>" +
@@ -683,7 +677,7 @@
         '<div class="sb-spark-list">' +
         cardsHtml +
         "</div>" +
-        '<p class="sb-spark-foot">纯前端脱敏状态演示，刷新或离开页面即自动重置，不会写入任何本地或远端知识库。</p>';
+        '<p class="sb-spark-foot">纯浏览器本地状态演示，刷新页面即恢复原样，不会改动任何真实笔记。</p>';
     }
 
     container.addEventListener("click", (e) => {
@@ -719,6 +713,9 @@
     const demoHost = root.querySelector("[data-second-brain-demo]");
     if (demoHost && window.SecondBrainDemo && typeof window.SecondBrainDemo.mount === "function") {
       window.SecondBrainDemo.mount(demoHost);
+      // 移动已绑定的节点，保留共享演示的选择和对话状态。
+      root.querySelector("#panel-daily").append(demoHost.querySelector(".brain-try"));
+      document.querySelector("[data-schedule]").append(demoHost.querySelector(".brain-map"));
     }
 
     const tabs = Array.from(root.querySelectorAll("[data-wb-tab]"));
@@ -741,7 +738,39 @@
       });
     });
 
-    /* 提升为工作台共享状态：Tab 3 确认/重置实时联动 Tab 2 */
+    function showStep(key) {
+      selectTab(key);
+      root.querySelector('[aria-selected="true"]').focus({ preventScroll: true });
+      root.closest(".sc-window").scrollIntoView();
+    }
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener("keydown", (event) => {
+        const keys = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -1, ArrowDown: 1 };
+        if (!Object.hasOwn(keys, event.key)) return;
+        event.preventDefault();
+        showStep(tabs[(index + keys[event.key] + tabs.length) % tabs.length].dataset.wbTab);
+      });
+    });
+
+    const app = document.querySelector('[data-sc-mode="app"]');
+    const review = document.querySelector('[data-sc-mode="review"]');
+    [app, review].forEach((button) => {
+      button.addEventListener("click", () => window.scrollTo(0, 0));
+    });
+    document.querySelector("[data-read]").addEventListener("click", () => {
+      review.click();
+      review.focus({ preventScroll: true });
+    });
+    document.querySelector("[data-return]").addEventListener("click", () => {
+      app.click();
+      showStep("feishu");
+    });
+    document.querySelectorAll("[data-step]").forEach((button) => {
+      button.addEventListener("click", () => showStep(button.dataset.step));
+    });
+
+    /* 确认与重置共用同一份示例笔记状态。 */
     const sparkDecisions = {};
     SPARK_ITEMS.forEach((item) => {
       sparkDecisions[item.id] = "pending";
@@ -760,6 +789,7 @@
             vaultApi.openNote(noteId);
           }
           selectTab("vault");
+          vaultHost.querySelector("[data-vault-preview]").scrollIntoView();
         },
         () => {
           if (vaultApi) {

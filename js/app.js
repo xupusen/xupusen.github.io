@@ -704,7 +704,6 @@
         break;
       case "journey":
         sheetBody.innerHTML = buildJourneyHTML();
-        bindJourneyEvents();
         break;
       case "resume":
         sheetBody.innerHTML = buildResumeHTML();
@@ -742,26 +741,13 @@
           <div class="prose">
             ${p.aboutParagraphs.map((txt) => `<p>${esc(txt)}</p>`).join("")}
           </div>
-          <div class="principles">
-            ${p.principles
-              .map(
-                (item) => `
-                  <article class="principle-item">
-                    <h3>${esc(item.title)}</h3>
-                    <p>${esc(item.desc)}</p>
-                  </article>
-                `
-              )
-              .join("")}
-          </div>
-
-          <section class="cap-section" aria-label="能力图谱与项目入口">
-            <h3 class="cap-section__head">能力与工程切片（点击直达对应项目）</h3>
-            <div class="cap-grid">${capHtml}</div>
+          <section class="now-note">
+            <h3 class="now-note__head">如何联系我</h3>
+            <p>邮箱：待补充　微信：待补充</p>
           </section>
         </div>
 
-        <aside class="ct-col" aria-label="公开链接与近况">
+        <aside class="ct-col" aria-label="GitHub 与简历">
           <div class="ct-list">
             ${p.links
               .map(
@@ -785,14 +771,13 @@
               .join("")}
           </div>
 
-          <section class="now-note" aria-label="近况">
-            <h3 class="now-note__head"><span class="now-dot" aria-hidden="true"></span>此刻在做 · Now</h3>
-            <ul class="now-list">
-              ${p.nowItems.map((it) => `<li>${esc(it)}</li>`).join("")}
-            </ul>
-          </section>
         </aside>
       </div>
+
+      <section class="cap-section" aria-label="能力图谱与项目入口">
+        <h3 class="cap-section__head">点开看看我是怎么做的</h3>
+        <div class="cap-grid">${capHtml}</div>
+      </section>
     `;
   }
 
@@ -1056,17 +1041,19 @@
   function buildResearchHTML() {
     const rp = DATA.researchPage;
     const r = rp.highlight;
+    // 取得可公开的期刊原文后，放入 public/papers/pm-height-2024.pdf，在卡片内添加直读链接 ./papers/pm-height-2024.pdf。
     const pubs = (rp.publications || [])
       .map(
         (pub) => `
           <article class="pub-card">
             <div class="pub-card__meta">
+              <span>${esc(pub.role)} · ${esc(pub.venue)}</span>
               <span>${esc(pub.year)}</span>
-              <span>${esc(pub.role)}</span>
             </div>
             <h3 class="pub-card__title">${esc(pub.title)}</h3>
-            <p class="pub-card__venue">${esc(pub.venue)}</p>
+            <p class="pub-card__venue">${esc(pub.citation)}</p>
             <p class="pub-card__note">${esc(pub.note)}</p>
+            <a class="case-study__cta" href="${esc(pub.url)}" target="_blank" rel="noopener noreferrer">在知网按篇名检索 ↗</a>
           </article>
         `
       )
@@ -1076,7 +1063,6 @@
       <header class="sec-head sec-head--compact">
         <div>
           <h2 class="sec-title" id="sheetHeading">科研<span class="sec-sub">iii · research &amp; publications</span></h2>
-          <p class="sec-lede">聚焦计算数学与物理约束神经算子（DeepONet）的低秩微调实证研究，同时展示已发表的数学期刊论文。</p>
         </div>
       </header>
 
@@ -1086,9 +1072,14 @@
         <p class="research-spotlight__summary">${esc(r.summary)}</p>
         <p class="research-spotlight__finding">${esc(r.finding)}</p>
         <figure class="research-spotlight__fig">
-          <img src="${esc(r.figureSrc)}" alt="${esc(r.figureAlt)}" loading="lazy" />
+          <a href="${esc(r.figureSrc)}" aria-label="放大查看相场图"><img src="${esc(r.figureSrc)}" alt="${esc(r.figureAlt)}" /></a>
           <figcaption>${esc(r.figureCaption)}</figcaption>
         </figure>
+        <div class="research-figures">
+          <a href="./art/deeponet-arch.png"><img src="./art/deeponet-arch.png" alt="PI-DeepONet 架构与五档参数占比" />模型架构</a>
+          <a href="./art/deeponet-summary.png"><img src="./art/deeponet-summary.png" alt="工况覆盖数与最大相对增幅" />分配对比</a>
+          <a href="./art/deeponet-coef.png"><img src="./art/deeponet-coef.png" alt="四类方程在不同物性系数下的预测误差" />预测误差</a>
+        </div>
         <a class="case-study__cta" href="${esc(r.detailUrl)}">${esc(r.detailLabel)} <span aria-hidden="true">→</span></a>
       </article>
 
@@ -1099,88 +1090,62 @@
     `;
   }
 
+  function journeyEmblem(school) {
+    const gate = school === "henan";
+    return `
+      <svg class="jr__emblem" viewBox="0 0 160 112" role="img"
+           aria-label="${gate ? "河南师大拱门意象" : "嘉兴大学南湖红船意象"}"
+           fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+        <defs>
+          <pattern id="jr-hatch-${school}" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+            <path d="M1 0V4" stroke-width="1.3"/>
+          </pattern>
+        </defs>
+        ${gate ? `
+          <path d="M7 95h146M23 100h71m9 0h31M36 105h31M31 26l-6-5m15-2-3-9m86 9 3-9m3 16 6-5"/>
+          <path fill="url(#jr-hatch-henan)" d="M17 93V54h29V33h68v21h29v39H94V68a14 14 0 0 0-28 0v25Z"/>
+          <path fill="var(--paper)" d="M24 94V73a8 8 0 0 1 16 0v21m80 0V73a8 8 0 0 1 16 0v21M53 94V69a27 27 0 0 1 54 0v25"/>
+          <path stroke-width="3" d="M60 94V69a20 20 0 0 1 40 0v25M12 56h33m70 0h33M42 34h76"/>
+          <path fill="var(--paper)" d="M47 38V21h10l6-7h34l6 7h10v17ZM14 58h32v5H18Zm100 0h32l-4 5h-28Z"/>
+          <path d="M42 21h14l6-9h36l6 9h14M15 88h7m20 0h11m54 0h11m20 0h7M50 73h13m34 0h13M80 44v5m-16 0 3 5m29-5-3 5"/>
+          <text x="80" y="33" text-anchor="middle" stroke="none" fill="currentColor" font-size="12" font-weight="900" letter-spacing="1">河南师大</text>
+        ` : `
+          <path d="M34 64a47 47 0 1 1 92 0M39 60a42 42 0 1 1 82 0M45 83q35 35 70 0"/>
+          <circle cx="95" cy="30" r="11" fill="url(#jr-hatch-jiaxing)"/>
+          <path d="M49 32q5-2 9 3 2-6 9-6m-4-7q4-1 7 2 2-4 7-4M42 55l14-11 10 6 11-9 12 6 17-5 13 11"/>
+          <path fill="var(--paper)" d="M41 69V54h27v-8h41v8h12v15ZM35 55l7-6h24l5-6h36l11 6 10 6H66v-5H44Z"/>
+          <path fill="url(#jr-hatch-jiaxing)" d="M14 63q57 9 132-2l-17 14q-38 7-97 2Z"/>
+          <path stroke-width="3" d="M15 63q60 9 131-2M45 58v7m7-7v7m7-7v7m15-15v15m8-15v15m8-15v15m8-15v15m8-15v14m9-7v6"/>
+          <path d="M9 78h22m4 4h47m-14 5h29m-7-6h29m7-3h22M15 85h11m84 3h24M40 67 9 89m110-21 30 17"/>
+        `}
+      </svg>`;
+  }
+
   function buildJourneyHTML() {
-    const stops = DATA.journey
-      .map((item, idx) => {
-        const sideClass = idx % 2 === 0 ? "jr__stop--right" : "jr__stop--left";
-        const bubbleId = `jr-bubble-${idx}`;
-        return `
-          <article class="jr__stop ${sideClass}">
-            <div class="jr__art-col">
-              <img class="jr__art" src="${esc(item.art)}" alt="${esc(item.artAlt)}" />
-            </div>
-
-            <div class="jr__dot-col" aria-hidden="true">
-              <span class="jr__dot"></span>
-            </div>
-
-            <div class="jr__card">
-              <div>
-                <span class="jr__roman">${esc(item.roman)}</span>
-                <span class="jr__period">${esc(item.period)}</span>
-              </div>
-              <h3 class="jr__place">${esc(item.place)}</h3>
-              <p class="jr__role">${esc(item.role)}</p>
-              <p class="jr__detail">${esc(item.detail)}</p>
-
-              <div class="jr__why-wrap">
-                <button
-                  class="jr__why-btn"
-                  type="button"
-                  aria-expanded="false"
-                  aria-controls="${bubbleId}"
-                >
-                  <span class="jr__why-icon" aria-hidden="true">+</span>
-                  <span>${esc(item.whyLabel)}</span>
-                </button>
-                <div class="jr__bubble sketch" id="${bubbleId}" role="note" hidden>
-                  ${esc(item.whyAnswer)}
-                </div>
-              </div>
-            </div>
-          </article>
-        `;
-      })
-      .join("");
+    const stops = DATA.journey.map((item) => `
+      <article class="jr__stop">
+        <div class="jr__stamp">
+          <span class="jr__period">${esc(item.period)}</span>
+          ${item.emblem ? journeyEmblem(item.emblem) : ""}
+        </div>
+        <span class="jr__dot" aria-hidden="true"></span>
+        <div class="jr__card">
+          <h3 class="jr__place">${esc(item.place)}</h3>
+          <p class="jr__role">${esc(item.role)}</p>
+        </div>
+      </article>`).join("");
 
     return `
       <header class="sec-head sec-head--compact">
-        <div>
-          <h2 class="sec-title" id="sheetHeading">履历<span class="sec-sub">iv · education &amp; honors</span></h2>
-          <p class="sec-lede">从数学本科到计算数学硕士的完整学习与竞赛轨迹。点开每站胶囊可查看背后的思考。</p>
-        </div>
+        <h2 class="sec-title" id="sheetHeading">履历<span class="sec-sub">iv · education &amp; honors</span></h2>
       </header>
-
       <div class="jr" id="journeyTimeline">
-        <div class="jr__spine-wrap" aria-hidden="true">
-          <svg class="jr__spine" viewBox="0 0 64 820" preserveAspectRatio="none">
-            <path class="jr__path-bg" d="M32 10 C18 140 46 280 32 420 C18 560 46 690 32 806" />
-            <path class="jr__path-draw" id="journeyPathDraw" d="M32 10 C18 140 46 280 32 420 C18 560 46 690 32 806" />
-          </svg>
-        </div>
+        <svg class="jr__spine" aria-hidden="true" viewBox="0 0 2 100" preserveAspectRatio="none">
+          <path id="journeyPathDraw" d="M1 0V100" />
+        </svg>
         ${stops}
       </div>
     `;
-  }
-
-  function bindJourneyEvents() {
-    sheetBody.querySelectorAll(".jr__why-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const target = document.getElementById(btn.getAttribute("aria-controls"));
-        const nextOpen = btn.getAttribute("aria-expanded") !== "true";
-        btn.setAttribute("aria-expanded", String(nextOpen));
-        const icon = btn.querySelector(".jr__why-icon");
-        if (icon) icon.textContent = nextOpen ? "−" : "+";
-        if (target) {
-          target.hidden = !nextOpen;
-        }
-      });
-    });
-
-    const firstBtn = sheetBody.querySelector(".jr__why-btn");
-    if (firstBtn) {
-      firstBtn.click();
-    }
   }
 
   function updateJourneySpine() {
@@ -1333,10 +1298,18 @@
   /* ------------------------------------------------------------------------
      站内公开资料问答抽屉
      ------------------------------------------------------------------------ */
-  function appendChatMsg(text, role) {
+  function appendChatMsg(text, role, github = false) {
     const el = document.createElement("div");
     el.className = `msg msg--${role}`;
     el.textContent = text;
+    if (github) {
+      const link = document.createElement("a");
+      link.href = DATA.profile.githubUrl;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "GitHub 主页 ↗";
+      el.append(document.createElement("br"), link);
+    }
     chatMessages.appendChild(el);
     chatMessages.scrollTop = chatMessages.scrollHeight;
   }
@@ -1357,7 +1330,7 @@
       }
     });
 
-    return best ? best.answer : DATA.assistant.fallback;
+    return best || { answer: DATA.assistant.fallback };
   }
 
   function handleUserAsk(question) {
@@ -1365,8 +1338,8 @@
     if (!trimmed) return;
     if (chatChips) chatChips.classList.add("is-compact");
     appendChatMsg(trimmed, "user");
-    const answer = replyToQuestion(trimmed);
-    setTimeout(() => appendChatMsg(answer, "bot"), prefersReduced ? 0 : 180);
+    const reply = replyToQuestion(trimmed);
+    setTimeout(() => appendChatMsg(reply.answer, "bot", reply.github), prefersReduced ? 0 : 180);
   }
 
   function toggleChat(forceState) {

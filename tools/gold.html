@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>金枢 · 遮住明天，逐日复盘收盘价</title>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+    <style>
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          15px/1.65 "Segoe UI",
+          "Microsoft YaHei",
+          sans-serif;
+      }
+      header,
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header {
+        padding: 12px max(4%, (100% - 1280px)/2);
+        border-bottom: 1px solid var(--line);
+        flex-wrap: nowrap;
+      }
+      header strong {
+        font-size: 19px;
+      }
+      header a {
+        margin-left: auto;
+        color: inherit;
+        text-decoration: none;
+        white-space: nowrap;
+        font-size: 13px;
+      }
+      header a:hover {
+        text-decoration: underline;
+      }
+      main {
+        width: min(92%, 1280px);
+        margin: 30px auto 60px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0 0 14px;
+      }
+      h2 {
+        font-size: 19px;
+      }
+      small {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      button,
+      select,
+      input,
+      textarea {
+        color: inherit;
+        font: inherit;
+        border: 1px solid var(--line);
+        background: var(--paper);
+        border-radius: 6px;
+        padding: 8px 13px;
+        max-width: 100%;
+      }
+      button,
+      select,
+      summary,
+      input[type="range"] {
+        cursor: pointer;
+      }
+      button:hover,
+      select:hover {
+        border-color: var(--accent);
+      }
+      button.on,
+      button.primary {
+        background: var(--accent);
+        color: var(--paper);
+        border-color: var(--accent);
+      }
+      textarea {
+        resize: vertical;
+        width: 100%;
+      }
+      input[type="range"] {
+        width: 100%;
+        padding: 0;
+        accent-color: var(--accent);
+        margin: 8px 0;
+      }
+      svg {
+        display: block;
+        width: 100%;
+      }
+      @media (max-width: 720px) {
+        header {
+          gap: 6px;
+          font-size: 12px;
+        }
+        header strong {
+          font-size: 15px;
+        }
+        header a {
+          font-size: 12px;
+        }
+        main {
+          margin-top: 18px;
+        }
+        .row {
+          gap: 7px;
+        }
+        body {
+          font-size: 14px;
+        }
+        button,
+        select {
+          padding: 8px 10px;
+        }
+      }
+
+      :root {
+        --bg: #101215;
+        --paper: #191d22;
+        --ink: #f6f1e8;
+        --accent: #edc47c;
+        --muted: #b5b9bf;
+        --line: #35393e;
+      }
+      body {
+        font-variant-numeric: tabular-nums;
+      }
+      header strong,
+      h1,
+      b,
+      .sand {
+        color: var(--accent);
+      }
+      main {
+        max-width: 1190px;
+      }
+      section,
+      aside,
+      article {
+        border: 1px solid var(--line);
+        padding: 22px;
+        background: var(--paper);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 320px;
+        gap: 16px;
+        margin: 15px 0;
+      }
+      h1 {
+        font: bold 46px Consolas;
+        margin: 0;
+      }
+      h2 {
+        font-weight: 500;
+      }
+      #plot {
+        margin: 18px 0;
+      }
+      button {
+        padding: 5px 13px;
+      }
+      aside {
+        background: linear-gradient(130deg, #332c22, #191d22 55%);
+      }
+      #stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin: 30px 0;
+      }
+      #stats b {
+        font: 24px Consolas;
+        display: block;
+      }
+      #review {
+        padding-top: 16px;
+        border-top: 1px solid var(--line);
+        line-height: 2;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        text-align: right;
+      }
+      td,
+      th {
+        padding: 9px;
+        border-top: 1px solid var(--line);
+      }
+      td:first-child,
+      th:first-child {
+        text-align: left;
+      }
+      th {
+        color: var(--muted);
+        font-weight: 400;
+      }
+      .up {
+        color: #f28d78;
+      }
+      .down {
+        color: #69cfbb;
+      }
+      @media (max-width: 850px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        section,
+        aside,
+        article {
+          padding: 13px;
+        }
+        td,
+        th {
+          padding: 8px 2px;
+          font-size: 12px;
+        }
+        #stats {
+          margin: 12px 0;
+          gap: 8px;
+        }
+        h1 {
+          font-size: 36px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong>金枢</strong><span>逐日回放 · 收盘复盘</span
+      ><a href="../index.html#projects">← 返回核心项目</a>
+    </header>
+
+    <main>
+      <small class="sand"
+        >声明：本页为算法生成的 90 日合成历史样本，仅供时序回放与工程演示，绝非真实行情，不构成任何投资建议</small
+      >
+      <div class="grid">
+        <section>
+          <div class="row">
+            <b>Au99.99</b><small>合成收盘样本 · 元 / 克</small
+            ><small style="margin-left: auto" id="date"></small>
+          </div>
+          <div class="row">
+            <h1 id="price"></h1>
+            <span id="change"></span>
+          </div>
+          <div class="row">
+            <small class="sand">━ 收盘价</small
+            ><small style="color: #75cbd0">━ 5 日均线</small
+            ><small style="color: #b5a1fd">━ 20 日均线</small>
+          </div>
+          <svg
+            id="plot"
+            viewBox="0 0 780 270"
+            role="img"
+            aria-label="截至所选日的价格和两条移动平均线"
+          ></svg>
+          <input
+            id="day"
+            aria-label="回放至第几日"
+            type="range"
+            min="21"
+            max="90"
+            value="64"
+          />
+          <div class="row">
+            <button id="play" class="primary">▶ 回放</button
+            ><button id="prev">前一日</button><button id="next">后一日</button
+            ><button class="on" data-speed="1">1×</button
+            ><button data-speed="2">2×</button>
+          </div>
+        </section>
+        <aside>
+          <small>DAILY REVIEW　 /　 <span id="stamp"></span></small>
+          <h2>当日复盘</h2>
+          <div id="stats"></div>
+          <p id="review"></p>
+          <small
+            >基线规则故意写得很朴素：直接拿昨日涨跌当今日猜向（第 3
+            日起计分），用来对照惯性外推的真实胜率。回撤按当日收盘相对历史最高收盘计算，样本为合成数据，不构成投资建议。</small
+          >
+        </aside>
+      </div>
+      <article>
+        <h2>逐日核对台账　<small>最近 6 个样本日</small></h2>
+        <table>
+          <thead>
+            <tr>
+              <th>样本日</th>
+              <th>猜向</th>
+              <th>实际</th>
+              <th>涨跌幅</th>
+              <th>回撤</th>
+              <th>核对</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </article>
+    </main>
+
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+
+      let seed = 692,
+        price = 554,
+        peak = price;
+      const data = Array.from({ length: 90 }, (_, i) => {
+        seed = (seed * 16807) % 2147483647;
+        const prev = price;
+        price = +(
+          prev +
+          (seed / 2147483647 - 0.48) * 10 +
+          1.5 * Math.sin(i / 5)
+        ).toFixed(2);
+        peak = Math.max(peak, price);
+        return { price, delta: price - prev, dd: price / peak - 1 };
+      });
+      const pct = (v) => (v * 100).toFixed(2) + "%",
+        dir = (v) => (v > 0 ? "涨" : v < 0 ? "跌" : "平");
+      data.forEach((d, i) => {
+        d.forecast = dir(data[i - 1]?.delta);
+        d.hit = d.forecast === dir(d.delta);
+        d.change = pct(d.delta / (d.price - d.delta));
+        for (const k of [5, 20])
+          if (i >= k - 1)
+            d["ma" + k] =
+              data.slice(i - k + 1, i + 1).reduce((s, x) => s + x.price, 0) / k;
+      });
+      function render() {
+        const n = +$("day").value,
+          days = data.slice(0, n),
+          d = days.at(-1);
+        $("date").textContent = "第 " + n + " / 90 日";
+        $("stamp").textContent = "D" + n;
+        $("price").textContent = d.price.toFixed(2);
+        $("change").textContent = (d.delta > 0 ? "+" : "") + d.change;
+        $("change").className = d.delta > 0 ? "up" : "down";
+        const min =
+            Math.floor(Math.min(...days.map((x) => x.price)) / 5) * 5 - 1,
+          max = Math.ceil(Math.max(...days.map((x) => x.price)) / 5) * 5 + 1;
+        const x = (i) => 15 + (i * 680) / (n - 1),
+          y = (v) => 232 - ((v - min) * 210) / (max - min);
+        let chart =
+          '<defs><linearGradient id="shade" x2="0" y2="1"><stop stop-color="#edc47c" stop-opacity=".28"/><stop offset="1" stop-color="#edc47c" stop-opacity="0"/></linearGradient></defs>';
+        for (let j = 0; j <= 4; j++) {
+          const v = min + ((max - min) * j) / 4;
+          chart +=
+            '<path d="M15 ' +
+            y(v) +
+            'h680" stroke="#383c40"/><text x="708" y="' +
+            (y(v) + 6) +
+            '" fill="#c4c9ce" font-size="21">' +
+            v.toFixed(1) +
+            '</text><text x="' +
+            (x(Math.round(((n - 1) * j) / 4)) - 10) +
+            '" y="262" fill="#c4c9ce" font-size="20">D' +
+            (Math.round(((n - 1) * j) / 4) + 1) +
+            "</text>";
+        }
+        for (const [key, color] of [
+          ["price", "#edc47c"],
+          ["ma5", "#75cbd0"],
+          ["ma20", "#b5a1fd"],
+        ]) {
+          const points = days
+            .map((v, i) => (v[key] ? [x(i), y(v[key])] : ""))
+            .join(" ");
+          if (key === "price")
+            chart +=
+              '<polygon fill="url(#shade)" points="15,232 ' +
+              points +
+              ' 695,232"/>';
+          chart +=
+            '<polyline fill="none" stroke-width="3" stroke="' +
+            color +
+            '" points="' +
+            points +
+            '"/>';
+        }
+        $("plot").innerHTML =
+          chart +
+          '<circle cx="695" cy="' +
+          y(d.price) +
+          '" r="6" fill="#edc47c"/>';
+        const hits = days.slice(2).filter((v) => v.hit).length;
+        $("stats").innerHTML = [
+          ["当日猜向", d.forecast],
+          ["核对结果", d.hit ? "猜中" : "猜偏"],
+          ["累计命中", hits + " / " + (n - 2)],
+          ["当前回撤", pct(d.dd)],
+        ]
+          .map(
+            ([k, v]) => "<div><small>" + k + "</small><b>" + v + "</b></div>",
+          )
+          .join("");
+        const trend =
+          d.price > d.ma5
+            ? d.ma5 > d.ma20
+              ? "站在 5 日均线（" + d.ma5.toFixed(2) + "）上方，5 日线也走在 20 日线之上"
+              : "站上 5 日均线（" + d.ma5.toFixed(2) + "），但短均线仍在 20 日线下方"
+            : "落在 5 日均线（" + d.ma5.toFixed(2) + "）下方，短线势头偏弱";
+        const move =
+          d.delta === 0
+            ? "与前一日收平"
+            : "较前一日" +
+              (d.delta > 0 ? "收涨 +" : "收跌 −") +
+              Math.abs(d.delta).toFixed(2) +
+              " 元";
+        const verdict = d.hit
+          ? "沿用昨日方向的惯性基线今天侥幸猜中。"
+          : "今天方向拐了个弯，惯性基线落空。";
+        $("review").textContent =
+          "今日收盘" +
+          trend +
+          "，" +
+          move +
+          "。" +
+          verdict +
+          "截至第 " +
+          n +
+          " 日，样本最大回撤停在 " +
+          pct(Math.min(...days.map((v) => v.dd))) +
+          "。";
+        $("rows").innerHTML = days
+          .slice(-6)
+          .reverse()
+          .map(
+            (v, i) =>
+              "<tr><td>D" +
+              (n - i) +
+              "</td><td>" +
+              v.forecast +
+              "</td><td>" +
+              dir(v.delta) +
+              "</td><td class=" +
+              (v.delta > 0 ? "up" : "down") +
+              ">" +
+              v.change +
+              "</td><td>" +
+              pct(v.dd) +
+              "</td><td>" +
+              (v.hit ? "✓" : "×") +
+              "</td></tr>",
+          )
+          .join("");
+        $("prev").disabled = n === 21;
+        $("next").disabled = n === 90;
+      }
+      let timer,
+        speed = 1;
+      function stop() {
+        clearInterval(timer);
+        timer = null;
+        $("play").textContent = "▶ 回放";
+      }
+      function step(k) {
+        $("day").value = +$("day").value + k;
+        render();
+        if (+$("day").value === 90) stop();
+      }
+      function play() {
+        stop();
+        if (+$("day").value === 90) step(-69);
+        timer = setInterval(() => step(1), 1000 / speed);
+        $("play").textContent = "Ⅱ 暂停";
+      }
+      $("day").oninput = () => {
+        stop();
+        render();
+      };
+      $("play").onclick = () => (timer ? stop() : play());
+      $("prev").onclick = () => {
+        stop();
+        step(-1);
+      };
+      $("next").onclick = () => {
+        stop();
+        step(1);
+      };
+      const speeds = document.querySelectorAll("[data-speed]");
+      speeds.forEach(
+        (b) =>
+          (b.onclick = () => {
+            speed = +b.dataset.speed;
+            speeds.forEach((v) => v.classList.toggle("on", v === b));
+            if (timer) play();
+          }),
+      );
+      render();
+    </script>
+  </body>
+</html>

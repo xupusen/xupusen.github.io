@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>职脉 JobPulse · 求职情报中心</title>
+<link rel="icon" href="../favicon.svg">
+<style>
+* { box-sizing: border-box }
+[hidden] { display:none !important }
+:root { --blue:#0068d5; --ink:#1d1d1f; --muted:#5a6372; --line:#e2e5ec; --light:#e6f1ff }
+body { margin:0; background:#f5f5f7; color:var(--ink); font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei UI",sans-serif }
+body:has(dialog[open]) { overflow:hidden }
+button,input,select,textarea { color:inherit; font:inherit }
+button,select { cursor:pointer; background:white; border:1px solid var(--line); padding:7px 13px; border-radius:10px }
+button:hover,select:hover { border-color:#9dc9fd; color:var(--blue) }
+:focus-visible { outline:3px solid #3787ef; outline-offset:2px }
+a { color:var(--muted); text-decoration:none }
+a:hover { color:var(--blue) }
+h1,h2,h3,p { margin:0 }
+h1 { font-size:25px; letter-spacing:-.6px }
+h2 { font-size:18px }
+p,small { color:var(--muted) }
+small { font-size:12px }
+svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; flex:none }
+.row,header,nav button,.brand,.filters,.search,.tags { display:flex; align-items:center; gap:10px }
+.row,header { justify-content:space-between }
+header { background:white; border-bottom:1px solid var(--line); padding:10px 24px }
+.switch { background:#eff0f4; border-radius:11px; padding:3px; display:flex }
+.switch button { border:none; background:none; padding:5px 17px; border-radius:8px; color:var(--muted) }
+.switch [aria-pressed=true] { color:var(--ink); background:white; box-shadow:0 1px 4px #12234c26 }
+#app { display:grid; grid-template-columns:216px minmax(0,1fr); min-height:calc(100vh - 60px) }
+aside { background:#efeff4; border-right:1px solid var(--line); padding:24px 14px }
+.brand { margin:0 6px 30px; font-size:17px; line-height:1.35 }
+.brand small { display:block; letter-spacing:1px; margin-top:3px }
+.brand svg { width:36px; height:36px; padding:6px; background:#0071e3; color:white; border-radius:11px }
+nav button { background:none; border:none; width:100%; margin:5px 0; padding:11px 14px; font-size:15px }
+nav button[aria-pressed=true] { color:#005fc5; background:#d9e8fc; font-weight:600 }
+nav small { margin-left:auto; font-variant-numeric:tabular-nums }
+aside p { margin:30px 10px; padding-top:18px; border-top:1px solid #d9dce4; font-size:13px; line-height:1.9 }
+.searchbar { background:#ffffffdb; border-bottom:1px solid var(--line); padding:14px 3%; flex-wrap:wrap }
+.search { flex:1; max-width:540px; background:#f0f1f5; border-radius:11px; padding:8px 14px; color:var(--muted) }
+.search:focus-within { box-shadow:0 0 0 2px #6aaafc }
+input { min-width:0; width:100%; border:0; background:none; outline:none !important; color:var(--ink) }
+main { max-width:1250px; margin:auto; padding:24px 3% 48px }
+.intro { padding-bottom:20px }
+.intro p { margin-top:4px }
+.steps,.grid,#columns,.metrics { display:grid; gap:15px }
+.steps { grid-template-columns:1.25fr 1fr 1fr; color:#183d68; margin-top:16px; gap:2px; border-radius:13px; overflow:hidden }
+.steps div { background:linear-gradient(105deg,#dfecfc,#e9f3ff); padding:13px 16px }
+.steps b { display:block; font-size:15px }
+.steps small { color:#435e7b }
+.steps em { font:600 13px monospace; color:var(--blue); margin-right:8px }
+.filters { flex-wrap:wrap; gap:8px; margin:13px 0 18px }
+.filters button { border-radius:20px; padding:6px 16px }
+.filters [aria-pressed=true],.primary,.primary:hover { background:var(--blue); color:white; border-color:transparent }
+.primary:hover { background:#0059b8 }
+#reset { background:none; border:0; color:var(--blue); padding-inline:6px }
+#count { margin-left:auto; color:var(--muted); font-size:13px }
+.grid,.metrics { grid-template-columns:repeat(2,minmax(0,1fr)) }
+.job,.card,article,.metric { background:white; border:1px solid var(--line); border-radius:16px; padding:19px; box-shadow:0 2px 6px #22305605 }
+.job { text-align:left; display:block; width:100% }
+.job:hover { box-shadow:0 5px 16px #265da610 }
+.job strong { font-size:16px; display:block }
+.logo { display:grid; place-items:center; flex:none; height:43px; width:43px; border-radius:13px; color:var(--tone); background:color-mix(in srgb,var(--tone) 10%,white); font-size:21px; font-weight:bold }
+.info { flex:1; min-width:0 }
+.info small { display:block; margin-top:3px }
+.score { color:var(--blue); font:600 24px/1.2 system-ui; text-align:center }
+.score small { display:block; font:12px/1.6 "Microsoft YaHei",sans-serif }
+.tags { flex-wrap:wrap; margin-top:15px; gap:6px }
+.tags span { font-size:12px; background:#f3f4f7; border-radius:6px; padding:3px 8px; color:#515968 }
+.tags .pay { color:#177044; background:#e7f7ed; font-weight:600 }
+.tags .stage { margin-left:auto; background:var(--light); color:#005cbf }
+#columns,.metrics { grid-template-columns:repeat(4,minmax(0,1fr)); margin:18px 0 }
+.column { background:#ebecf1; padding:12px; border-radius:14px; min-height:230px }
+.column h3 { font-size:15px; padding:2px 4px 10px }
+.column h3:before { content:""; display:inline-block; background:var(--tone); width:9px; height:9px; border-radius:50%; margin-right:8px }
+.card { padding:14px; margin-bottom:10px; border-radius:12px }
+.card button { padding:0; border:none; text-align:left; font-weight:bold }
+.card select { margin-top:12px; width:100%; font-size:13px }
+.metric { text-align:left; color:var(--muted) }
+.metric b { display:block; color:var(--blue); font-size:26px }
+#top { margin-top:12px }
+dialog { margin:0 0 0 auto; padding:24px; border:0; height:100dvh; max-height:none; width:min(480px,100%); max-width:none; color:inherit; box-shadow:-12px 0 40px #0002 }
+dialog::backdrop { background:#15213650 }
+dialog h2 { margin-top:22px }
+dialog p { margin-top:8px }
+dialog section { margin:22px 0; border-top:1px solid var(--line); padding-top:18px }
+.dimension { display:grid; grid-template-columns:86px 1fr 54px; align-items:center; gap:10px; margin:11px 0 }
+progress { width:100%; height:12px; accent-color:var(--blue) }
+.dimension b { text-align:right; font-variant-numeric:tabular-nums }
+textarea { resize:vertical; width:100%; background:#f5f7fb; border:0; border-radius:12px; padding:12px; margin:12px 0 4px; line-height:1.8 }
+#save { width:100%; padding:12px }
+article { margin:36px auto; max-width:760px; padding:clamp(20px,5vw,50px); font-size:16px; line-height:1.95 }
+article h2 { margin:22px 0 5px }
+article button { margin-top:22px }
+@media(max-width:1140px) {
+  #columns { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .steps div { padding:12px }
+}
+@media(max-width:960px) {
+  #app { display:block }
+  aside { padding:8px 3%; display:flex; align-items:center; justify-content:space-between }
+  .brand { margin:0 }
+  aside p { display:none }
+  nav { display:flex }
+  nav button { width:auto }
+}
+@media(max-width:720px) {
+  header { padding:9px 12px; font-size:13px }
+  .switch button { padding:6px 10px }
+  aside { display:block; padding:12px 12px 4px }
+  .brand small { display:inline; margin-left:8px }
+  .brand svg { width:29px; height:29px; padding:4px }
+  nav { margin-top:6px }
+  nav button { flex:1; justify-content:center; padding:8px 0; gap:5px; font-size:14px }
+  nav small { display:none }
+  .searchbar { padding:10px 14px; display:block }
+  .searchbar small { display:block; margin-top:6px }
+  main { padding:15px 14px 32px }
+  .intro { padding-bottom:14px }
+  h1 { font-size:21px }
+  .steps,.grid,#columns { grid-template-columns:1fr; gap:10px }
+  .steps { gap:1px; margin-top:10px }
+  .steps div { padding:7px 10px }
+  .steps b { display:inline; font-size:13px; margin-right:7px }
+  .steps small { font-size:12px }
+  .filters { margin:10px 0; gap:6px }
+  .filters button,select { padding:6px 12px }
+  .job,dialog { padding:16px }
+  .job strong { font-size:15px }
+  .column { min-height:auto }
+  .metrics { grid-template-columns:1fr 1fr }
+  article { margin:14px; font-size:15px }
+}
+</style>
+<script defer src="../js/case-jobpulse.js"></script>
+</head>
+<body>
+<header>
+  <a href="../index.html#projects/jobpulse">← 返回核心项目</a>
+  <div class="switch">
+    <button id="demo" aria-pressed="true">体验界面</button>
+    <button id="about" aria-pressed="false">项目说明</button>
+  </div>
+</header>
+<div id="app">
+  <aside>
+    <div class="brand">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9M17 12a5 5 0 1 1-5-5M12 12l8-8"/><circle cx="12" cy="12" r="1"/></svg>
+      <div><b>职脉情报中心</b><small>JobPulse</small></div>
+    </div>
+    <nav aria-label="求职工作台">
+      <button data-tab="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v10H3zM14 3h7v6h-7zM3 17h7v4H3zM14 13h7v8h-7z"/></svg>情报总览</button>
+      <button data-tab="jobs" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="3"/><path d="M8 7V4h8v3M2 12h20M12 12v2"/></svg>岗位发现<small id="total"></small></button>
+      <button data-tab="board"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 8v8M15 8v5"/></svg>投递看板<small id="tracked"></small></button>
+    </nav>
+    <p>浏览器体验版<br>使用虚构岗位与示例简历。<br>改动只在当前页生效，<br>刷新后恢复默认状态。</p>
+  </aside>
+  <div>
+    <div class="row searchbar">
+      <label class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <input type="search" aria-label="搜索岗位" placeholder="搜索岗位、公司、城市或技能（如 RAG）">
+      </label>
+      <small>虚构演示数据 · 纯本地交互，不会外发投递</small>
+    </div>
+    <main>
+      <div class="intro">
+        <h1>职脉 JobPulse</h1>
+        <p>找实习最耗神的不是投递本身，而是每天刷几十个官网、肉眼剔掉混进来的正式岗。我把筛岗、算匹配和跟进进度搬到了本机，在这里可以用示例体验一遍。</p>
+        <div class="steps">
+          <div><b><em>01</em>拉齐近 200 家官网招聘</b><small>本机快照收录 2,566 在招岗，筛出 613 条真实习</small></div>
+          <div><b><em>02</em>对照简历算五维匹配</b><small>点开任意岗位，一眼看清加分扣分</small></div>
+          <div><b><em>03</em>起草招呼语，管好进度</b><small>本地生成三句开场白，顺手推进四列投递看板</small></div>
+        </div>
+      </div>
+      <section id="overview" hidden>
+        <h2>情报总览</h2>
+        <div class="metrics"></div>
+        <h2>示例简历最对口的两个岗位</h2>
+        <div id="top" class="grid"></div>
+      </section>
+      <section id="jobs">
+        <h2>岗位发现</h2>
+        <div class="filters">
+          <button aria-pressed="false">仅看实习</button>
+          <button aria-pressed="false">AI</button>
+          <button aria-pressed="false">Agent</button>
+          <button aria-pressed="false">产品</button>
+          <select id="city" aria-label="筛选城市"><option value="">全部城市</option></select>
+          <button id="reset">重置</button>
+          <span id="count" role="status"></span>
+        </div>
+        <div class="grid" id="results"></div>
+      </section>
+      <section id="board" hidden>
+        <h2>投递看板</h2>
+        <p>切换每张卡下方的状态菜单，岗位会自动挪到对应列；点岗位名可回看匹配拆解与招呼语。当前改动刷新后重置。</p>
+        <div id="columns"></div>
+      </section>
+    </main>
+  </div>
+</div>
+<article hidden>
+  <small>05　/　职脉 JobPulse</small>
+  <h1>与其每天刷几十个官网，不如把筛岗做成顺手工具</h1>
+  <p>研二准备找实习那阵，我浏览器里常年挂着几十个公司招聘页。每天一轮刷下来，刚核对完工作城市、对照完简历要求，回头看第一家就已经忘了自己到底投没投过，记在表格里也三天两头漏更新。折腾了几周，我干脆在自己电脑上写了职脉，把收岗位、算匹配、起草招呼语和记进度拢到同一个工作台里。</p>
+  <h2>踩过“假实习”和“城市污染”的坑，才筛出 613 条真实习</h2>
+  <p>第一版写得太乐观，正文里只要扫到“实习”两个字就往实习库里塞。结果一复核，筛出的 196 条里约四成（40%）都是“假实习”——要么是社招正职写着“有实习经历者优先”，要么是带教岗职责里写着“负责实习生培训”。另一个同样头疼的是城市污染：不少招聘页把总部地址、出差范围或一长串多地办公室全塞在同一段文本里，选了北京却混进一堆外地岗。</p>
+  <p>问题不在网站，在我偷懒的解析规则。后来我把筛选拆成两道关：先看岗位标题和官方招聘渠道，把任职要求里的“实习经历”和岗位本身的招聘类型彻底分开；地点字段也改做结构化提取与城市归一化，去掉正文里顺带提及的干扰地名，再把这些误判样本全写进回归测试。一步步修下来，开发版最近一次本机快照接入了 195 家企业招聘入口，收录 2,566 个在招岗位，稳稳筛出 613 条真正在招的实习岗。</p>
+  <h2>为什么坚持只在本机跑</h2>
+  <p>求职简历里装着联系方式、项目细节和还没公开的课题进展，为了比对几十个 JD 就把整份简历反复传到不同线上服务，我心里总不踏实。职脉选择全程在本机读取简历，按技能、方向、城市、学历与阶段、来源可信度五个维度算匹配分，哪一项扣了分都清清楚楚；哪怕不连外部模型，也能直接在本地起草三句开场白。要不要改词、什么时候投、发给哪位 HR，决定权始终留在自己手里。</p>
+  <h2>这个网页能试什么</h2>
+  <p>网页版是纯前端演示，内置虚构的岗位、薪资与示例简历，用来展示多条件筛选、五维匹配拆解、本地起草招呼语和四列投递看板的联动。它不会读取你电脑里的任何文件，也不会替你向任何企业发消息。</p>
+  <button class="primary" id="try">现在去筛一份实习 →</button>
+  <p><a href="../apps/jobpulse.html">体验旧版演示：7 日跟进日历与 CSV 导出 ↗</a></p>
+</article>
+<dialog aria-labelledby="title">
+  <div class="row"><b>岗位详情</b><button id="close" aria-label="关闭详情">关闭 ×</button></div>
+  <div id="detail"></div>
+  <section>
+    <div class="row"><h3>求职招呼语</h3><button id="generate">一键起草</button></div>
+    <p>按示例经历本地起草，改完一键复制就能发。</p>
+    <div id="draft" hidden>
+      <textarea rows="7" aria-label="三句话招呼语"></textarea>
+      <div class="row"><small id="notice" role="status"></small><button id="copy">复制招呼语</button></div>
+    </div>
+  </section>
+  <button class="primary" id="save">加入投递看板</button>
+</dialog>
+</body>
+</html>
